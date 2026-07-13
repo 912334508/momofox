@@ -1,0 +1,9 @@
+[
+  { "id": "create", "icon": "create", "label": "创作", "title": "创作" },
+  { "id": "examples", "icon": "examples", "label": "示例", "title": "精选示例" },
+  { "id": "assets", "icon": "assets", "label": "资产库", "title": "资产库" },
+  { "id": "community", "icon": "community", "label": "社区", "title": "创作者社区" },
+  { "id": "chat", "icon": "chat", "label": "交流", "title": "交流群" },
+  { "id": "pricing", "icon": "pricing", "label": "定价", "title": "订阅方案" },
+  { "id": "profile", "icon": "profile", "label": "我的", "title": "个人中心" }
+]

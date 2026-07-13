@@ -1,0 +1,6 @@
+{
+  "title": "扫码加入导演俱乐部",
+  "description": "获取内测资格 · 产品更新优先通知\n官方教程答疑 · 优秀案例交流",
+  "qrCodeUrl": "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=AIManJu-WeChat-Group",
+  "hint": "扫码后请备注「AI漫剧」方便通过验证"
+}

@@ -1,0 +1,51 @@
+/**
+ * 主题设计令牌 — 与原型 user-app.html 完全一致
+ * 通过 html[data-theme] 切换亮/暗色
+ */
+:root[data-theme='dark'] {
+  --bg: #090a0f;
+  --bg2: rgba(9, 10, 15, 0.42);
+  --sidebar-bg: rgba(20, 24, 36, 0.58);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-shadow: rgba(0, 0, 0, 0.45);
+  --sidebar-icon: #ffffff;
+  --sidebar-label: #ffffff;
+  --text: #ffffff;
+  --text2: #64748b;
+  --text3: rgba(255, 255, 255, 0.45);
+  --nav-active: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --nav-active-solid: #6366f1;
+  --nav-item-active: linear-gradient(145deg, #ff5eab, #8b5cf6);
+  --nav-item-shadow: rgba(255, 94, 171, 0.4);
+  --card: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #10b981;
+  --hot: #ec4899;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --glow: rgba(99, 102, 241, 0.15);
+  --particle: rgba(99, 102, 241, 0.65);
+}
+
+:root[data-theme='light'] {
+  --bg: #f1f5f9;
+  --bg2: rgba(255, 255, 255, 0.45);
+  --sidebar-bg: rgba(255, 255, 255, 0.55);
+  --sidebar-border: rgba(15, 23, 42, 0.08);
+  --sidebar-shadow: rgba(15, 23, 42, 0.1);
+  --sidebar-icon: #334155;
+  --sidebar-label: #475569;
+  --text: #0f172a;
+  --text2: #64748b;
+  --text3: rgba(15, 23, 42, 0.55);
+  --nav-active: linear-gradient(135deg, #ff5eab, #8b5cf6);
+  --nav-active-solid: #8b5cf6;
+  --nav-item-active: linear-gradient(145deg, #ff5eab, #7c3aed);
+  --nav-item-shadow: rgba(255, 94, 171, 0.3);
+  --card: rgba(255, 255, 255, 0.42);
+  --border: rgba(15, 23, 42, 0.08);
+  --accent: #059669;
+  --hot: #db2777;
+  --shadow: rgba(15, 23, 42, 0.1);
+  --glow: rgba(139, 92, 246, 0.1);
+  --particle: rgba(99, 102, 241, 0.42);
+}

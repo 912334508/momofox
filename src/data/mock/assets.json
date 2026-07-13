@@ -1,0 +1,31 @@
+{
+  "folders": [
+    { "id": "character", "label": "人物资产", "icon": "👤" },
+    { "id": "prop", "label": "道具资产", "icon": "🎭" },
+    { "id": "scene", "label": "场景资产", "icon": "🏞" },
+    { "id": "other", "label": "其他资产", "icon": "📁" }
+  ],
+  "items": {
+    "character": [
+      { "id": "c1", "name": "萧寒", "img": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80", "tags": ["主角"], "locked": true },
+      { "id": "c2", "name": "沈清歌", "img": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80", "tags": ["主角", "古风"], "locked": true },
+      { "id": "c3", "name": "顾千绝", "img": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80", "tags": ["反派"], "locked": true },
+      { "id": "c4", "name": "机甲少女·零", "img": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80", "tags": ["配角", "科幻"], "locked": true },
+      { "id": "c5", "name": "赛博猎人", "img": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80", "tags": ["配角"], "locked": false },
+      { "id": "c6", "name": "少年主角·小枫", "img": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80", "tags": ["主角"], "locked": true }
+    ],
+    "scene": [
+      { "id": "s1", "name": "霓虹小巷", "img": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80", "tags": ["夜景"], "locked": true },
+      { "id": "s2", "name": "樱花屋顶", "img": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=400&q=80", "tags": ["古风"], "locked": true }
+    ],
+    "prop": [
+      { "id": "p1", "name": "未来光剑", "img": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=400&q=80", "tags": ["武器"], "locked": true },
+      { "id": "p2", "name": "复古摄像机", "img": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80", "tags": ["器材"], "locked": false },
+      { "id": "p3", "name": "魔法水晶", "img": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=400&q=80", "tags": ["道具"], "locked": true }
+    ],
+    "other": [
+      { "id": "o1", "name": "片头字体包", "img": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=400&q=80", "tags": ["字体"], "locked": false },
+      { "id": "o2", "name": "LUT 调色预设", "img": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80", "tags": ["调色"], "locked": false }
+    ]
+  }
+}
