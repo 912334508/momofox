@@ -311,3 +311,42 @@ export interface ProjectItem {
 export type ExampleSort = 'latest' | 'clicks'
 export type CommunitySort = 'latest' | 'hot'
 export type ProjectSort = 'updated' | 'created' | 'name'
+
+/** 自由创作 — 能力模式 */
+export type FreeCreateMode = 'chat' | 'video' | 'image' | 'vision'
+
+/** 自由创作 — 附件类型 */
+export type FreeChatAttachmentKind = 'image' | 'video' | 'audio' | 'file'
+
+/** 自由创作 — 消息附件（图 / 视频 / 音乐 / 文件引用） */
+export interface FreeChatAttachment {
+  id: string
+  kind: FreeChatAttachmentKind
+  name: string
+  url?: string
+  poster?: string
+  mime?: string
+  sizeLabel?: string
+  durationLabel?: string
+}
+
+/** 自由创作 — 单条消息 */
+export interface FreeChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  attachments?: FreeChatAttachment[]
+  createdAt: number
+  status?: 'sending' | 'streaming' | 'done' | 'error'
+}
+
+/** 自由创作 — 会话 */
+export interface FreeChatSession {
+  id: string
+  title: string
+  mode: FreeCreateMode
+  modelId: string
+  updatedAt: number
+  preview?: string
+  messages: FreeChatMessage[]
+}

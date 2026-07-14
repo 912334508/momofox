@@ -5,8 +5,9 @@ import { useEpisodeScripts } from '@/composables/useEpisodeScripts'
 import type { ProjectTreeNode, ScriptSourceKind } from '@/types'
 import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/utils/readDocument'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import ScriptTiptapEditor from '@/components/workspace/stages/ScriptTiptapEditor.vue'
 
-/** 剧本阶段 — 居中输入条：+ 上传文件，输入框手打文字 */
+/** 剧本阶段 — TipTap 文档编辑 + BubbleMenu 选区工具条 */
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
@@ -31,7 +32,7 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const script = computed(() => getScript(props.episode.id))
 const canConfirm = computed(() => !!draftText.value.trim() && !busy.value)
 
-/** 已导入后的全文编辑内容 */
+/** 已导入全文（TipTap HTML） */
 const bodyText = ref('')
 
 const placeholder = computed(() =>
@@ -57,6 +58,16 @@ watch(
   { immediate: true },
 )
 
+function plainFromHtml(html: string) {
+  if (!html) return ''
+  if (typeof document === 'undefined') {
+    return html.replace(/<[^>]+>/g, '')
+  }
+  const d = document.createElement('div')
+  d.innerHTML = html
+  return (d.innerText || '').replace(/\r\n/g, '\n')
+}
+
 function syncBodyFromScript() {
   const doc = getScript(props.episode.id)
   if (!doc) {
@@ -69,7 +80,15 @@ function syncBodyFromScript() {
 function persistBody() {
   const doc = getScript(props.episode.id)
   if (!doc) return
-  setScript(scriptService.applyBody(doc, bodyText.value))
+  const plain = plainFromHtml(bodyText.value)
+  setScript(scriptService.applyBody(doc, plain, bodyText.value))
+}
+
+function onToolbarStatus(msg: string) {
+  statusText.value = msg
+  window.setTimeout(() => {
+    if (statusText.value === msg) statusText.value = ''
+  }, 1800)
 }
 
 function resetPending(keepKind = false) {
@@ -161,7 +180,8 @@ function reimport() {
 }
 
 function goNext() {
-  if (!bodyText.value.trim()) return
+  const plain = plainFromHtml(bodyText.value)
+  if (!plain.trim()) return
   persistBody()
   emit('nextStep')
 }
@@ -169,32 +189,37 @@ function goNext() {
 const sourceLabel = computed(() =>
   script.value?.sourceKind === 'novel' ? '小说/原文 · AI 解析' : '剧本文件',
 )
+
+const editorEmpty = computed(() => !plainFromHtml(bodyText.value).trim())
 </script>
 
 <template>
   <div class="ws-stage script-stage" :class="{ 'is-empty': !script }">
-    <!-- 已导入：内容区 -->
     <template v-if="script">
       <div class="script-view-bar">
         <div class="script-view-meta">
           <span>{{ script.fileName }}</span>
           <span>·</span>
           <span>{{ sourceLabel }}</span>
-          <span class="script-edit-hint">全文可编辑</span>
+          <span class="script-edit-hint">选中文字可调出操作条</span>
         </div>
         <button type="button" class="asset-btn" @click="reimport">重新导入</button>
       </div>
-      <textarea
+
+      <p v-if="statusText" class="script-inline-status">{{ statusText }}</p>
+
+      <ScriptTiptapEditor
         v-model="bodyText"
-        class="script-full-editor"
         placeholder="剧本全文"
         @blur="persistBody"
+        @status="onToolbarStatus"
       />
+
       <Teleport to="#ws-flow-actions">
         <button
           type="button"
           class="asset-btn primary script-next-btn"
-          :disabled="!bodyText.trim()"
+          :disabled="editorEmpty"
           @click="goNext"
         >
           确认，进入下一步
@@ -202,7 +227,6 @@ const sourceLabel = computed(() =>
       </Teleport>
     </template>
 
-    <!-- 未导入：居中输入条 -->
     <div v-else class="script-composer-wrap">
       <p v-if="errorMsg" class="script-error">{{ errorMsg }}</p>
       <p v-if="statusText" class="script-status">{{ statusText }}</p>

@@ -32,9 +32,13 @@ export const scriptService = {
     return formatScriptBody(scenes)
   },
 
-  /** 全文回写场次结构（进入下一步前同步） */
-  applyBody(script: EpisodeScript, bodyText: string): EpisodeScript {
-    const text = bodyText.replace(/\r\n/g, '\n')
+  /**
+   * 全文回写场次结构（进入下一步前同步）
+   * @param plainText 用于解析场次的纯文本
+   * @param displayBody 编辑区展示内容（可含简单 HTML），缺省则用纯文本
+   */
+  applyBody(script: EpisodeScript, plainText: string, displayBody?: string): EpisodeScript {
+    const text = plainText.replace(/\r\n/g, '\n')
     const normalized = normalizeScreenplay({
       episodeId: script.episodeId,
       fileName: script.fileName,
@@ -43,7 +47,7 @@ export const scriptService = {
     })
     return {
       ...script,
-      bodyText: text,
+      bodyText: displayBody ?? text,
       rawText: script.sourceKind === 'novel' ? script.rawText : text,
       scenes: normalized.scenes,
     }

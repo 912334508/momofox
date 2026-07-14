@@ -1,0 +1,209 @@
+{
+  "sessions": [
+    {
+      "id": "fc_cyberpunk",
+      "title": "赛博朋克开场白",
+      "mode": "chat",
+      "modelId": "filmflow_agent",
+      "updatedAt": 1720900800000,
+      "preview": "霓虹雨夜，黑市巷口…",
+      "messages": [
+        {
+          "id": "m1",
+          "role": "user",
+          "content": "帮我写一段赛博朋克风格的短剧开场白，大约 80 字。",
+          "createdAt": 1720900000000,
+          "status": "done"
+        },
+        {
+          "id": "m2",
+          "role": "assistant",
+          "content": "霓虹撕开雨幕。黑市巷口，义眼扫描过一张假证——今晚，整座城的心跳都在倒计时。她把芯片按进枪膛，低声说：别叫我英雄，叫我报价。",
+          "createdAt": 1720900060000,
+          "status": "done"
+        },
+        {
+          "id": "m3",
+          "role": "user",
+          "content": "再给一版更冷硬、少比喻的台词。",
+          "attachments": [
+            {
+              "id": "f_ref1",
+              "kind": "file",
+              "name": "角色卡-阿七.md",
+              "sizeLabel": "12 KB",
+              "mime": "text/markdown"
+            }
+          ],
+          "createdAt": 1720900400000,
+          "status": "done"
+        },
+        {
+          "id": "m4",
+          "role": "assistant",
+          "content": "雨很大。巷子里全是假身份证的气味。她把芯片推进轨道枪，对着监控说：今晚的活，按斤卖。",
+          "createdAt": 1720900500000,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "fc_image_rain",
+      "title": "雨夜客栈定妆图",
+      "mode": "image",
+      "modelId": "anycook",
+      "updatedAt": 1720904400000,
+      "preview": "生成了 2 张设定图",
+      "messages": [
+        {
+          "id": "m5",
+          "role": "user",
+          "content": "生成雨夜武侠客栈外景，写实摄影，16:9。参考附件角色气质。",
+          "attachments": [
+            {
+              "id": "img_ref1",
+              "kind": "image",
+              "name": "萧寒定妆.jpg",
+              "url": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=640&q=80",
+              "sizeLabel": "1.2 MB"
+            }
+          ],
+          "createdAt": 1720904000000,
+          "status": "done"
+        },
+        {
+          "id": "m6",
+          "role": "assistant",
+          "content": "已按参考气质生成两张外景，可点选存入资产库。",
+          "attachments": [
+            {
+              "id": "img_out1",
+              "kind": "image",
+              "name": "客栈外景-A.jpg",
+              "url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=960&q=80",
+              "sizeLabel": "2.4 MB"
+            },
+            {
+              "id": "img_out2",
+              "kind": "image",
+              "name": "客栈外景-B.jpg",
+              "url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=960&q=80",
+              "sizeLabel": "2.1 MB"
+            }
+          ],
+          "createdAt": 1720904300000,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "fc_video_chase",
+      "title": "雨夜追逐短片",
+      "mode": "video",
+      "modelId": "mengbao_2",
+      "updatedAt": 1720910000000,
+      "preview": "5s 追逐镜头已就绪",
+      "messages": [
+        {
+          "id": "m7",
+          "role": "user",
+          "content": "用电影感镜头语言做一段 5 秒雨夜巷战追逐，低机位跟拍。",
+          "createdAt": 1720909000000,
+          "status": "done"
+        },
+        {
+          "id": "m8",
+          "role": "assistant",
+          "content": "已生成预览视频（模拟数据）。可继续迭代运镜或换模型。",
+          "attachments": [
+            {
+              "id": "vid_out1",
+              "kind": "video",
+              "name": "雨夜追逐-v1.mp4",
+              "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+              "poster": "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=960&q=80",
+              "durationLabel": "0:05",
+              "sizeLabel": "8.6 MB"
+            }
+          ],
+          "createdAt": 1720909800000,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "fc_score_mood",
+      "title": "氛围配乐引用",
+      "mode": "chat",
+      "modelId": "lingbao_chat",
+      "updatedAt": 1720913000000,
+      "preview": "已对齐雨夜低音铺底",
+      "messages": [
+        {
+          "id": "m9",
+          "role": "user",
+          "content": "根据这段配乐，写一场戏的声音指导：雨、远处警笛、低音铺底。",
+          "attachments": [
+            {
+              "id": "aud_ref1",
+              "kind": "audio",
+              "name": "雨夜低音.mp3",
+              "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+              "durationLabel": "6:12",
+              "sizeLabel": "3.4 MB"
+            },
+            {
+              "id": "f_ref2",
+              "kind": "file",
+              "name": "分场大纲-EP01.docx",
+              "sizeLabel": "86 KB",
+              "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            }
+          ],
+          "createdAt": 1720912000000,
+          "status": "done"
+        },
+        {
+          "id": "m10",
+          "role": "assistant",
+          "content": "声音指导（冷雨戏）：\n1. 近景：雨打铁皮与檐滴，高频清脆但不刺耳。\n2. 中景：低音铺底持续，控制在对白下方 -12dB。\n3. 远景：间歇警笛，由左后推至右侧后衰弱。\n4. 切点：脚步溅水落在强拍前半拍，制造不安。",
+          "createdAt": 1720912800000,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "fc_vision_style",
+      "title": "识图拆风格",
+      "mode": "vision",
+      "modelId": "vision_pro",
+      "updatedAt": 1720918000000,
+      "preview": "赛博朋克 × 胶片颗粒",
+      "messages": [
+        {
+          "id": "m11",
+          "role": "user",
+          "content": "识别这张图的人物、场景与风格关键词，方便我复用到分镜提示词。",
+          "attachments": [
+            {
+              "id": "img_vision1",
+              "kind": "image",
+              "name": "参考气氛.jpg",
+              "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=960&q=80",
+              "sizeLabel": "980 KB"
+            }
+          ],
+          "createdAt": 1720917000000,
+          "status": "done"
+        },
+        {
+          "id": "m12",
+          "role": "assistant",
+          "content": "识别结果（模拟）：\n· 人物：站立侧影，剪影构图\n· 场景：都市夜景 / 霓虹反光 / 湿路面\n· 风格：赛博朋克、高对比、胶片颗粒、青粉撞色\n· 建议提示词：cyberpunk night alley, neon magenta cyan, wet asphalt reflection, cinematic grain, silhouette",
+          "createdAt": 1720917800000,
+          "status": "done"
+        }
+      ]
+    }
+  ]
+}

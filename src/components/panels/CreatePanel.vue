@@ -33,6 +33,10 @@ function onCardClick(card: CreateCard) {
   if (card.variant === 'start') {
     // 新标签页打开工作台；保留 opener，便于返回时关闭当前标签
     window.open('/studio', '_blank')
+    return
+  }
+  if (card.variant === 'free') {
+    window.open('/studio/free', '_blank')
   }
 }
 </script>
