@@ -6,12 +6,16 @@ import type { ProjectTreeNode, StoryboardSegment } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import StoryboardDocEditor from '@/components/workspace/stages/StoryboardDocEditor.vue'
 import StoryboardGenPanel from '@/components/workspace/stages/StoryboardGenPanel.vue'
+import StoryboardPreviewPanel from '@/components/workspace/stages/StoryboardPreviewPanel.vue'
 
-/** 分镜制作 — 左侧片段列表 + 中间可编辑详情 */
+/** 分镜制作 — 左侧片段列表 + 中间编辑 + 右侧视频预览 */
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
 }>()
+
+const DEMO_VIDEO =
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
 
 const { getPack, setPack } = useEpisodeAssets()
 
@@ -21,6 +25,7 @@ const segments = ref<StoryboardSegment[]>([])
 const activeId = ref<string | null>(null)
 const generating = ref(false)
 const statusMsg = ref('')
+const previewCollapsed = ref(false)
 
 const active = computed(
   () => segments.value.find((s) => s.id === activeId.value) ?? null,
@@ -142,9 +147,18 @@ function onGenerate() {
   if (!active.value || generating.value) return
   generating.value = true
   statusMsg.value = '正在提交生成…'
+  previewCollapsed.value = false
+  const id = active.value.id
   window.setTimeout(() => {
+    const idx = segments.value.findIndex((s) => s.id === id)
+    if (idx >= 0) {
+      segments.value[idx] = {
+        ...segments.value[idx],
+        videoUrl: DEMO_VIDEO,
+      }
+    }
     generating.value = false
-    statusMsg.value = '已提交生成（模拟）'
+    statusMsg.value = '已生成，可在右侧预览播放'
   }, 900)
 }
 </script>
@@ -183,43 +197,53 @@ function onGenerate() {
       </aside>
 
       <div v-if="active" class="sb-main-col">
-        <section class="sb-detail">
-          <header class="sb-detail-head">
-            <div class="sb-detail-title-row">
-              <h2>{{ active.title }}</h2>
-              <p class="sb-detail-hint">
-                键入 @ 可快速调整镜头时长、引用资产
-              </p>
-            </div>
-            <div class="sb-asset-bar">
-              <button type="button" class="sb-asset-add" title="添加引用" @click="focusFirstEditor">
-                <NavIcon name="plus" />
-              </button>
-              <div
-                v-for="asset in active.assets"
-                :key="asset.id"
-                class="sb-asset-chip"
-                :title="asset.name"
-              >
-                <img v-if="asset.thumb" :src="asset.thumb" :alt="asset.name" />
-                <span v-else class="sb-asset-ph">
-                  <NavIcon :name="asset.kind === 'scene' ? 'landscape' : 'user'" />
-                </span>
+        <div class="sb-work-row">
+          <section class="sb-detail">
+            <header class="sb-detail-head">
+              <div class="sb-detail-title-row">
+                <h2>{{ active.title }}</h2>
+                <p class="sb-detail-hint">
+                  键入 @ 可快速调整镜头时长、引用资产
+                </p>
               </div>
+              <div class="sb-asset-bar">
+                <button type="button" class="sb-asset-add" title="添加引用" @click="focusFirstEditor">
+                  <NavIcon name="plus" />
+                </button>
+                <div
+                  v-for="asset in active.assets"
+                  :key="asset.id"
+                  class="sb-asset-chip"
+                  :title="asset.name"
+                >
+                  <img v-if="asset.thumb" :src="asset.thumb" :alt="asset.name" />
+                  <span v-else class="sb-asset-ph">
+                    <NavIcon :name="asset.kind === 'scene' ? 'landscape' : 'user'" />
+                  </span>
+                </div>
+              </div>
+            </header>
+
+            <div class="sb-card">
+              <StoryboardDocEditor
+                :key="active.id"
+                :segment="active"
+                :mention-assets="mentionAssets"
+                @update="updateSegment"
+              />
             </div>
-          </header>
 
-          <div class="sb-card">
-            <StoryboardDocEditor
-              :key="active.id"
-              :segment="active"
-              :mention-assets="mentionAssets"
-              @update="updateSegment"
-            />
-          </div>
+            <p v-if="statusMsg" class="sb-status">{{ statusMsg }}</p>
+          </section>
 
-          <p v-if="statusMsg" class="sb-status">{{ statusMsg }}</p>
-        </section>
+          <StoryboardPreviewPanel
+            v-model:collapsed="previewCollapsed"
+            :title="active.title"
+            :video-url="active.videoUrl ?? null"
+            :poster="active.thumb"
+            :generating="generating"
+          />
+        </div>
 
         <footer class="sb-gen-dock">
           <StoryboardGenPanel

@@ -270,6 +270,8 @@ export interface StoryboardSegment {
   sceneThumb?: string | null
   assets: StoryboardAssetRef[]
   shots: StoryboardShot[]
+  /** 当前片段已生成的视频地址 */
+  videoUrl?: string | null
 }
 
 /** 画面比例 */

@@ -4399,6 +4399,15 @@ body {
   overflow: visible;
 }
 
+.sb-work-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+}
+
 .sb-detail {
   flex: 1;
   min-width: 0;
@@ -4407,8 +4416,229 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-right: 4px;
+  padding-right: 2px;
   padding-bottom: 10px;
+}
+
+/* —— 右侧视频预览 —— */
+.sb-preview {
+  width: 300px;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #fff;
+  overflow: hidden;
+  transition: width 0.22s ease;
+}
+
+[data-theme='dark'] .sb-preview {
+  background: #151922;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.sb-preview.collapsed {
+  width: 44px;
+  background: #fff;
+}
+
+[data-theme='dark'] .sb-preview.collapsed {
+  background: #151922;
+}
+
+.sb-preview-rail {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 12px 0;
+}
+
+.sb-preview-rail span {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.12em;
+}
+
+.sb-preview-rail .icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+}
+
+.sb-preview-rail .icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.sb-preview-rail:hover {
+  color: var(--text);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='dark'] .sb-preview-rail:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sb-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .sb-preview-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.sb-preview-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sb-preview-titles strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.sb-preview-titles span {
+  font-size: 0.72rem;
+  color: var(--text3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-preview-fold {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #fff;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .sb-preview-fold {
+  background: #1e2433;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.sb-preview-fold .icon {
+  width: 15px;
+  height: 15px;
+  display: flex;
+}
+
+.sb-preview-fold .icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.sb-preview-fold:hover {
+  color: var(--text);
+}
+
+.sb-preview-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 12px;
+  border-radius: 12px;
+  background: #0b0d12;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-preview-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #000;
+}
+
+.sb-preview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+  padding: 16px;
+}
+
+.sb-preview-empty p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sb-preview-empty small {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.sb-preview-empty-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 4px;
+}
+
+.sb-preview-empty-ico .icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+}
+
+.sb-preview-empty-ico .icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .sb-preview:not(.collapsed) {
+    width: 240px;
+  }
 }
 
 .sb-detail-empty {
@@ -6193,6 +6423,30 @@ body {
   .sb-list-item {
     width: 120px;
     flex-shrink: 0;
+  }
+
+  .sb-work-row {
+    flex-direction: column;
+  }
+
+  .sb-preview:not(.collapsed) {
+    width: 100%;
+    height: 220px;
+  }
+
+  .sb-preview.collapsed {
+    width: 100%;
+    height: 40px;
+  }
+
+  .sb-preview-rail {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .sb-preview-rail span {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0;
   }
 }
 
