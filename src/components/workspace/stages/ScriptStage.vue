@@ -1,0 +1,276 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { scriptService } from '@/api'
+import { useEpisodeScripts } from '@/composables/useEpisodeScripts'
+import type { ProjectTreeNode, ScriptSourceKind } from '@/types'
+import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/utils/readDocument'
+import NavIcon from '@/components/shared/NavIcon.vue'
+
+/** 剧本阶段 — 居中输入条：+ 上传文件，输入框手打文字 */
+const props = defineProps<{
+  episode: ProjectTreeNode
+  projectName: string
+}>()
+
+const emit = defineEmits<{
+  imported: []
+  nextStep: []
+}>()
+
+const { getScript, setScript, clearScript } = useEpisodeScripts()
+
+const sourceKind = ref<ScriptSourceKind>('novel')
+const pendingFile = ref<File | null>(null)
+const draftText = ref('')
+const busy = ref(false)
+const statusText = ref('')
+const errorMsg = ref('')
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+
+const script = computed(() => getScript(props.episode.id))
+const canConfirm = computed(() => !!draftText.value.trim() && !busy.value)
+
+/** 已导入后的全文编辑内容 */
+const bodyText = ref('')
+
+const placeholder = computed(() =>
+  sourceKind.value === 'novel'
+    ? '粘贴小说/原文，或点 + 上传 .txt / .docx…'
+    : '粘贴剧本内容，或点 + 上传 .txt / .docx…',
+)
+
+watch(
+  () => props.episode.id,
+  () => {
+    resetPending(true)
+    syncBodyFromScript()
+  },
+)
+
+watch(
+  script,
+  (doc) => {
+    if (doc) syncBodyFromScript()
+    else bodyText.value = ''
+  },
+  { immediate: true },
+)
+
+function syncBodyFromScript() {
+  const doc = getScript(props.episode.id)
+  if (!doc) {
+    bodyText.value = ''
+    return
+  }
+  bodyText.value = doc.bodyText || scriptService.formatBody(doc.scenes)
+}
+
+function persistBody() {
+  const doc = getScript(props.episode.id)
+  if (!doc) return
+  setScript(scriptService.applyBody(doc, bodyText.value))
+}
+
+function resetPending(keepKind = false) {
+  if (!keepKind) sourceKind.value = 'novel'
+  pendingFile.value = null
+  draftText.value = ''
+  busy.value = false
+  statusText.value = ''
+  errorMsg.value = ''
+  if (fileInputRef.value) fileInputRef.value.value = ''
+}
+
+function selectKind(kind: ScriptSourceKind) {
+  sourceKind.value = kind
+  errorMsg.value = ''
+}
+
+function openFilePicker() {
+  if (busy.value) return
+  fileInputRef.value?.click()
+}
+
+function clearFileBindOnEdit() {
+  pendingFile.value = null
+}
+
+async function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  errorMsg.value = ''
+  if (!isSupportedScriptFile(file)) {
+    errorMsg.value = '仅支持 .txt / .docx'
+    input.value = ''
+    return
+  }
+
+  try {
+    busy.value = true
+    statusText.value = '正在读取文件…'
+    const text = await readDocumentText(file)
+    if (!text.trim()) throw new Error('文件内容为空')
+    pendingFile.value = file
+    draftText.value = text
+    statusText.value = ''
+    await nextTick()
+    textareaRef.value?.focus()
+  } catch (err) {
+    errorMsg.value = err instanceof Error ? err.message : '读取失败'
+    pendingFile.value = null
+  } finally {
+    busy.value = false
+    input.value = ''
+  }
+}
+
+async function confirmImport() {
+  const text = draftText.value.trim()
+  if (!text || busy.value) return
+
+  errorMsg.value = ''
+  busy.value = true
+  statusText.value =
+    sourceKind.value === 'novel' ? 'AI 正在解析小说/原文为剧本…' : '正在导入剧本…'
+
+  try {
+    const doc = await scriptService.importDocument({
+      episodeId: props.episode.id,
+      fileName: pendingFile.value?.name ?? '手动输入.txt',
+      rawText: text,
+      sourceKind: sourceKind.value,
+    })
+    setScript(doc)
+    resetPending(true)
+    emit('imported')
+  } catch (err) {
+    errorMsg.value = err instanceof Error ? err.message : '导入失败'
+  } finally {
+    busy.value = false
+    statusText.value = ''
+  }
+}
+
+function reimport() {
+  clearScript(props.episode.id)
+  bodyText.value = ''
+  resetPending(true)
+}
+
+function goNext() {
+  if (!bodyText.value.trim()) return
+  persistBody()
+  emit('nextStep')
+}
+
+const sourceLabel = computed(() =>
+  script.value?.sourceKind === 'novel' ? '小说/原文 · AI 解析' : '剧本文件',
+)
+</script>
+
+<template>
+  <div class="ws-stage script-stage" :class="{ 'is-empty': !script }">
+    <!-- 已导入：内容区 -->
+    <template v-if="script">
+      <div class="script-view-bar">
+        <div class="script-view-meta">
+          <span>{{ script.fileName }}</span>
+          <span>·</span>
+          <span>{{ sourceLabel }}</span>
+          <span class="script-edit-hint">全文可编辑</span>
+        </div>
+        <button type="button" class="asset-btn" @click="reimport">重新导入</button>
+      </div>
+      <textarea
+        v-model="bodyText"
+        class="script-full-editor"
+        placeholder="剧本全文"
+        @blur="persistBody"
+      />
+      <Teleport to="#ws-flow-actions">
+        <button
+          type="button"
+          class="asset-btn primary script-next-btn"
+          :disabled="!bodyText.trim()"
+          @click="goNext"
+        >
+          确认，进入下一步
+        </button>
+      </Teleport>
+    </template>
+
+    <!-- 未导入：居中输入条 -->
+    <div v-else class="script-composer-wrap">
+      <p v-if="errorMsg" class="script-error">{{ errorMsg }}</p>
+      <p v-if="statusText" class="script-status">{{ statusText }}</p>
+      <p v-if="pendingFile" class="script-file-tag">已附加：{{ pendingFile.name }}</p>
+
+      <div class="script-composer">
+        <input
+          ref="fileInputRef"
+          type="file"
+          class="script-file-input"
+          :accept="scriptAcceptAttr()"
+          @change="onFileChange"
+        />
+
+        <textarea
+          ref="textareaRef"
+          v-model="draftText"
+          class="script-composer-textarea"
+          rows="3"
+          :placeholder="placeholder"
+          :disabled="busy"
+          @input="clearFileBindOnEdit"
+        />
+
+        <div class="script-composer-toolbar">
+          <div class="script-composer-left">
+            <button
+              type="button"
+              class="script-composer-plus"
+              title="上传文件"
+              :disabled="busy"
+              @click="openFilePicker"
+            >
+              <NavIcon name="plus" />
+            </button>
+            <span class="script-composer-divider" />
+            <button
+              type="button"
+              class="script-composer-chip"
+              :class="{ active: sourceKind === 'novel' }"
+              :disabled="busy"
+              @click="selectKind('novel')"
+            >
+              <NavIcon name="book" />
+              小说/原文
+            </button>
+            <button
+              type="button"
+              class="script-composer-chip"
+              :class="{ active: sourceKind === 'screenplay' }"
+              :disabled="busy"
+              @click="selectKind('screenplay')"
+            >
+              <NavIcon name="fileText" />
+              剧本
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="script-composer-confirm"
+            :disabled="!canConfirm"
+            @click="confirmImport"
+          >
+            确认
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

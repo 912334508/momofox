@@ -1,0 +1,523 @@
+{
+  "segments": [
+    {
+      "id": "seg_01",
+      "index": 1,
+      "duration": 9,
+      "thumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80",
+      "title": "片段 01",
+      "sceneLabel": "青石古道_雨夜_全景",
+      "sceneThumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=120&q=80",
+      "assets": [
+        {
+          "id": "a_scene_1",
+          "name": "青石古道",
+          "thumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=120&q=80",
+          "kind": "scene"
+        },
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_01_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "大远景，固定机位，平视拍摄。",
+          "content": [
+            {
+              "type": "text",
+              "text": "暴雨夜，青石古道蜿蜒没入浓黑雨幕，冷蓝偏黑的光笼罩湿滑石板，24mm 广角压制空间，风雨如注，画面压抑。画面中所有角色全程不说话。"
+            }
+          ]
+        },
+        {
+          "id": "sh_01_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "中景，手持跟拍，从侧后方拍摄。",
+          "content": [
+            { "type": "text", "text": "" },
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "独自行于雨中，黑衣湿透贴身，长剑斜佩，侧脸锋利，眼神冷冽。画面中所有角色全程不说话。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_02",
+      "index": 2,
+      "duration": 9,
+      "thumb": null,
+      "title": "片段 02",
+      "sceneLabel": "萧寒的师门院落…灭门血月夜_火海；青石古道_雨夜_全景",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_scene_2",
+          "name": "师门院落",
+          "thumb": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=120&q=80",
+          "kind": "scene"
+        },
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_master",
+          "name": "师父",
+          "thumb": null,
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_02_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "快切蒙太奇，暗红影调。",
+          "content": [
+            { "type": "text", "text": "火海吞噬院落，" },
+            {
+              "type": "asset",
+              "label": "萧寒·师门学艺期",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            { "type": "text", "text": "与" },
+            { "type": "asset", "label": "师父·临终托孤期", "thumb": null },
+            {
+              "type": "text",
+              "text": "闪回交错，剑光与火光撕开夜色。画面中所有角色全程不说话。"
+            }
+          ]
+        },
+        {
+          "id": "sh_02_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "近景，平视机位。",
+          "content": [
+            { "type": "text", "text": "雨夜古道，" },
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "猛然回神，瞳孔收紧，独白压声：「顾……千……绝……」"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_03",
+      "index": 3,
+      "duration": 9,
+      "thumb": null,
+      "title": "片段 03",
+      "sceneLabel": "荒野客栈门口 · 荒野客栈门口_雨夜远景",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_03_1",
+          "label": "分镜1",
+          "duration": 5,
+          "camera": "大远景，缓慢推镜。",
+          "content": [
+            { "type": "text", "text": "荒野雨夜，客栈孤灯如豆。" },
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "沿泥路走来，宿命感渐强。画面中所有角色全程不说话。"
+            }
+          ]
+        },
+        {
+          "id": "sh_03_2",
+          "label": "分镜2",
+          "duration": 4,
+          "camera": "近景，固定机位。",
+          "content": [
+            {
+              "type": "text",
+              "text": "忽然传来兵刃交击声，萧寒目光一凛，攥紧剑柄的手特写。画面中所有角色全程不说话。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_04",
+      "index": 4,
+      "duration": 11,
+      "thumb": null,
+      "title": "片段 04",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_shen",
+          "name": "沈清歌",
+          "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_assassin",
+          "name": "刺客",
+          "thumb": null,
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_04_1",
+          "label": "分镜1",
+          "duration": 6,
+          "camera": "全景，环绕运镜。",
+          "content": [
+            { "type": "text", "text": "大堂狼藉，" },
+            {
+              "type": "asset",
+              "label": "沈清歌·初涉江湖·行医期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80"
+            },
+            { "type": "text", "text": "被刺客围住，风雨灌入破门。画面中所有角色全程不说话。" }
+          ]
+        },
+        {
+          "id": "sh_04_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "中近景，快切。",
+          "content": [
+            { "type": "text", "text": "刺客举刀逼近，沈清歌踉跄后退，低喝：「别过来——」刀锋破空。" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_05",
+      "index": 5,
+      "duration": 9,
+      "thumb": null,
+      "title": "片段 05",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_assassin",
+          "name": "刺客",
+          "thumb": null,
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_05_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "低角度广角，慢动作。",
+          "content": [
+            { "type": "text", "text": "木门被撞碎，" },
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            { "type": "text", "text": "逆光入场，雨水甩进镜头。画面中所有角色全程不说话。" }
+          ]
+        },
+        {
+          "id": "sh_05_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "动作快切。",
+          "content": [
+            {
+              "type": "text",
+              "text": "剑光撕裂雨幕，数名刺客接连倒地，木屑与血雾混作一团。画面中所有角色全程不说话。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_06",
+      "index": 6,
+      "duration": 12,
+      "thumb": null,
+      "title": "片段 06",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_shen",
+          "name": "沈清歌",
+          "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_06_1",
+          "label": "分镜1",
+          "duration": 5,
+          "camera": "中景，固定机位。",
+          "content": [
+            { "type": "text", "text": "大堂骤静，地上三具刺客尸体。" },
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            { "type": "text", "text": "收剑，背对" },
+            {
+              "type": "asset",
+              "label": "沈清歌·初涉江湖·行医期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "。她喘息捂臂，目光复杂。画面中所有角色全程不说话。"
+            }
+          ]
+        },
+        {
+          "id": "sh_06_2",
+          "label": "分镜2",
+          "duration": 7,
+          "camera": "双人中景，过肩镜头。",
+          "content": [
+            {
+              "type": "text",
+              "text": "沈清歌欠身：「多谢公子出手相救，救命之恩，清歌铭记于心。」萧寒微侧脸，冷眼不答，转向尸体。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_07",
+      "index": 7,
+      "duration": 9,
+      "thumb": null,
+      "title": "片段 07",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_shen",
+          "name": "沈清歌",
+          "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_dying",
+          "name": "濒死刺客",
+          "thumb": null,
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_07_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "近景，平视机位。",
+          "content": [
+            {
+              "type": "asset",
+              "label": "濒死刺客·濒死传讯期·基础形象",
+              "thumb": null
+            },
+            {
+              "type": "text",
+              "text": "咳血抬头，目光钉住沈清歌背后暗器，嘶哑：「血月……」"
+            }
+          ]
+        },
+        {
+          "id": "sh_07_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "中近景，缓慢推进。",
+          "content": [
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "瞳孔骤缩，目光落在幽光暗器上。画面中所有角色全程不说话。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_08",
+      "index": 8,
+      "duration": 10,
+      "thumb": null,
+      "title": "片段 08",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_dying",
+          "name": "濒死刺客",
+          "thumb": null,
+          "kind": "character"
+        },
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        },
+        {
+          "id": "a_shen",
+          "name": "沈清歌",
+          "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_08_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "近景，低角度拍摄。",
+          "content": [
+            {
+              "type": "asset",
+              "label": "濒死刺客·濒死传讯期·基础形象",
+              "thumb": null
+            },
+            {
+              "type": "text",
+              "text": "抓住萧寒衣角，咬牙：「她……背上……血月……她知道……」气绝。"
+            }
+          ]
+        },
+        {
+          "id": "sh_08_2",
+          "label": "分镜2",
+          "duration": 6,
+          "camera": "面部特写，平视机位。",
+          "content": [
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "沉默良久，抬眼看向沈清歌，杀意与犹豫交错。画面中所有角色全程不说话。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seg_09",
+      "index": 9,
+      "duration": 9,
+      "thumb": null,
+      "title": "片段 09",
+      "sceneLabel": "荒野客栈大堂 · 客栈大堂_雨夜激战后",
+      "sceneThumb": null,
+      "assets": [
+        {
+          "id": "a_scene_inn",
+          "name": "客栈大堂",
+          "thumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=120&q=80",
+          "kind": "scene"
+        },
+        {
+          "id": "a_xiaohan",
+          "name": "萧寒",
+          "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+          "kind": "character"
+        }
+      ],
+      "shots": [
+        {
+          "id": "sh_09_1",
+          "label": "分镜1",
+          "duration": 4,
+          "camera": "极近景。",
+          "content": [
+            {
+              "type": "asset",
+              "label": "萧寒·寻仇剑客期·基础形象",
+              "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+            },
+            {
+              "type": "text",
+              "text": "眼部特写，杀意翻涌又强行按住。画面中所有角色全程不说话。"
+            }
+          ]
+        },
+        {
+          "id": "sh_09_2",
+          "label": "分镜2",
+          "duration": 5,
+          "camera": "中景，缓慢推进。",
+          "content": [
+            {
+              "type": "text",
+              "text": "他转过身，走向湿冷门外，内心独白：「血月……这条线，必须追到底。」"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

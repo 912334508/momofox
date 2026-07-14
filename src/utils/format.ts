@@ -21,6 +21,25 @@ export function formatDate(dateStr: string): string {
   return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
+/** 相对时间：用于项目库「最近编辑」 */
+export function formatRelativeTime(dateStr: string): string {
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return dateStr
+
+  const diffMs = Date.now() - d.getTime()
+  const min = Math.floor(diffMs / 60000)
+  if (min < 1) return '刚刚'
+  if (min < 60) return `${min} 分钟前`
+
+  const hour = Math.floor(min / 60)
+  if (hour < 24) return `${hour} 小时前`
+
+  const day = Math.floor(hour / 24)
+  if (day < 7) return `${day} 天前`
+
+  return `${d.getMonth() + 1}月${d.getDate()}日`
+}
+
 /** 用量百分比（用于环形图 stroke-dashoffset） */
 export function usagePercent(used: number, total: number): number {
   if (total <= 0) return 0

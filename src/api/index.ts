@@ -1,2 +1,5 @@
 export { API_CONFIG, apiRequest, mockDelay } from './client'
 export * from './services'
+export { scriptService } from './services/scriptService'
+export { episodeAssetService } from './services/episodeAssetService'
+export { storyboardService } from './services/storyboardService'

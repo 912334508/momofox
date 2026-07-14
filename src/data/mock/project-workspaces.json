@@ -1,0 +1,47 @@
+{
+  "p1": {
+    "activeNodeId": "ep1",
+    "activeStage": "storyboard",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集 · 樱落", "type": "episode", "parentId": null, "order": 0, "stage": "storyboard", "statusLabel": "分镜制作中" },
+      { "id": "ep2", "name": "第 2 集 · 雨巷", "type": "episode", "parentId": null, "order": 1, "stage": "script", "statusLabel": "剧本草稿" },
+      { "id": "ep3", "name": "第 3 集 · 花见", "type": "episode", "parentId": null, "order": 2, "stage": "assets", "statusLabel": "资产整理" }
+    ]
+  },
+  "p2": {
+    "activeNodeId": "ep1",
+    "activeStage": "storyboard",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集", "type": "episode", "parentId": null, "order": 0, "stage": "storyboard", "statusLabel": "分镜制作中" },
+      { "id": "ep2", "name": "第 2 集", "type": "episode", "parentId": null, "order": 1, "stage": "storyboard", "statusLabel": "分镜待审" }
+    ]
+  },
+  "p3": {
+    "activeNodeId": "ep1",
+    "activeStage": "script",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集", "type": "episode", "parentId": null, "order": 0, "stage": "script", "statusLabel": "大纲中" }
+    ]
+  },
+  "p4": {
+    "activeNodeId": "ep1",
+    "activeStage": "storyboard",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集", "type": "episode", "parentId": null, "order": 0, "stage": "storyboard", "statusLabel": "已完成" }
+    ]
+  },
+  "p5": {
+    "activeNodeId": "ep1",
+    "activeStage": "assets",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集 · 觉醒", "type": "episode", "parentId": null, "order": 0, "stage": "assets", "statusLabel": "角色锁定中" }
+    ]
+  },
+  "p6": {
+    "activeNodeId": "ep1",
+    "activeStage": "script",
+    "nodes": [
+      { "id": "ep1", "name": "第 1 集", "type": "episode", "parentId": null, "order": 0, "stage": "script", "statusLabel": "已归档" }
+    ]
+  }
+}

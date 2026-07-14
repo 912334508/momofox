@@ -1,0 +1,125 @@
+{
+  "title": "血月暗器 · 资产",
+  "characters": [
+    {
+      "id": "char_xiaohan",
+      "name": "萧寒",
+      "category": "character",
+      "cover": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "badge": "主角",
+      "lookCount": 2,
+      "pendingCount": 1
+    },
+    {
+      "id": "char_master",
+      "name": "师父",
+      "category": "character",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "char_shen",
+      "name": "沈清歌",
+      "category": "character",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "char_assassin_a",
+      "name": "刺客甲",
+      "category": "character",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "char_assassin_lead",
+      "name": "刺客头领",
+      "category": "character",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_inn_rain",
+      "name": "雨夜客栈",
+      "category": "scene",
+      "cover": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80",
+      "badge": "主场景",
+      "lookCount": 1,
+      "pendingCount": 1
+    },
+    {
+      "id": "sc_inn_room",
+      "name": "客栈客房",
+      "category": "scene",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "sc_inn_window",
+      "name": "客栈窗边",
+      "category": "scene",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "sc_flashback",
+      "name": "闪回 · 满地死尸",
+      "category": "scene",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "sc_cliff",
+      "name": "断魂崖（提及）",
+      "category": "scene",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    }
+  ],
+  "props": [
+    {
+      "id": "prop_blood_moon",
+      "name": "血月暗器",
+      "category": "prop",
+      "cover": null,
+      "badge": "关键钥",
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "prop_sword",
+      "name": "长剑",
+      "category": "prop",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "prop_dagger",
+      "name": "匕首",
+      "category": "prop",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    },
+    {
+      "id": "prop_rope",
+      "name": "粗绳",
+      "category": "prop",
+      "cover": null,
+      "lookCount": 0,
+      "pendingCount": 1
+    }
+  ],
+  "materials": []
+}

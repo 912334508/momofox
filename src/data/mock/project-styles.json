@@ -1,0 +1,32 @@
+[
+  {
+    "id": "anime",
+    "label": "日系动漫",
+    "desc": "清新赛璐璐质感，适合少年向漫剧",
+    "cover": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "guofeng",
+    "label": "国风水墨",
+    "desc": "东方意境，留白与笔触感",
+    "cover": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "cyber",
+    "label": "赛博霓虹",
+    "desc": "夜色、光晕与科技张力",
+    "cover": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "cinematic",
+    "label": "电影写实",
+    "desc": "景深光影，偏真人影视质感",
+    "cover": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "fantasy",
+    "label": "奇幻厚涂",
+    "desc": "魔幻色调，插画感强烈",
+    "cover": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=200&q=80"
+  }
+]

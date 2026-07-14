@@ -1,0 +1,160 @@
+{
+  "styles": [
+    {
+      "id": "wuxia_photo",
+      "label": "武侠江湖写实摄影",
+      "desc": "冷光雨夜、写实武侠质感",
+      "cover": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      "id": "anime",
+      "label": "日系动漫风格",
+      "desc": "清新赛璐璐，适合漫剧",
+      "cover": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      "id": "ink",
+      "label": "水墨国风",
+      "desc": "东方意境，留白与笔触",
+      "cover": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      "id": "cinematic",
+      "label": "电影感写实",
+      "desc": "景深光影，影视质感",
+      "cover": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      "id": "custom",
+      "label": "自定义风格",
+      "desc": "用文字描述你想要的风格",
+      "cover": null,
+      "custom": true
+    }
+  ],
+  "models": [
+    { "id": "anycook", "label": "小云雀 AnyCook" },
+    { "id": "flux", "label": "Flux Pro" },
+    { "id": "sdxl", "label": "SDXL Turbo" }
+  ],
+  "ratios": [
+    { "id": "9_16_3k", "label": "9:16 · 3K" },
+    { "id": "16_9_3k", "label": "16:9 · 3K" },
+    { "id": "1_1_2k", "label": "1:1 · 2K" },
+    { "id": "3_4_2k", "label": "3:4 · 2K" }
+  ],
+  "details": {
+    "char_xiaohan": {
+      "lookTitle": "萧寒-孤剑复仇期-基础形象",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "水平平视全身设定图，画面干净、主体突出。22岁东亚汉族青年，警惕内敛站姿，窄削脸型、锋利下颌线，健康小麦肤色，深陷眼窝，眼神锐利冰冷，直鼻薄唇，黑色长发以深色束带简单束起，穿深色劲装黑衣，腰佩长剑，雨夜客栈冷光，写实武侠摄影质感。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "9_16_3k"
+    },
+    "char_master": {
+      "lookTitle": "师父-临终闪回-基础形象",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "老年武者全身设定，伤痕累累，衣袍染血，抓住衣襟的绝望姿态，雨夜闪回氛围，写实武侠。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "9_16_3k"
+    },
+    "char_shen": {
+      "lookTitle": "沈清歌-神医谷弟子-基础形象",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "年轻女性医门弟子，白衣染血，神色虚弱却眼神坚定，背插幽光「血月」暗器，雨夜客栈，写实武侠人物设定。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "9_16_3k"
+    },
+    "char_assassin_a": {
+      "lookTitle": "刺客甲-血月杀手-基础形象",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "蒙面刺客全身设定，提刀逼近姿态，刀光森寒，雨夜杀气，写实武侠。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "9_16_3k"
+    },
+    "char_assassin_lead": {
+      "lookTitle": "刺客头领-血月头领-基础形象",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "戴竹帽的刺客头领全身设定，雨中带众逼近，杀气腾腾，写实武侠。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "9_16_3k"
+    },
+    "sc_inn_rain": {
+      "lookTitle": "雨夜客栈_夜间_风雨",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "水平平视广角，明亮与暗部对比的雨夜客栈大堂，青砖地面湿反光，木柱红漆，破门而入的风雨，烛火摇曳，宋代建筑质感，武侠江湖写实摄影。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "16_9_3k"
+    },
+    "sc_inn_room": {
+      "lookTitle": "客栈客房_夜间_昏暗",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "客栈客房内景，昏黄油灯，简陋木椅绳索，压迫感强的封闭空间，写实武侠。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "16_9_3k"
+    },
+    "sc_inn_window": {
+      "lookTitle": "客栈窗边_夜间_火光",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "客栈窗边内景，窗外火光冲天，密集脚步包围感，木窗即将撞破，写实武侠夜景。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "16_9_3k"
+    },
+    "sc_flashback": {
+      "lookTitle": "闪回·满地死尸_夜间",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "战场死寂闪回空镜，满地死尸，血色与黑影，压抑悲剧氛围，写实武侠。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "16_9_3k"
+    },
+    "sc_cliff": {
+      "lookTitle": "断魂崖_提及_雾晨",
+      "episodeLabel": "出现集数：暂无",
+      "prompt": "断魂崖远景，晨雾缭绕，峭壁险峻，血月之会预感，写实武侠风景。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "16_9_3k"
+    },
+    "prop_blood_moon": {
+      "lookTitle": "血月暗器_关键钥道具",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "散发幽光的血月暗器特写，金属冷光，剧情关键钥道具，纯黑背景产品设定图。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "1_1_2k"
+    },
+    "prop_sword": {
+      "lookTitle": "长剑_萧寒佩剑",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "古风长剑道具设定，刀鞘与刃面细节，写实金属质感。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "1_1_2k"
+    },
+    "prop_dagger": {
+      "lookTitle": "匕首_拔器工具",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "短匕道具设定，锋利刃口，写实质感。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "1_1_2k"
+    },
+    "prop_rope": {
+      "lookTitle": "粗绳_束缚道具",
+      "episodeLabel": "出现集数：第 1 集",
+      "prompt": "粗糙麻绳道具设定，用于绑缚的材质细节。",
+      "styleId": "wuxia_photo",
+      "modelId": "anycook",
+      "ratioId": "1_1_2k"
+    }
+  }
+}

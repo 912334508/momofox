@@ -10,11 +10,13 @@ export interface NavItem {
 export type PanelId =
   | 'create'
   | 'examples'
-  | 'assets'
   | 'community'
   | 'chat'
   | 'pricing'
   | 'profile'
+
+/** 创作工作台面板 ID（开始创作后，独立标签页） */
+export type StudioPanelId = 'projects' | 'assets'
 
 /** 主题模式 */
 export type ThemeMode = 'light' | 'dark'
@@ -103,6 +105,207 @@ export interface ChatInfo {
   hint: string
 }
 
+/** 项目状态 */
+export type ProjectStatus = 'active' | 'draft' | 'done' | 'archived'
+
+/** 创作模式 */
+export type ProjectMode = 'pipeline' | 'free'
+
+/** Agent 阶段（项目库进度） */
+export type ProjectStage = 'script' | 'assets' | 'storyboard' | 'produce' | 'export'
+
+/** 项目制作工作流节点（当前主链路） */
+export type WorkflowStageId = 'script' | 'assets' | 'storyboard'
+
+/** 竞品常见延伸模块（框架预留） */
+export type WorkflowExtraId = 'voice' | 'timeline' | 'export'
+
+/** 剧集目录节点 */
+export type ProjectNodeType = 'episode' | 'folder'
+
+export interface ProjectTreeNode {
+  id: string
+  name: string
+  type: ProjectNodeType
+  parentId: string | null
+  order: number
+  /** 该集当前所处工作流阶段 */
+  stage?: WorkflowStageId
+  statusLabel?: string
+}
+
+/** 项目详情 / 制作工作台 */
+export interface ProjectWorkspace {
+  project: ProjectItem
+  nodes: ProjectTreeNode[]
+  activeNodeId: string | null
+  activeStage: WorkflowStageId
+}
+
+/** 剧本来源类型 */
+export type ScriptSourceKind = 'novel' | 'screenplay'
+
+/** 剧本场次 */
+export interface ScriptScene {
+  id: string
+  heading: string
+  content: string
+}
+
+/** 某一集已导入的剧本 */
+export interface EpisodeScript {
+  episodeId: string
+  title: string
+  sourceKind: ScriptSourceKind
+  fileName: string
+  /** 可编辑的全文剧本（展示用） */
+  bodyText: string
+  rawText: string
+  scenes: ScriptScene[]
+  importedAt: string
+}
+
+/** 剧本资产分类（AI 解析） */
+export type EpisodeAssetCategory = 'character' | 'scene' | 'prop' | 'material'
+
+/** 单条剧本资产（角色 / 场景 / 道具 / 素材） */
+export interface EpisodeAssetItem {
+  id: string
+  name: string
+  category: EpisodeAssetCategory
+  /** 封面图；null 表示待生成 */
+  cover: string | null
+  /** 角标，如「主角」 */
+  badge?: string
+  /** 已有形象/设定图数量 */
+  lookCount: number
+  /** 待补充数量 */
+  pendingCount: number
+}
+
+/** 资产生成任务（工具栏） */
+export type AssetGenTaskId =
+  | 'three_view'
+  | 'closeup'
+  | 'expr_grid'
+  | 'panorama'
+  | 'upscale'
+  | 'crop'
+  | 'rotate'
+
+/** 风格选项（含自定义） */
+export interface AssetStyleOption {
+  id: string
+  label: string
+  /** 简短说明 */
+  desc?: string
+  /** 预览图；自定义风格可为空 */
+  cover?: string | null
+  /** 选中后改为文字描述自定义风格 */
+  custom?: boolean
+}
+
+export interface AssetModelOption {
+  id: string
+  label: string
+}
+
+export interface AssetRatioOption {
+  id: string
+  label: string
+}
+
+/** 资产编辑弹窗 — AI 预填详情 */
+export interface AssetEditorDetail {
+  assetId: string
+  lookTitle: string
+  episodeLabel: string
+  prompt: string
+  styleId: string
+  modelId: string
+  ratioId: string
+}
+
+/** 某一集由 AI 从剧本解析出的资产包 */
+export interface EpisodeAssetPack {
+  episodeId: string
+  title: string
+  characters: EpisodeAssetItem[]
+  scenes: EpisodeAssetItem[]
+  props: EpisodeAssetItem[]
+  materials: EpisodeAssetItem[]
+  parsedAt: string
+}
+
+/** 分镜正文片段（纯文本 / 内联资产标签） */
+export type StoryboardContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'asset'; label: string; thumb?: string | null }
+
+/** 单个分镜镜头 */
+export interface StoryboardShot {
+  id: string
+  label: string
+  duration: number
+  camera?: string
+  content: StoryboardContentPart[]
+}
+
+/** 片段引用的资产缩略图 */
+export interface StoryboardAssetRef {
+  id: string
+  name: string
+  thumb: string | null
+  kind: 'scene' | 'character' | 'prop' | 'other'
+}
+
+/** 分镜列表中的一个片段 */
+export interface StoryboardSegment {
+  id: string
+  index: number
+  duration: number
+  thumb: string | null
+  title: string
+  sceneLabel: string
+  sceneThumb?: string | null
+  assets: StoryboardAssetRef[]
+  shots: StoryboardShot[]
+}
+
+/** 画面比例 */
+export type ProjectAspectRatio = '16:9' | '9:16' | '1:1' | '4:3' | '3:4'
+
+/** 项目视觉风格 */
+export interface ProjectStyleOption {
+  id: string
+  label: string
+  desc: string
+  cover: string
+}
+
+/** 项目库条目 */
+export interface ProjectItem {
+  id: string
+  name: string
+  cover: string | null
+  mode: ProjectMode
+  status: ProjectStatus
+  stage: ProjectStage
+  stageLabel: string
+  stageIndex: number
+  progress: number
+  styleId?: string
+  styleLabel?: string
+  aspectRatio?: ProjectAspectRatio
+  note?: string
+  summary?: string
+  tags?: string[]
+  pinned?: boolean
+  updatedAt: string
+  createdAt: string
+}
+
 /** 排序方式 */
 export type ExampleSort = 'latest' | 'clicks'
 export type CommunitySort = 'latest' | 'hot'
+export type ProjectSort = 'updated' | 'created' | 'name'

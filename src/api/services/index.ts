@@ -1,5 +1,20 @@
 import { API_CONFIG, apiRequest, mockDelay } from '../client'
-import type { NavItem, ExampleItem, AssetFolder, AssetItem, CommunityItem, PricingPlan, UserProfile, CreateCard, ChatInfo } from '@/types'
+import type {
+  NavItem,
+  ExampleItem,
+  AssetFolder,
+  AssetItem,
+  CommunityItem,
+  PricingPlan,
+  UserProfile,
+  CreateCard,
+  ChatInfo,
+  ProjectItem,
+  ProjectStyleOption,
+  ProjectWorkspace,
+  ProjectTreeNode,
+  WorkflowStageId,
+} from '@/types'
 
 import navData from '@/data/mock/navigation.json'
 import examplesData from '@/data/mock/examples.json'
@@ -9,6 +24,9 @@ import pricingData from '@/data/mock/pricing.json'
 import profileData from '@/data/mock/profile.json'
 import createData from '@/data/mock/create.json'
 import chatData from '@/data/mock/chat.json'
+import projectsData from '@/data/mock/projects.json'
+import projectStylesData from '@/data/mock/project-styles.json'
+import projectWorkspacesData from '@/data/mock/project-workspaces.json'
 
 /** 导航配置服务 */
 export const navigationService = {
@@ -91,5 +109,52 @@ export const chatService = {
   async getChatInfo(): Promise<ChatInfo> {
     if (API_CONFIG.useMock) return mockDelay(chatData as ChatInfo)
     return apiRequest<ChatInfo>('/chat')
+  },
+}
+
+/** 项目库服务 */
+export const projectsService = {
+  async getProjects(): Promise<ProjectItem[]> {
+    if (API_CONFIG.useMock) return mockDelay(projectsData as ProjectItem[])
+    return apiRequest<ProjectItem[]>('/projects')
+  },
+  async getStyles(): Promise<ProjectStyleOption[]> {
+    if (API_CONFIG.useMock) return mockDelay(projectStylesData as ProjectStyleOption[])
+    return apiRequest<ProjectStyleOption[]>('/projects/styles')
+  },
+  async getWorkspace(projectId: string): Promise<ProjectWorkspace> {
+    if (API_CONFIG.useMock) {
+      const projects = projectsData as ProjectItem[]
+      const project = projects.find((p) => p.id === projectId)
+      if (!project) throw new Error(`项目不存在: ${projectId}`)
+
+      const workspaces = projectWorkspacesData as Record<
+        string,
+        { activeNodeId: string | null; activeStage: WorkflowStageId; nodes: ProjectTreeNode[] }
+      >
+      const ws = workspaces[projectId] ?? {
+        activeNodeId: null,
+        activeStage: 'script' as WorkflowStageId,
+      nodes: [
+          {
+            id: 'ep1',
+            name: '第 1 集',
+            type: 'episode' as const,
+            parentId: null,
+            order: 0,
+            stage: 'script' as WorkflowStageId,
+            statusLabel: '待开始',
+          },
+        ],
+      }
+
+      return mockDelay({
+        project,
+        nodes: ws.nodes,
+        activeNodeId: ws.activeNodeId ?? ws.nodes.find((n) => n.type === 'episode')?.id ?? null,
+        activeStage: ws.activeStage,
+      })
+    }
+    return apiRequest<ProjectWorkspace>(`/projects/${projectId}/workspace`)
   },
 }

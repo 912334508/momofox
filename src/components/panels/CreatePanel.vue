@@ -28,6 +28,13 @@ function cardClass(variant: string) {
     'card-space': variant === 'space',
   }
 }
+
+function onCardClick(card: CreateCard) {
+  if (card.variant === 'start') {
+    // 新标签页打开工作台；保留 opener，便于返回时关闭当前标签
+    window.open('/studio', '_blank')
+  }
+}
 </script>
 
 <template>
@@ -46,6 +53,7 @@ function cardClass(variant: string) {
         :key="card.id"
         class="create-card"
         :class="cardClass(card.variant)"
+        @click="onCardClick(card)"
       >
         <span class="card-badge">
           <span class="dot" :class="card.badge.dot" />
