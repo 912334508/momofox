@@ -57,7 +57,7 @@ const ratioLabel = computed(() => ratios.find((r) => r.id === ratioId.value)?.la
 const categoryLabel = computed(() => {
   if (props.asset.category === 'scene') return '场景'
   if (props.asset.category === 'prop') return '道具'
-  if (props.asset.category === 'material') return '素材'
+  if (props.asset.category === 'material') return '参考主体'
   return '角色'
 })
 
@@ -95,6 +95,7 @@ const thumbRatio = computed(() => {
 const phIcon = computed(() => {
   if (props.asset.category === 'scene') return 'landscape'
   if (props.asset.category === 'prop') return 'star'
+  if (props.asset.category === 'material') return 'upload'
   return 'user'
 })
 

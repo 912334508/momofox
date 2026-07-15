@@ -61,6 +61,7 @@ export const ICONS: Record<string, string> = {
   panorama: `<svg viewBox="0 0 24 24"><path d="M2 8c3-2 6-3 10-3s7 1 10 3v8c-3 2-6 3-10 3s-7-1-10-3V8z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
   chevronDown: `<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`,
   close: `<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  info: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg>`,
   clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
   aspect: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>`,
   style: `<svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="3.5"/><circle cx="16" cy="10" r="3.5"/><circle cx="12" cy="15.5" r="3.5"/></svg>`,

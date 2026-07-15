@@ -1,10 +1,10 @@
 import { ref } from 'vue'
 import type { StudioPanelId } from '@/types'
 
-/** 创作工作台导航项 */
-export const STUDIO_NAV = [
-  { id: 'projects' as const, icon: 'projects', label: '项目库' },
-  { id: 'assets' as const, icon: 'assets', label: '资产库' },
+/** 创作工作台导航项（文案走 i18n：studio.*） */
+export const STUDIO_NAV: { id: StudioPanelId; icon: string }[] = [
+  { id: 'projects', icon: 'projects' },
+  { id: 'assets', icon: 'assets' },
 ]
 
 /**

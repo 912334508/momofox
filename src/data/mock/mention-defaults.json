@@ -1,0 +1,50 @@
+[
+  {
+    "id": "d1",
+    "name": "萧寒",
+    "label": "萧寒·寻仇剑客期·基础形象",
+    "kind": "character",
+    "group": "角色",
+    "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "d2",
+    "name": "沈清歌",
+    "label": "沈清歌·初涉江湖·行医期·基础形象",
+    "kind": "character",
+    "group": "角色",
+    "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80"
+  },
+  {
+    "id": "d3",
+    "name": "师父",
+    "label": "师父·临终托孤期",
+    "kind": "character",
+    "group": "角色",
+    "thumb": null
+  },
+  {
+    "id": "d4",
+    "name": "刺客甲",
+    "label": "刺客甲·血月杀手",
+    "kind": "character",
+    "group": "角色",
+    "thumb": null
+  },
+  {
+    "id": "d5",
+    "name": "濒死刺客",
+    "label": "濒死刺客-濒死传讯期-基础形象",
+    "kind": "character",
+    "group": "角色",
+    "thumb": null
+  },
+  {
+    "id": "d6",
+    "name": "青石古道",
+    "label": "青石古道_雨夜_全景",
+    "kind": "scene",
+    "group": "场景",
+    "thumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=200&q=80"
+  }
+]

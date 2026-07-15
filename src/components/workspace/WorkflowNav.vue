@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { WorkflowStageId } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
@@ -11,10 +12,12 @@ const emit = defineEmits<{
   change: [id: WorkflowStageId]
 }>()
 
-const STAGES: { id: WorkflowStageId; label: string; icon: string }[] = [
-  { id: 'script', label: '剧本', icon: 'script' },
-  { id: 'assets', label: '资产', icon: 'assets' },
-  { id: 'storyboard', label: '分镜制作', icon: 'storyboard' },
+const { t } = useI18n()
+
+const STAGES: { id: WorkflowStageId; icon: string }[] = [
+  { id: 'script', icon: 'script' },
+  { id: 'assets', icon: 'assets' },
+  { id: 'storyboard', icon: 'storyboard' },
 ]
 </script>
 
@@ -34,7 +37,7 @@ const STAGES: { id: WorkflowStageId; label: string; icon: string }[] = [
         >
           <span class="ws-flow-index">{{ idx + 1 }}</span>
           <NavIcon :name="stage.icon" />
-          <span>{{ stage.label }}</span>
+          <span>{{ t(`workflow.${stage.id}`) }}</span>
         </button>
       </template>
     </div>

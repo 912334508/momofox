@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { StudioPanelId } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { STUDIO_NAV } from '@/composables/useStudioNavigation'
@@ -15,6 +16,8 @@ const emit = defineEmits<{
   back: []
   toggleTheme: [x: number, y: number]
 }>()
+
+const { t } = useI18n()
 
 function onThemeClick(e: MouseEvent) {
   emit('toggleTheme', e.clientX, e.clientY)
@@ -33,13 +36,13 @@ function onThemeClick(e: MouseEvent) {
           @click="emit('switch', item.id)"
         >
           <NavIcon :name="item.icon" :bounce="bounceIconId === item.id" />
-          <span class="label">{{ item.label }}</span>
+          <span class="label">{{ t(`studio.${item.id}`) }}</span>
         </div>
       </nav>
     </aside>
 
     <aside class="sidebar sidebar-sub">
-      <div class="nav-item nav-theme" title="返回首页" @click="emit('back')">
+      <div class="nav-item nav-theme" :title="t('common.backHome')" @click="emit('back')">
         <NavIcon name="back" />
       </div>
       <div class="nav-item nav-theme" @click="onThemeClick">

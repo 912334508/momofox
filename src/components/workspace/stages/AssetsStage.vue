@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { episodeAssetService } from '@/api'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
 import type { EpisodeAssetCategory, EpisodeAssetItem, ProjectTreeNode } from '@/types'
+import { createMaterialFromFile } from '@/utils/episodeReferences'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import AssetDetailModal from '@/components/workspace/stages/AssetDetailModal.vue'
 
-/** 资产阶段 — AI 解析剧本后的角色 / 场景 / 道具列表 */
+/** 资产阶段 — 角色 / 场景 / 道具 / 参考主体（与分镜编辑双向同步） */
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
@@ -16,22 +18,44 @@ const emit = defineEmits<{
   nextStep: []
 }>()
 
-const { getPack, setPack } = useEpisodeAssets()
+const { t } = useI18n()
+const { getPack, setPack, upsertMaterial } = useEpisodeAssets()
 
 const loading = ref(false)
 const errorMsg = ref('')
 const activeTab = ref<EpisodeAssetCategory>('character')
 const editingAsset = ref<EpisodeAssetItem | null>(null)
 const editorMode = ref<'edit' | 'create'>('edit')
+const materialFileInput = ref<HTMLInputElement | null>(null)
 
 const pack = computed(() => getPack(props.episode.id))
 
-const TABS: { id: EpisodeAssetCategory; label: string; icon: string; createLabel: string }[] = [
-  { id: 'character', label: '角色', icon: 'user', createLabel: '新创建角色' },
-  { id: 'scene', label: '场景', icon: 'landscape', createLabel: '新创建场景' },
-  { id: 'prop', label: '道具', icon: 'star', createLabel: '新创建道具' },
-  { id: 'material', label: '素材', icon: 'assets', createLabel: '新创建素材' },
-]
+const TABS = computed(() => [
+  {
+    id: 'character' as const,
+    label: t('episodeAssets.tabCharacter'),
+    icon: 'user',
+    createLabel: t('episodeAssets.createCharacter'),
+  },
+  {
+    id: 'scene' as const,
+    label: t('episodeAssets.tabScene'),
+    icon: 'landscape',
+    createLabel: t('episodeAssets.createScene'),
+  },
+  {
+    id: 'prop' as const,
+    label: t('episodeAssets.tabProp'),
+    icon: 'star',
+    createLabel: t('episodeAssets.createProp'),
+  },
+  {
+    id: 'material' as const,
+    label: t('episodeAssets.tabMaterial'),
+    icon: 'upload',
+    createLabel: t('episodeAssets.createMaterial'),
+  },
+])
 
 const tabCounts = computed(() => {
   const p = pack.value
@@ -53,13 +77,13 @@ const currentItems = computed<EpisodeAssetItem[]>(() => {
 })
 
 const createLabel = computed(
-  () => TABS.find((t) => t.id === activeTab.value)?.createLabel ?? '新创建',
+  () => TABS.value.find((tab) => tab.id === activeTab.value)?.createLabel ?? '',
 )
 
 const placeholderIcon = computed(() => {
   if (activeTab.value === 'scene') return 'landscape'
   if (activeTab.value === 'prop') return 'star'
-  if (activeTab.value === 'material') return 'assets'
+  if (activeTab.value === 'material') return 'upload'
   return 'user'
 })
 
@@ -82,15 +106,23 @@ async function ensurePack() {
     const result = await episodeAssetService.parseFromScript(id)
     setPack(result)
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : '资产解析失败'
+    errorMsg.value = err instanceof Error ? err.message : t('episodeAssets.parseFailed')
   } finally {
     loading.value = false
   }
 }
 
 function formatLooks(item: EpisodeAssetItem): string {
+  if (item.category === 'material') {
+    if (item.mediaType === 'video') return t('storyboard.mediaVideo')
+    if (item.mediaType === 'audio') return t('storyboard.mediaAudio')
+    return t('storyboard.mediaImage')
+  }
   if (item.lookCount <= 0) return ''
-  const unit = activeTab.value === 'character' ? '个形象' : '张图'
+  const unit =
+    activeTab.value === 'character'
+      ? t('episodeAssets.lookUnitCharacter')
+      : t('episodeAssets.lookUnitImage')
   return `${item.lookCount} ${unit}`
 }
 
@@ -100,6 +132,10 @@ function openAsset(item: EpisodeAssetItem) {
 }
 
 function openCreate() {
+  if (activeTab.value === 'material') {
+    materialFileInput.value?.click()
+    return
+  }
   editorMode.value = 'create'
   editingAsset.value = {
     id: `new_${activeTab.value}_${Date.now()}`,
@@ -111,13 +147,23 @@ function openCreate() {
   }
 }
 
+function onMaterialFiles(e: Event) {
+  const input = e.target as HTMLInputElement
+  const files = input.files
+  if (!files?.length) return
+  for (const file of Array.from(files)) {
+    upsertMaterial(props.episode.id, createMaterialFromFile(file))
+  }
+  input.value = ''
+}
+
 function onAssetCreated(item: EpisodeAssetItem) {
   const p = getPack(props.episode.id)
   if (!p) return
   if (item.category === 'character') p.characters.push(item)
   else if (item.category === 'scene') p.scenes.push(item)
   else if (item.category === 'prop') p.props.push(item)
-  else p.materials.push(item)
+  else upsertMaterial(props.episode.id, item)
   editingAsset.value = null
 }
 
@@ -128,24 +174,35 @@ function goNext() {
 
 <template>
   <div class="ws-stage ep-assets-stage">
+    <input
+      ref="materialFileInput"
+      class="sb-ref-file"
+      type="file"
+      accept="image/*,video/*,audio/*"
+      multiple
+      @change="onMaterialFiles"
+    />
+
     <Teleport v-if="pack && !loading" to="#ws-flow-actions">
       <button type="button" class="asset-btn primary script-next-btn" @click="goNext">
-        确认，进入下一步
+        {{ t('episodeAssets.confirmNext') }}
       </button>
     </Teleport>
 
     <div v-if="loading" class="ep-assets-loading">
       <div class="ep-assets-spinner" />
-      <p>AI 正在从剧本解析资产…</p>
+      <p>{{ t('episodeAssets.parsing') }}</p>
     </div>
 
     <div v-else-if="errorMsg" class="ep-assets-loading">
       <p class="script-error">{{ errorMsg }}</p>
-      <button type="button" class="asset-btn primary" @click="ensurePack">重试</button>
+      <button type="button" class="asset-btn primary" @click="ensurePack">
+        {{ t('episodeAssets.retry') }}
+      </button>
     </div>
 
     <template v-else-if="pack">
-      <nav class="ep-assets-tabs" aria-label="资产分类">
+      <nav class="ep-assets-tabs" :aria-label="t('episodeAssets.tabsAria')">
         <button
           v-for="tab in TABS"
           :key="tab.id"
@@ -172,7 +229,15 @@ function goNext() {
             <span v-if="item.badge" class="ep-asset-badge">{{ item.badge }}</span>
             <img v-if="item.cover" :src="item.cover" :alt="item.name" />
             <div v-else class="ep-asset-ph">
-              <NavIcon :name="placeholderIcon" />
+              <NavIcon
+                :name="
+                  item.mediaType === 'video'
+                    ? 'produce'
+                    : item.mediaType === 'audio'
+                      ? 'voice'
+                      : placeholderIcon
+                "
+              />
             </div>
           </div>
           <div class="ep-asset-info">
@@ -183,7 +248,7 @@ function goNext() {
                 <span v-if="item.pendingCount > 0"> · </span>
               </template>
               <span v-if="item.pendingCount > 0" class="ep-asset-pending">
-                {{ item.pendingCount }} 待补充
+                {{ t('episodeAssets.pending', { n: item.pendingCount }) }}
               </span>
             </p>
           </div>

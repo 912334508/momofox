@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { episodeAssetService, storyboardService } from '@/api'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
-import type { ProjectTreeNode, StoryboardSegment } from '@/types'
+import type { ProjectTreeNode, StoryboardAssetRef, StoryboardSegment } from '@/types'
+import { materialToStoryboardRef } from '@/utils/episodeReferences'
+import mentionDefaults from '@/data/mock/mention-defaults.json'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import StoryboardDocEditor from '@/components/workspace/stages/StoryboardDocEditor.vue'
 import StoryboardGenPanel from '@/components/workspace/stages/StoryboardGenPanel.vue'
@@ -14,10 +17,16 @@ const props = defineProps<{
   projectName: string
 }>()
 
+const { t } = useI18n()
+
 const DEMO_VIDEO =
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
 
-const { getPack, setPack } = useEpisodeAssets()
+const {
+  getPack,
+  setPack,
+  mergeReferencesFromSegments,
+} = useEpisodeAssets()
 
 const loading = ref(false)
 const errorMsg = ref('')
@@ -26,10 +35,65 @@ const activeId = ref<string | null>(null)
 const generating = ref(false)
 const statusMsg = ref('')
 const previewCollapsed = ref(false)
+const previewAsset = ref<StoryboardAssetRef | null>(null)
 
 const active = computed(
   () => segments.value.find((s) => s.id === activeId.value) ?? null,
 )
+
+/** 参考主体：本集 assets.materials（与资产阶段双向同步） */
+const referenceItems = computed(() => {
+  const pack = getPack(props.episode.id)
+  return (pack?.materials ?? []).map(materialToStoryboardRef)
+})
+
+/** 底部引用条：本段已引用资产 + 本集参考，统一展示、按 id 去重 */
+const barItems = computed(() => {
+  const seen = new Set<string>()
+  const out: StoryboardAssetRef[] = []
+  for (const a of [...(active.value?.assets ?? []), ...referenceItems.value]) {
+    if (seen.has(a.id)) continue
+    seen.add(a.id)
+    out.push(a)
+  }
+  return out
+})
+
+function mediaLabel(asset: StoryboardAssetRef) {
+  if (asset.mediaType === 'video') return t('storyboard.mediaVideo')
+  if (asset.mediaType === 'audio') return t('storyboard.mediaAudio')
+  return t('storyboard.mediaImage')
+}
+
+function mediaIcon(asset: StoryboardAssetRef) {
+  if (asset.mediaType === 'video') return 'produce'
+  if (asset.mediaType === 'audio') return 'voice'
+  return asset.kind === 'scene' ? 'landscape' : 'user'
+}
+
+/** 是否有可展示的封面图（视频 blob 不能当 img） */
+function hasImageThumb(asset: StoryboardAssetRef) {
+  if (!asset.thumb) return false
+  if (asset.mediaType === 'video' || asset.mediaType === 'audio') {
+    return !asset.thumb.startsWith('blob:')
+  }
+  return true
+}
+
+function openAssetPreview(asset: StoryboardAssetRef) {
+  previewAsset.value = asset
+}
+
+function closeAssetPreview() {
+  previewAsset.value = null
+}
+
+function onPreviewKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && previewAsset.value) closeAssetPreview()
+}
+
+onMounted(() => window.addEventListener('keydown', onPreviewKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onPreviewKeydown))
 
 const mentionAssets = computed(() => {
   const pack = getPack(props.episode.id)
@@ -66,22 +130,13 @@ const mentionAssets = computed(() => {
     }
   }
 
-  // 片段已挂资产作为补充
   for (const a of active.value?.assets ?? []) {
+    if (a.role === 'reference') continue
     push(a.id, a.name, a.name, a.thumb, a.kind, a.kind === 'scene' ? '场景' : '角色')
   }
 
-  // 无缓存时给一组默认可选资产
   if (!items.length) {
-    const defaults = [
-      { id: 'd1', name: '萧寒', label: '萧寒·寻仇剑客期·基础形象', kind: 'character', group: '角色', thumb: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80' },
-      { id: 'd2', name: '沈清歌', label: '沈清歌·初涉江湖·行医期·基础形象', kind: 'character', group: '角色', thumb: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80' },
-      { id: 'd3', name: '师父', label: '师父·临终托孤期', kind: 'character', group: '角色', thumb: null },
-      { id: 'd4', name: '刺客甲', label: '刺客甲·血月杀手', kind: 'character', group: '角色', thumb: null },
-      { id: 'd5', name: '濒死刺客', label: '濒死刺客-濒死传讯期-基础形象', kind: 'character', group: '角色', thumb: null },
-      { id: 'd6', name: '青石古道', label: '青石古道_雨夜_全景', kind: 'scene', group: '场景', thumb: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=200&q=80' },
-    ]
-    for (const d of defaults) {
+    for (const d of mentionDefaults) {
       push(d.id, d.name, d.label, d.thumb, d.kind, d.group)
     }
   }
@@ -89,12 +144,30 @@ const mentionAssets = computed(() => {
   return items
 })
 
+function toMentionReference(asset: StoryboardAssetRef) {
+  return {
+    id: asset.id,
+    name: asset.name,
+    label: mediaLabel(asset),
+    thumb: hasImageThumb(asset) ? asset.thumb : null,
+    kind: asset.kind,
+    group: t('storyboard.referenceGroup'),
+    mediaType: asset.mediaType ?? 'image',
+  }
+}
+
+/** @ 面板「参考主体 · 本集 / 全部」均读本集 materials（全剧库尚未独立） */
+const localMentionReferences = computed(() =>
+  referenceItems.value.map(toMentionReference),
+)
+
+const allMentionReferences = computed(() => localMentionReferences.value)
+
 const padIndex = (n: number) => String(n).padStart(2, '0')
 
 watch(
   () => props.episode.id,
   () => {
-    void ensureAssets()
     void loadSegments()
   },
   { immediate: true },
@@ -118,6 +191,9 @@ async function loadSegments() {
     const list = await storyboardService.listSegments(props.episode.id)
     segments.value = list
     activeId.value = list[0]?.id ?? null
+    await ensureAssets()
+    const leftover = list.flatMap((s) => s.assets.filter((a) => a.role === 'reference'))
+    if (leftover.length) mergeReferencesFromSegments(props.episode.id, leftover)
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : '加载分镜失败'
     segments.value = []
@@ -136,11 +212,6 @@ function updateSegment(next: StoryboardSegment) {
   const idx = segments.value.findIndex((s) => s.id === next.id)
   if (idx < 0) return
   segments.value[idx] = next
-}
-
-function focusFirstEditor() {
-  const el = document.querySelector('.sb-doc') as HTMLElement | null
-  el?.focus()
 }
 
 function onGenerate() {
@@ -206,22 +277,6 @@ function onGenerate() {
                   键入 @ 可快速调整镜头时长、引用资产
                 </p>
               </div>
-              <div class="sb-asset-bar">
-                <button type="button" class="sb-asset-add" title="添加引用" @click="focusFirstEditor">
-                  <NavIcon name="plus" />
-                </button>
-                <div
-                  v-for="asset in active.assets"
-                  :key="asset.id"
-                  class="sb-asset-chip"
-                  :title="asset.name"
-                >
-                  <img v-if="asset.thumb" :src="asset.thumb" :alt="asset.name" />
-                  <span v-else class="sb-asset-ph">
-                    <NavIcon :name="asset.kind === 'scene' ? 'landscape' : 'user'" />
-                  </span>
-                </div>
-              </div>
             </header>
 
             <div class="sb-card">
@@ -229,8 +284,43 @@ function onGenerate() {
                 :key="active.id"
                 :segment="active"
                 :mention-assets="mentionAssets"
+                :local-references="localMentionReferences"
+                :all-references="allMentionReferences"
                 @update="updateSegment"
               />
+            </div>
+
+            <div class="sb-asset-bar" :aria-label="t('storyboard.citedBar')">
+              <button
+                v-for="asset in barItems"
+                :key="asset.id"
+                type="button"
+                class="sb-asset-item"
+                :title="asset.name"
+                @click="openAssetPreview(asset)"
+              >
+                <span class="sb-asset-item-label">{{ mediaLabel(asset) }}</span>
+                <span
+                  class="sb-asset-chip"
+                  :class="{
+                    video: asset.mediaType === 'video',
+                    'has-name': asset.mediaType === 'video' || asset.mediaType === 'audio' || !hasImageThumb(asset),
+                  }"
+                >
+                  <img
+                    v-if="hasImageThumb(asset)"
+                    :src="asset.thumb!"
+                    :alt="asset.name"
+                  />
+                  <span v-else class="sb-asset-ph">
+                    <NavIcon :name="mediaIcon(asset)" />
+                  </span>
+                  <span
+                    v-if="asset.mediaType === 'video' || asset.mediaType === 'audio' || !hasImageThumb(asset)"
+                    class="sb-asset-chip-name"
+                  >{{ asset.name }}</span>
+                </span>
+              </button>
             </div>
 
             <p v-if="statusMsg" class="sb-status">{{ statusMsg }}</p>
@@ -259,5 +349,49 @@ function onGenerate() {
         <p>请选择左侧片段</p>
       </div>
     </template>
+
+    <Teleport to="body">
+      <div
+        v-if="previewAsset"
+        class="sb-media-lightbox"
+        role="dialog"
+        :aria-label="t('storyboard.previewTitle')"
+        @click.self="closeAssetPreview"
+      >
+        <button
+          type="button"
+          class="sb-media-lightbox-close"
+          :aria-label="t('storyboard.previewClose')"
+          @click="closeAssetPreview"
+        >
+          ×
+        </button>
+        <div class="sb-media-lightbox-body">
+          <video
+            v-if="previewAsset.mediaType === 'video' && (previewAsset.src || previewAsset.thumb)"
+            :src="previewAsset.src || previewAsset.thumb || undefined"
+            :poster="previewAsset.thumb || undefined"
+            controls
+            autoplay
+            playsinline
+          />
+          <audio
+            v-else-if="previewAsset.mediaType === 'audio' && (previewAsset.src || previewAsset.thumb)"
+            :src="previewAsset.src || previewAsset.thumb || undefined"
+            controls
+            autoplay
+          />
+          <img
+            v-else-if="previewAsset.thumb"
+            :src="previewAsset.thumb"
+            :alt="previewAsset.name"
+          />
+          <p v-else class="sb-media-lightbox-empty">{{ previewAsset.name }}</p>
+        </div>
+        <p class="sb-media-lightbox-caption">
+          {{ previewAsset.name }} · {{ mediaLabel(previewAsset) }}
+        </p>
+      </div>
+    </Teleport>
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { projectsService } from '@/api'
 import type {
   ProjectAspectRatio,
@@ -11,39 +12,49 @@ import type {
   ProjectStatus,
   ProjectStyleOption,
 } from '@/types'
-import { formatRelativeTime } from '@/utils/format'
+import { currentLocaleTag, formatRelativeTime } from '@/utils/format'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
 /** 创作工作台 · 项目库 — 新建居中弹窗 + 列表管理 */
 
 const router = useRouter()
+const { t } = useI18n()
 
 type StatusTab = 'all' | ProjectStatus
 type OpenMenu = null | 'search' | 'sort' | 'filter'
 type ModeFilter = '' | ProjectMode
 
-const STATUS_TABS: { id: StatusTab; label: string }[] = [
-  { id: 'all', label: '全部' },
-  { id: 'active', label: '进行中' },
-  { id: 'draft', label: '草稿' },
-  { id: 'done', label: '已完成' },
-  { id: 'archived', label: '已归档' },
-]
+const STATUS_TAB_IDS: StatusTab[] = ['all', 'active', 'draft', 'done', 'archived']
 
-const ASPECT_OPTIONS: { id: ProjectAspectRatio; label: string }[] = [
-  { id: '16:9', label: '16:9 横屏' },
-  { id: '9:16', label: '9:16 竖屏' },
-  { id: '1:1', label: '1:1 方形' },
-  { id: '4:3', label: '4:3' },
-  { id: '3:4', label: '3:4' },
-]
+const STATUS_I18N: Record<StatusTab, string> = {
+  all: 'projects.statusAll',
+  active: 'projects.statusActive',
+  draft: 'projects.statusDraft',
+  done: 'projects.statusDone',
+  archived: 'projects.statusArchived',
+}
+
+const ASPECT_IDS: ProjectAspectRatio[] = ['16:9', '9:16', '1:1', '4:3', '3:4']
+
+const ASPECT_KEY: Record<ProjectAspectRatio, string> = {
+  '16:9': 'projects.aspect_16_9',
+  '9:16': 'projects.aspect_9_16',
+  '1:1': 'projects.aspect_1_1',
+  '4:3': 'projects.aspect_4_3',
+  '3:4': 'projects.aspect_3_4',
+}
 
 const STAGE_TOTAL = 5
-const STATUS_LABEL: Record<ProjectStatus, string> = {
-  active: '进行中',
-  draft: '草稿',
-  done: '已完成',
-  archived: '已归档',
+
+const statusTabs = computed(() =>
+  STATUS_TAB_IDS.map((id) => ({
+    id,
+    label: t(STATUS_I18N[id]),
+  })),
+)
+
+function statusLabel(status: ProjectStatus) {
+  return t(STATUS_I18N[status])
 }
 
 const loading = ref(true)
@@ -112,7 +123,7 @@ const filteredProjects = computed(() => {
       !(p.summary?.toLowerCase().includes(q) ?? false) &&
       !(p.styleLabel?.toLowerCase().includes(q) ?? false) &&
       !(p.note?.toLowerCase().includes(q) ?? false) &&
-      !(p.tags?.some((t) => t.toLowerCase().includes(q)) ?? false)
+      !(p.tags?.some((tag) => tag.toLowerCase().includes(q)) ?? false)
     ) {
       return false
     }
@@ -124,7 +135,7 @@ const filteredProjects = computed(() => {
     if (!a.pinned && b.pinned) return 1
 
     let cmp = 0
-    if (sortBy.value === 'name') cmp = a.name.localeCompare(b.name, 'zh')
+    if (sortBy.value === 'name') cmp = a.name.localeCompare(b.name, currentLocaleTag())
     else if (sortBy.value === 'created') {
       cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
     } else {
@@ -165,7 +176,7 @@ function setSort(by: ProjectSort, asc: boolean) {
 }
 
 async function openCreate() {
-  createName.value = `未命名项目 ${projects.value.length + 1}`
+  createName.value = t('projects.unnamed', { n: projects.value.length + 1 })
   createStyleId.value = styleOptions.value[0]?.id ?? ''
   createAspect.value = '16:9'
   createNote.value = ''
@@ -201,14 +212,19 @@ function createProject() {
     mode: 'pipeline',
     status: 'draft',
     stage: 'script',
-    stageLabel: '剧本',
+    stageLabel: t('projects.stageScript'),
     stageIndex: 0,
     progress: 0,
     styleId: style?.id,
     styleLabel: style?.label,
     aspectRatio: createAspect.value,
     note: note || undefined,
-    summary: note || `${style?.label ?? '默认'} · ${createAspect.value}`,
+    summary:
+      note ||
+      t('projects.summaryFallback', {
+        style: style?.label ?? t('projects.defaultStyle'),
+        aspect: createAspect.value,
+      }),
     tags: style?.label ? [style.label] : [],
     pinned: false,
     updatedAt: now,
@@ -233,7 +249,7 @@ function duplicateProject(project: ProjectItem) {
   projects.value.unshift({
     ...project,
     id: `p_${Date.now()}`,
-    name: `${project.name} 副本`,
+    name: t('projects.copyName', { name: project.name }),
     status: project.status === 'archived' ? 'draft' : project.status,
     pinned: false,
     updatedAt: now,
@@ -249,7 +265,7 @@ function archiveProject(project: ProjectItem) {
 }
 
 function deleteProject(project: ProjectItem) {
-  if (!confirm(`确定删除「${project.name}」？此操作不可恢复。`)) return
+  if (!confirm(t('projects.deleteConfirm', { name: project.name }))) return
   projects.value = projects.value.filter((p) => p.id !== project.id)
   selected.value.delete(project.id)
   cardMenuId.value = null
@@ -257,10 +273,10 @@ function deleteProject(project: ProjectItem) {
 
 function batchDelete() {
   if (!selected.value.size) {
-    alert('请先多选要删除的项目')
+    alert(t('projects.selectBeforeDelete'))
     return
   }
-  if (!confirm(`确定删除选中的 ${selected.value.size} 个项目？`)) return
+  if (!confirm(t('projects.batchDeleteConfirm', { count: selected.value.size }))) return
   projects.value = projects.value.filter((p) => !selected.value.has(p.id))
   selected.value.clear()
   multiSelect.value = false
@@ -279,12 +295,12 @@ function onModalKeydown(e: KeyboardEvent) {
 
 <template>
   <div v-if="!loading" ref="pageRef" class="assets-page projects-page">
-    <h2 class="assets-heading">项目库</h2>
+    <h2 class="assets-heading">{{ t('projects.title') }}</h2>
 
     <div class="assets-bar">
       <div class="assets-tabs">
         <button
-          v-for="tab in STATUS_TABS"
+          v-for="tab in statusTabs"
           :key="tab.id"
           type="button"
           class="assets-tab"
@@ -298,7 +314,7 @@ function onModalKeydown(e: KeyboardEvent) {
       <div ref="toolsRef" class="assets-tools">
         <button type="button" class="asset-btn primary assets-add-btn" @click="openCreate">
           <NavIcon name="plus" />
-          新建
+          {{ t('projects.new') }}
         </button>
 
         <div class="assets-tool-group">
@@ -307,7 +323,7 @@ function onModalKeydown(e: KeyboardEvent) {
               type="button"
               class="assets-icon-btn"
               :class="{ active: openMenu === 'search' || !!query }"
-              title="搜索"
+              :title="t('common.search')"
               @click="toggleMenu('search')"
             >
               <NavIcon name="search" />
@@ -317,7 +333,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 v-model="query"
                 type="text"
                 class="asset-search"
-                placeholder="搜索项目名、简介、标签"
+                :placeholder="t('projects.searchPlaceholder')"
                 autofocus
               />
             </div>
@@ -328,7 +344,7 @@ function onModalKeydown(e: KeyboardEvent) {
               type="button"
               class="assets-icon-btn"
               :class="{ active: openMenu === 'sort' }"
-              title="排序"
+              :title="t('common.sort')"
               @click="toggleMenu('sort')"
             >
               <NavIcon name="sort" />
@@ -340,7 +356,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 :class="{ active: sortBy === 'updated' && !sortAsc }"
                 @click="setSort('updated', false)"
               >
-                最近编辑
+                {{ t('projects.sortUpdated') }}
                 <NavIcon v-if="sortBy === 'updated' && !sortAsc" name="check" />
               </button>
               <button
@@ -349,7 +365,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 :class="{ active: sortBy === 'created' && !sortAsc }"
                 @click="setSort('created', false)"
               >
-                最近创建
+                {{ t('projects.sortCreated') }}
                 <NavIcon v-if="sortBy === 'created' && !sortAsc" name="check" />
               </button>
               <button
@@ -358,7 +374,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 :class="{ active: sortBy === 'name' && sortAsc }"
                 @click="setSort('name', true)"
               >
-                名称 A-Z
+                {{ t('projects.sortName') }}
                 <NavIcon v-if="sortBy === 'name' && sortAsc" name="check" />
               </button>
             </div>
@@ -368,7 +384,7 @@ function onModalKeydown(e: KeyboardEvent) {
             type="button"
             class="assets-icon-btn"
             :class="{ active: multiSelect }"
-            title="多选"
+            :title="t('common.multiSelect')"
             @click="toggleMultiSelect"
           >
             <NavIcon name="listCheck" />
@@ -378,7 +394,7 @@ function onModalKeydown(e: KeyboardEvent) {
             v-if="multiSelect"
             type="button"
             class="assets-icon-btn"
-            title="批量删除"
+            :title="t('projects.batchDelete')"
             @click="batchDelete"
           >
             <NavIcon name="trash" />
@@ -389,20 +405,20 @@ function onModalKeydown(e: KeyboardEvent) {
               type="button"
               class="assets-icon-btn"
               :class="{ active: openMenu === 'filter' || hasActiveFilter }"
-              title="筛选"
+              :title="t('common.filter')"
               @click="toggleMenu('filter')"
             >
               <NavIcon name="filter" />
             </button>
             <div v-if="openMenu === 'filter'" class="assets-pop assets-pop-filter">
-              <p class="assets-pop-group">创作模式</p>
+              <p class="assets-pop-group">{{ t('projects.filterMode') }}</p>
               <button
                 type="button"
                 class="assets-pop-item"
                 :class="{ active: !modeFilter }"
                 @click="modeFilter = ''"
               >
-                全部模式
+                {{ t('projects.filterAllModes') }}
                 <NavIcon v-if="!modeFilter" name="check" />
               </button>
               <button
@@ -411,7 +427,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 :class="{ active: modeFilter === 'pipeline' }"
                 @click="modeFilter = 'pipeline'"
               >
-                全链路
+                {{ t('projects.filterPipeline') }}
                 <NavIcon v-if="modeFilter === 'pipeline'" name="check" />
               </button>
               <button
@@ -420,7 +436,7 @@ function onModalKeydown(e: KeyboardEvent) {
                 :class="{ active: modeFilter === 'free' }"
                 @click="modeFilter = 'free'"
               >
-                自由创作
+                {{ t('projects.filterFree') }}
                 <NavIcon v-if="modeFilter === 'free'" name="check" />
               </button>
             </div>
@@ -442,29 +458,31 @@ function onModalKeydown(e: KeyboardEvent) {
 
           <div class="project-cover">
             <img v-if="project.cover" :src="project.cover" :alt="project.name" />
-            <div v-else class="project-cover-empty">暂无封面</div>
+            <div v-else class="project-cover-empty">{{ t('projects.noCover') }}</div>
             <span class="project-status" :data-status="project.status">
-              {{ STATUS_LABEL[project.status] }}
+              {{ statusLabel(project.status) }}
             </span>
             <button
               type="button"
               class="project-more"
-              title="更多"
+              :title="t('common.more')"
               @click="toggleCardMenu(project.id, $event)"
             >
               <NavIcon name="more" />
             </button>
             <div v-if="cardMenuId === project.id" class="assets-pop project-card-menu" @click.stop>
-              <button type="button" class="assets-pop-item" @click="openProject(project)">打开</button>
+              <button type="button" class="assets-pop-item" @click="openProject(project)">
+                {{ t('projects.open') }}
+              </button>
               <button type="button" class="assets-pop-item" @click="duplicateProject(project)">
-                复制
+                {{ t('projects.copy') }}
                 <NavIcon name="copy" />
               </button>
               <button type="button" class="assets-pop-item" @click="archiveProject(project)">
-                {{ project.status === 'archived' ? '取消归档' : '归档' }}
+                {{ project.status === 'archived' ? t('projects.unarchive') : t('projects.archive') }}
               </button>
               <button type="button" class="assets-pop-item danger" @click="deleteProject(project)">
-                删除
+                {{ t('common.delete') }}
                 <NavIcon name="trash" />
               </button>
             </div>
@@ -473,7 +491,7 @@ function onModalKeydown(e: KeyboardEvent) {
           <div class="project-body">
             <div class="project-title-row">
               <h4>{{ project.name }}</h4>
-              <span v-if="project.pinned" class="project-pin">置顶</span>
+              <span v-if="project.pinned" class="project-pin">{{ t('projects.pin') }}</span>
             </div>
             <p class="project-meta">
               <template v-if="project.styleLabel">{{ project.styleLabel }} · </template>
@@ -502,8 +520,10 @@ function onModalKeydown(e: KeyboardEvent) {
       </template>
 
       <div v-else class="assets-empty projects-empty">
-        <p>没有找到匹配的项目</p>
-        <button type="button" class="asset-btn primary" @click="openCreate">新建项目</button>
+        <p>{{ t('projects.empty') }}</p>
+        <button type="button" class="asset-btn primary" @click="openCreate">
+          {{ t('projects.newProject') }}
+        </button>
       </div>
     </div>
 
@@ -516,28 +536,41 @@ function onModalKeydown(e: KeyboardEvent) {
         @keydown="onModalKeydown"
         @click.self="closeCreate"
       >
-        <div ref="modalCardRef" class="project-modal" role="dialog" aria-modal="true" aria-labelledby="create-project-title">
+        <div
+          ref="modalCardRef"
+          class="project-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-project-title"
+        >
           <header class="project-modal-head">
-            <h3 id="create-project-title">新建项目</h3>
-            <button type="button" class="project-modal-close" title="关闭" @click="closeCreate">×</button>
+            <h3 id="create-project-title">{{ t('projects.newProject') }}</h3>
+            <button
+              type="button"
+              class="project-modal-close"
+              :title="t('common.close')"
+              @click="closeCreate"
+            >
+              ×
+            </button>
           </header>
 
           <div class="project-modal-body">
             <label class="project-form-field">
-              <span class="project-form-label">项目名称</span>
+              <span class="project-form-label">{{ t('projects.formName') }}</span>
               <input
                 ref="nameInputRef"
                 v-model="createName"
                 type="text"
                 class="project-form-input"
-                placeholder="给项目起个名字"
+                :placeholder="t('projects.formNamePlaceholder')"
                 maxlength="40"
                 @keydown.enter.prevent="createProject"
               />
             </label>
 
             <div class="project-form-field">
-              <span class="project-form-label">风格</span>
+              <span class="project-form-label">{{ t('projects.formStyle') }}</span>
               <div ref="styleDropdownRef" class="project-style-select">
                 <button
                   type="button"
@@ -552,7 +585,7 @@ function onModalKeydown(e: KeyboardEvent) {
                     :alt="selectedStyle.label"
                   />
                   <div class="project-style-text">
-                    <strong>{{ selectedStyle?.label ?? '选择风格' }}</strong>
+                    <strong>{{ selectedStyle?.label ?? t('projects.formSelectStyle') }}</strong>
                     <small>{{ selectedStyle?.desc }}</small>
                   </div>
                   <span class="project-style-caret">▾</span>
@@ -578,46 +611,48 @@ function onModalKeydown(e: KeyboardEvent) {
             </div>
 
             <div class="project-form-field">
-              <span class="project-form-label">画面比例</span>
+              <span class="project-form-label">{{ t('projects.formAspect') }}</span>
               <div class="project-aspect-row">
                 <button
-                  v-for="opt in ASPECT_OPTIONS"
-                  :key="opt.id"
+                  v-for="id in ASPECT_IDS"
+                  :key="id"
                   type="button"
                   class="project-aspect-btn"
-                  :class="{ active: createAspect === opt.id }"
-                  @click="createAspect = opt.id"
+                  :class="{ active: createAspect === id }"
+                  @click="createAspect = id"
                 >
-                  <span class="project-aspect-box" :data-ratio="opt.id.replace(':', '-')" />
-                  {{ opt.label }}
+                  <span class="project-aspect-box" :data-ratio="id.replace(':', '-')" />
+                  {{ t(ASPECT_KEY[id]) }}
                 </button>
               </div>
             </div>
 
             <label class="project-form-field">
               <span class="project-form-label">
-                备注
-                <em>选填</em>
+                {{ t('projects.formNote') }}
+                <em>{{ t('projects.formNoteOptional') }}</em>
               </span>
               <textarea
                 v-model="createNote"
                 class="project-form-textarea"
                 rows="3"
-                placeholder="一句话说明题材、集数或制作意向"
+                :placeholder="t('projects.formNotePlaceholder')"
                 maxlength="200"
               />
             </label>
           </div>
 
           <footer class="project-modal-foot">
-            <button type="button" class="asset-btn" @click="closeCreate">取消</button>
+            <button type="button" class="asset-btn" @click="closeCreate">
+              {{ t('common.cancel') }}
+            </button>
             <button
               type="button"
               class="asset-btn primary"
               :disabled="!canSubmitCreate"
               @click="createProject"
             >
-              创建项目
+              {{ t('projects.createProject') }}
             </button>
           </footer>
         </div>

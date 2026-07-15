@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { StoryboardContentPart, StoryboardSegment, StoryboardShot } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
@@ -10,17 +11,27 @@ export type MentionAsset = {
   thumb: string | null
   kind: string
   group: string
+  mediaType?: 'image' | 'video' | 'audio'
 }
+
+type MentionTab = 'assets' | 'tools' | 'refs'
+type RefScope = 'local' | 'all'
 
 /** 整段分镜文案统一编辑（场景设定 + 各分镜正文）支持 @ 资产 */
 const props = defineProps<{
   segment: StoryboardSegment
   mentionAssets: MentionAsset[]
+  /** 当前片段（本集范围）已上传的参考主体 */
+  localReferences?: MentionAsset[]
+  /** 全部（本集各片段汇总）参考主体 */
+  allReferences?: MentionAsset[]
 }>()
 
 const emit = defineEmits<{
   update: [segment: StoryboardSegment]
 }>()
+
+const { t } = useI18n()
 
 const DURATION_PRESETS = [2, 5, 10]
 
@@ -35,14 +46,29 @@ const durationAnchor = ref<HTMLElement | null>(null)
 const syncing = ref(false)
 const popPos = ref({ top: 0, left: 0 })
 const mentionPos = ref({ top: 0, left: 0 })
-const mentionTab = ref<'assets' | 'tools'>('assets')
+const mentionTab = ref<MentionTab>('assets')
+const refScope = ref<RefScope>('local')
 
-const filteredMentions = computed(() => {
+function filterByQuery(list: MentionAsset[]) {
   const q = mentionQuery.value.trim().toLowerCase()
-  if (!q) return props.mentionAssets
-  return props.mentionAssets.filter(
+  if (!q) return list
+  return list.filter(
     (a) => a.name.toLowerCase().includes(q) || a.label.toLowerCase().includes(q),
   )
+}
+
+const filteredMentions = computed(() => filterByQuery(props.mentionAssets))
+
+const localRefList = computed(() => filterByQuery(props.localReferences ?? []))
+const allRefList = computed(() => filterByQuery(props.allReferences ?? []))
+const activeRefList = computed(() =>
+  refScope.value === 'local' ? localRefList.value : allRefList.value,
+)
+
+const activeMentionList = computed(() => {
+  if (mentionTab.value === 'refs') return activeRefList.value
+  if (mentionTab.value === 'assets') return filteredMentions.value
+  return [] as MentionAsset[]
 })
 
 const groupedMentions = computed(() => {
@@ -56,9 +82,51 @@ const groupedMentions = computed(() => {
 })
 
 const previewAsset = computed(() => {
-  const id = previewId.value ?? filteredMentions.value[mentionIndex.value]?.id
-  return props.mentionAssets.find((a) => a.id === id) ?? filteredMentions.value[0] ?? null
+  const list = activeMentionList.value
+  const id = previewId.value ?? list[mentionIndex.value]?.id
+  if (!id) return list[0] ?? null
+  return (
+    list.find((a) => a.id === id) ??
+    props.mentionAssets.find((a) => a.id === id) ??
+    (props.localReferences ?? []).find((a) => a.id === id) ??
+    (props.allReferences ?? []).find((a) => a.id === id) ??
+    list[0] ??
+    null
+  )
 })
+
+function mentionIcon(asset: MentionAsset) {
+  if (asset.mediaType === 'video') return 'produce'
+  if (asset.mediaType === 'audio') return 'voice'
+  if (asset.kind === 'scene') return 'landscape'
+  return 'user'
+}
+
+function switchMentionTab(tab: MentionTab) {
+  mentionTab.value = tab
+  mentionIndex.value = 0
+  const list = tab === 'refs' ? activeRefList.value : tab === 'assets' ? filteredMentions.value : []
+  previewId.value = list[0]?.id ?? null
+}
+
+function switchRefScope(scope: RefScope) {
+  refScope.value = scope
+  mentionIndex.value = 0
+  previewId.value = (scope === 'local' ? localRefList.value : allRefList.value)[0]?.id ?? null
+}
+
+watch(
+  () => props.localReferences?.length,
+  (len, prev) => {
+    if (mentionOpen.value && mentionTab.value === 'refs' && refScope.value === 'local' && (len ?? 0) > (prev ?? 0)) {
+      const last = props.localReferences?.[props.localReferences.length - 1]
+      if (last) {
+        previewId.value = last.id
+        mentionIndex.value = Math.max(0, localRefList.value.findIndex((x) => x.id === last.id))
+      }
+    }
+  },
+)
 
 const durationPopStyle = computed(
   (): CSSProperties => ({
@@ -102,7 +170,10 @@ function onDocClick(e: MouseEvent) {
   }
   if (mentionOpen.value) {
     const pop = document.querySelector('.sb-mention-pop-fixed')
+    const el = e.target as HTMLElement | null
     if (docRef.value?.contains(t) || pop?.contains(t)) return
+    // 本机上传走隐藏 file input，选文件时不要关掉 @ 面板
+    if (el?.closest?.('.sb-ref-file, input[type="file"]')) return
     mentionOpen.value = false
   }
 }
@@ -241,7 +312,7 @@ function renderDoc() {
     block.dataset.shotId = shot.id
 
     // 标签可编辑；仅时长按钮不可编辑
-    const label = document.createElement('strong')
+    const label = document.createElement('span')
     label.className = 'sb-doc-shot-label'
     label.textContent = shot.label
     block.appendChild(label)
@@ -435,6 +506,7 @@ function detectMention() {
   if (atMatch) {
     mentionQuery.value = atMatch[1] ?? ''
     mentionTab.value = 'assets'
+    refScope.value = 'local'
     mentionOpen.value = true
     mentionIndex.value = 0
     previewId.value = filteredMentions.value[0]?.id ?? null
@@ -447,16 +519,26 @@ function detectMention() {
 
 function onEditorKeydown(e: KeyboardEvent) {
   if (!mentionOpen.value) return
+  if (mentionTab.value === 'tools') {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      mentionOpen.value = false
+    }
+    return
+  }
+  const list = activeMentionList.value
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    mentionIndex.value = Math.min(mentionIndex.value + 1, filteredMentions.value.length - 1)
-    previewId.value = filteredMentions.value[mentionIndex.value]?.id ?? null
+    if (!list.length) return
+    mentionIndex.value = Math.min(mentionIndex.value + 1, list.length - 1)
+    previewId.value = list[mentionIndex.value]?.id ?? null
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
+    if (!list.length) return
     mentionIndex.value = Math.max(mentionIndex.value - 1, 0)
-    previewId.value = filteredMentions.value[mentionIndex.value]?.id ?? null
+    previewId.value = list[mentionIndex.value]?.id ?? null
   } else if (e.key === 'Enter' || e.key === 'Tab') {
-    const item = filteredMentions.value[mentionIndex.value]
+    const item = list[mentionIndex.value]
     if (item) {
       e.preventDefault()
       insertMention(item)
@@ -584,19 +666,28 @@ defineExpose({ focusDoc })
               type="button"
               class="sb-mention-tab"
               :class="{ active: mentionTab === 'assets' }"
-              @click="mentionTab = 'assets'"
+              @click="switchMentionTab('assets')"
             >
               <NavIcon name="assets" />
-              本集资产
+              {{ t('storyboard.mentionTabAssets') }}
             </button>
             <button
               type="button"
               class="sb-mention-tab"
               :class="{ active: mentionTab === 'tools' }"
-              @click="mentionTab = 'tools'"
+              @click="switchMentionTab('tools')"
             >
               <NavIcon name="storyboard" />
-              小工具
+              {{ t('storyboard.mentionTabTools') }}
+            </button>
+            <button
+              type="button"
+              class="sb-mention-tab"
+              :class="{ active: mentionTab === 'refs' }"
+              @click="switchMentionTab('refs')"
+            >
+              <NavIcon name="upload" />
+              {{ t('storyboard.mentionTabRefs') }}
             </button>
           </div>
 
@@ -617,7 +708,7 @@ defineExpose({ focusDoc })
                 >
                   <span class="sb-mention-avatar">
                     <img v-if="asset.thumb" :src="asset.thumb" :alt="asset.name" />
-                    <NavIcon v-else :name="asset.kind === 'scene' ? 'landscape' : 'user'" />
+                    <NavIcon v-else :name="mentionIcon(asset)" />
                   </span>
                   <span class="sb-mention-text">
                     <strong>{{ asset.name }}</strong>
@@ -625,35 +716,90 @@ defineExpose({ focusDoc })
                   </span>
                 </button>
               </template>
-              <p v-if="!filteredMentions.length" class="sb-mention-empty">无匹配资产</p>
+              <p v-if="!filteredMentions.length" class="sb-mention-empty">
+                {{ t('storyboard.mentionNoMatch') }}
+              </p>
             </div>
             <button type="button" class="sb-mention-footer" disabled>
-              全剧资产
+              {{ t('storyboard.mentionSeriesAssets') }}
               <NavIcon name="chevronRight" />
             </button>
           </template>
 
-          <div v-else class="sb-mention-tools">
+          <div v-else-if="mentionTab === 'tools'" class="sb-mention-tools">
             <button type="button" class="sb-mention-tool" disabled>
               <span class="sb-mention-tool-ico">⏱</span>
               <span>
-                <strong>添加时间</strong>
-                <small>插入片段时长标签</small>
+                <strong>{{ t('storyboard.toolAddTime') }}</strong>
+                <small>{{ t('storyboard.toolAddTimeDesc') }}</small>
               </span>
             </button>
             <button type="button" class="sb-mention-tool" disabled>
               <span class="sb-mention-tool-ico">◎</span>
               <span>
-                <strong>运镜</strong>
-                <small>插入运镜描述</small>
+                <strong>{{ t('storyboard.toolCameraMove') }}</strong>
+                <small>{{ t('storyboard.toolCameraMoveDesc') }}</small>
               </span>
             </button>
           </div>
+
+          <template v-else-if="mentionTab === 'refs'">
+            <div class="sb-mention-subtabs">
+              <button
+                type="button"
+                class="sb-mention-subtab"
+                :class="{ active: refScope === 'local' }"
+                @click="switchRefScope('local')"
+              >
+                {{ t('storyboard.refScopeLocal') }}
+              </button>
+              <button
+                type="button"
+                class="sb-mention-subtab"
+                :class="{ active: refScope === 'all' }"
+                @click="switchRefScope('all')"
+              >
+                {{ t('storyboard.refScopeAll') }}
+              </button>
+            </div>
+            <div class="sb-mention-scroll">
+              <button
+                v-for="(asset, ai) in activeRefList"
+                :key="asset.id + ai"
+                type="button"
+                class="sb-mention-item"
+                :class="{
+                  active: (previewId ?? activeRefList[mentionIndex]?.id) === asset.id,
+                }"
+                @mouseenter="hoverMention(asset.id, ai)"
+                @click="insertMention(asset)"
+              >
+                <span class="sb-mention-avatar">
+                  <img v-if="asset.thumb" :src="asset.thumb" :alt="asset.name" />
+                  <NavIcon v-else :name="mentionIcon(asset)" />
+                </span>
+                <span class="sb-mention-text">
+                  <strong>{{ asset.name }}</strong>
+                  <small v-if="asset.label !== asset.name">{{ asset.label }}</small>
+                </span>
+              </button>
+              <p v-if="!activeRefList.length" class="sb-mention-empty">
+                {{
+                  refScope === 'local'
+                    ? t('storyboard.mentionNoLocalRefs')
+                    : t('storyboard.mentionNoAllRefs')
+                }}
+              </p>
+            </div>
+          </template>
         </div>
-        <div v-if="mentionTab === 'assets' && previewAsset" class="sb-mention-preview">
+        <div
+          v-if="(mentionTab === 'assets' || mentionTab === 'refs') && previewAsset"
+          class="sb-mention-preview"
+        >
           <img v-if="previewAsset.thumb" :src="previewAsset.thumb" :alt="previewAsset.name" />
           <div v-else class="sb-mention-preview-ph">
-            <NavIcon :name="previewAsset.kind === 'scene' ? 'landscape' : 'user'" />
+            <NavIcon :name="mentionIcon(previewAsset)" />
           </div>
           <span>{{ previewAsset.name }}</span>
         </div>

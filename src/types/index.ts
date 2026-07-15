@@ -168,7 +168,7 @@ export interface EpisodeScript {
 /** 剧本资产分类（AI 解析） */
 export type EpisodeAssetCategory = 'character' | 'scene' | 'prop' | 'material'
 
-/** 单条剧本资产（角色 / 场景 / 道具 / 素材） */
+/** 单条剧本资产（角色 / 场景 / 道具 / 参考主体） */
 export interface EpisodeAssetItem {
   id: string
   name: string
@@ -181,6 +181,10 @@ export interface EpisodeAssetItem {
   lookCount: number
   /** 待补充数量 */
   pendingCount: number
+  /** 参考主体媒体类型（仅 material） */
+  mediaType?: 'image' | 'video' | 'audio'
+  /** 预览原片地址（视频/音频） */
+  src?: string | null
 }
 
 /** 资产生成任务（工具栏） */
@@ -257,6 +261,12 @@ export interface StoryboardAssetRef {
   name: string
   thumb: string | null
   kind: 'scene' | 'character' | 'prop' | 'other'
+  /** 来源：本集资产引用 / 上传参考；底部条统一展示 */
+  role?: 'asset' | 'reference'
+  /** 媒体类型，默认 image */
+  mediaType?: 'image' | 'video' | 'audio'
+  /** 点击放大预览地址（视频建议填写） */
+  src?: string | null
 }
 
 /** 分镜列表中的一个片段 */

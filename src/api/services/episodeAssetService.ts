@@ -26,7 +26,7 @@ interface EditorMock {
 }
 
 /**
- * 从剧本解析资产（角色 / 场景 / 道具）
+ * 从剧本解析资产（角色 / 场景 / 道具 / 参考主体）
  * 当前为模拟 AI 解析，后续替换真实接口
  */
 export const episodeAssetService = {

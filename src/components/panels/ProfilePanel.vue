@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { profileService } from '@/api'
 import { doughnutOffset } from '@/utils/format'
 import type { UserProfile } from '@/types'
+import LocaleSwitcher from '@/components/shared/LocaleSwitcher.vue'
 
 /** 个人中心面板 — 用量环图 + 功能入口 */
+const { t } = useI18n()
 const loading = ref(true)
 const profile = ref<UserProfile | null>(null)
 
@@ -24,7 +27,7 @@ const dashOffset = computed(() => {
   <div v-if="!loading && profile" class="profile-grid">
     <!-- 左侧用户信息 -->
     <div class="profile-side">
-      <img :src="profile.avatar" alt="头像" />
+      <img :src="profile.avatar" :alt="t('profile.avatarAlt')" />
       <h3 class="profile-name">{{ profile.name }}</h3>
       <p class="profile-id">ID: {{ profile.id }}</p>
       <div class="pro-badge">{{ profile.badge }}</div>
@@ -33,7 +36,7 @@ const dashOffset = computed(() => {
     <!-- 右侧功能 Widget -->
     <div class="profile-widgets">
       <div class="widget wide">
-        <h4>📊 本月用量</h4>
+        <h4>📊 {{ t('profile.monthlyUsage') }}</h4>
         <div class="doughnut-wrap">
           <div class="doughnut">
             <svg width="100" height="100">
@@ -61,32 +64,42 @@ const dashOffset = computed(() => {
             </div>
           </div>
           <div class="stat">
-            已渲染视频：{{ profile.usage.renderedVideos }} 部<br />
-            累计耗时：{{ profile.usage.totalMinutes }} 分钟<br />
-            剩余积分可用约 {{ profile.usage.remainingExports }}
+            {{ t('profile.renderedVideos', { count: profile.usage.renderedVideos }) }}<br />
+            {{ t('profile.totalMinutes', { count: profile.usage.totalMinutes }) }}<br />
+            {{ t('profile.remainingExports', { value: profile.usage.remainingExports }) }}
           </div>
         </div>
       </div>
 
+      <div class="widget wide">
+        <h4>🌐 {{ t('profile.language') }}</h4>
+        <p class="widget-desc">{{ t('profile.languageDesc') }}</p>
+        <LocaleSwitcher />
+      </div>
+
       <div class="widget">
-        <h4>💳 充值订单</h4>
-        <p class="widget-desc">查看历史账单与发票 →</p>
+        <h4>💳 {{ t('profile.rechargeOrders') }}</h4>
+        <p class="widget-desc">{{ t('profile.rechargeDesc') }}</p>
       </div>
       <div class="widget">
-        <h4>💬 专属客服</h4>
-        <p class="widget-desc"><span class="online-dot" /> 在线 · 点击发起对话</p>
+        <h4>💬 {{ t('profile.support') }}</h4>
+        <p class="widget-desc"><span class="online-dot" /> {{ t('profile.supportDesc') }}</p>
       </div>
       <div class="widget wide">
-        <h4>📝 意见反馈</h4>
-        <textarea class="feedback-input" rows="2" placeholder="告诉我们你的想法 ✨ 遇到 Bug 也可以直接说~" />
+        <h4>📝 {{ t('profile.feedback') }}</h4>
+        <textarea
+          class="feedback-input"
+          rows="2"
+          :placeholder="t('profile.feedbackPlaceholder')"
+        />
       </div>
       <div class="widget">
-        <h4>⚙️ 账号设置</h4>
-        <p class="widget-desc">密码 · 通知 · 隐私</p>
+        <h4>⚙️ {{ t('profile.accountSettings') }}</h4>
+        <p class="widget-desc">{{ t('profile.accountSettingsDesc') }}</p>
       </div>
       <div class="widget logout-btn">
-        <h4>🚪 退出登录</h4>
-        <p class="widget-desc">安全退出当前账号</p>
+        <h4>🚪 {{ t('profile.logout') }}</h4>
+        <p class="widget-desc">{{ t('profile.logoutDesc') }}</p>
       </div>
     </div>
   </div>

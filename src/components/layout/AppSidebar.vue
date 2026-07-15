@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { PanelId } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
@@ -15,6 +16,8 @@ const emit = defineEmits<{
   switch: [id: PanelId]
   toggleTheme: [x: number, y: number]
 }>()
+
+const { t } = useI18n()
 
 /** 导航列表 DOM 引用，供父组件居中滚动 */
 const navListRef = defineModel<HTMLElement | null>('navListRef', { default: null })
@@ -33,10 +36,11 @@ function onThemeClick(e: MouseEvent) {
           :key="item.id"
           class="nav-item"
           :class="{ active: currentPanel === item.id }"
+          :title="t(`navTitle.${item.id}`)"
           @click="emit('switch', item.id)"
         >
           <NavIcon :name="item.icon" :bounce="bounceIconId === item.id" />
-          <span class="label">{{ item.label }}</span>
+          <span class="label">{{ t(`nav.${item.id}`) }}</span>
         </div>
       </nav>
     </aside>
@@ -45,9 +49,10 @@ function onThemeClick(e: MouseEvent) {
       <div
         class="nav-item nav-profile"
         :class="{ active: currentPanel === 'profile' }"
+        :title="t('navTitle.profile')"
         @click="emit('switch', 'profile')"
       >
-        <img class="avatar" :src="profileAvatar" alt="我的" />
+        <img class="avatar" :src="profileAvatar" :alt="t('nav.profile')" />
       </div>
       <div class="nav-item nav-theme" @click="onThemeClick">
         <NavIcon :name="themeIconKey" />
