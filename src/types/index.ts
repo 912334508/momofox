@@ -360,3 +360,46 @@ export interface FreeChatSession {
   preview?: string
   messages: FreeChatMessage[]
 }
+
+/** 剧本 AI 润色 — 可选模型 */
+export interface ScriptPolishModel {
+  id: string
+  label: string
+  badge?: string
+  badgeTone?: 'new' | 'rec'
+  desc?: string
+}
+
+/** 剧本 AI 润色 — 单条消息 */
+export interface ScriptPolishMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  /** 可一键写回剧本的润色正文（纯文本） */
+  proposal?: string
+  createdAt: number
+  status?: 'sending' | 'done' | 'error'
+}
+
+/** 登录 / 注册模式 */
+export type AuthMode = 'login' | 'register'
+
+/** 发送短信验证码请求 */
+export interface SendSmsCodePayload {
+  phone: string
+  mode: AuthMode
+}
+
+/** 手机号验证码登录 / 注册请求 */
+export interface PhoneAuthPayload {
+  phone: string
+  code: string
+  mode: AuthMode
+}
+
+/** 鉴权成功响应 */
+export interface AuthSession {
+  token: string
+  phone: string
+  isNewUser: boolean
+}

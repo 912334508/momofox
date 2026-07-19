@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { scriptService } from '@/api'
 import { useEpisodeScripts } from '@/composables/useEpisodeScripts'
 import type { ProjectTreeNode, ScriptSourceKind } from '@/types'
 import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/utils/readDocument'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import ScriptTiptapEditor from '@/components/workspace/stages/ScriptTiptapEditor.vue'
+import ScriptPolishSidebar from '@/components/workspace/stages/ScriptPolishSidebar.vue'
 
-/** 剧本阶段 — TipTap 文档编辑 + BubbleMenu 选区工具条 */
+/** 剧本阶段 — TipTap 文档编辑 + BubbleMenu 选区工具条 + AI 润色侧栏 */
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
@@ -18,6 +20,7 @@ const emit = defineEmits<{
   nextStep: []
 }>()
 
+const { t } = useI18n()
 const { getScript, setScript, clearScript } = useEpisodeScripts()
 
 const sourceKind = ref<ScriptSourceKind>('novel')
@@ -28,6 +31,7 @@ const statusText = ref('')
 const errorMsg = ref('')
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
+const polishOpen = ref(false)
 
 const script = computed(() => getScript(props.episode.id))
 const canConfirm = computed(() => !!draftText.value.trim() && !busy.value)
@@ -45,6 +49,7 @@ watch(
   () => props.episode.id,
   () => {
     resetPending(true)
+    polishOpen.value = false
     syncBodyFromScript()
   },
 )
@@ -176,6 +181,7 @@ async function confirmImport() {
 function reimport() {
   clearScript(props.episode.id)
   bodyText.value = ''
+  polishOpen.value = false
   resetPending(true)
 }
 
@@ -191,28 +197,87 @@ const sourceLabel = computed(() =>
 )
 
 const editorEmpty = computed(() => !plainFromHtml(bodyText.value).trim())
+
+const scriptPlain = computed(() => plainFromHtml(bodyText.value))
+
+function plainToEditorHtml(plain: string) {
+  const text = plain.replace(/\r\n/g, '\n').trim()
+  if (!text) return '<p></p>'
+  return text
+    .split(/\n{2,}/)
+    .map((block) => {
+      const lines = block
+        .split('\n')
+        .map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+        .join('<br>')
+      return `<p>${lines || '<br>'}</p>`
+    })
+    .join('')
+}
+
+function openPolish() {
+  polishOpen.value = true
+}
+
+function closePolish() {
+  polishOpen.value = false
+}
+
+function onApplyPolish(text: string) {
+  bodyText.value = plainToEditorHtml(text)
+  persistBody()
+  statusText.value = t('scriptPolish.appliedToast')
+  window.setTimeout(() => {
+    if (statusText.value === t('scriptPolish.appliedToast')) statusText.value = ''
+  }, 2000)
+}
 </script>
 
 <template>
-  <div class="ws-stage script-stage" :class="{ 'is-empty': !script }">
+  <div
+    class="ws-stage script-stage"
+    :class="{ 'is-empty': !script, 'polish-open': polishOpen && !!script }"
+  >
     <template v-if="script">
-      <div class="script-view-bar">
-        <div class="script-view-meta">
-          <span>{{ script.fileName }}</span>
-          <span>·</span>
-          <span>{{ sourceLabel }}</span>
-          <span class="script-edit-hint">选中文字可调出操作条</span>
+      <div class="script-stage-main">
+        <div class="script-view-bar">
+          <div class="script-view-meta">
+            <span>{{ script.fileName }}</span>
+            <span>·</span>
+            <span>{{ sourceLabel }}</span>
+            <span class="script-edit-hint">选中文字可调出操作条</span>
+          </div>
+          <button type="button" class="asset-btn" @click="reimport">重新导入</button>
         </div>
-        <button type="button" class="asset-btn" @click="reimport">重新导入</button>
+
+        <p v-if="statusText" class="script-inline-status">{{ statusText }}</p>
+
+        <ScriptTiptapEditor
+          v-model="bodyText"
+          placeholder="剧本全文"
+          @blur="persistBody"
+          @status="onToolbarStatus"
+        />
+
+        <button
+          v-if="!polishOpen"
+          type="button"
+          class="script-polish-fab"
+          :title="t('scriptPolish.fabTitle')"
+          @click="openPolish"
+        >
+          <NavIcon name="wand" />
+          <span>{{ t('scriptPolish.fabLabel') }}</span>
+        </button>
       </div>
 
-      <p v-if="statusText" class="script-inline-status">{{ statusText }}</p>
-
-      <ScriptTiptapEditor
-        v-model="bodyText"
-        placeholder="剧本全文"
-        @blur="persistBody"
-        @status="onToolbarStatus"
+      <ScriptPolishSidebar
+        v-if="polishOpen"
+        :script-name="script.fileName"
+        :script-plain="scriptPlain"
+        :episode-label="episode.name"
+        @close="closePolish"
+        @apply="onApplyPolish"
       />
 
       <Teleport to="#ws-flow-actions">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { StoryboardContentPart, StoryboardSegment, StoryboardShot } from '@/types'
+import type { StoryboardAssetRef, StoryboardContentPart, StoryboardSegment, StoryboardShot } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
 export type MentionAsset = {
@@ -290,11 +290,44 @@ function createDurationWidget(shot: StoryboardShot) {
   return durWrap
 }
 
+/** 新建空白片段：无场景设定、仅单镜时用自由输入模式 */
+function isFreeformSegment(seg: StoryboardSegment) {
+  return !seg.sceneLabel.trim() && seg.shots.length === 1
+}
+
+function shotHasVisibleContent(shot: StoryboardShot) {
+  return shot.content.some((c) =>
+    c.type === 'asset' ? true : Boolean(c.text.trim()),
+  )
+}
+
 function renderDoc() {
   const el = docRef.value
   if (!el) return
   syncing.value = true
   el.innerHTML = ''
+
+  if (isFreeformSegment(props.segment)) {
+    const shot = props.segment.shots[0]
+    const block = document.createElement('div')
+    block.className = 'sb-doc-shot sb-doc-shot--freeform'
+    block.dataset.shotId = shot.id
+
+    const body = document.createElement('span')
+    body.className = 'sb-doc-shot-body'
+    body.dataset.role = 'shot-body'
+    body.dataset.placeholder = t('storyboard.editorPlaceholder')
+    if (shotHasVisibleContent(shot)) {
+      appendParts(body, shotBodyParts(shot))
+    }
+    block.appendChild(body)
+    el.appendChild(block)
+
+    requestAnimationFrame(() => {
+      syncing.value = false
+    })
+    return
+  }
 
   const preamble = document.createElement('div')
   preamble.className = 'sb-doc-block'
@@ -387,17 +420,85 @@ function confirmCustom() {
   applyDuration(n)
 }
 
+function mapMentionKind(kind: string): StoryboardAssetRef['kind'] {
+  if (kind === 'scene' || kind === 'character' || kind === 'prop') return kind
+  return 'other'
+}
+
+/** 从分镜正文芯片解析本段引用，供底部引用条展示 */
+function collectCitedAssets(shots: StoryboardShot[]): StoryboardAssetRef[] {
+  const pools: { asset: MentionAsset; role: 'asset' | 'reference' }[] = [
+    ...props.mentionAssets.map((a) => ({ asset: a, role: 'asset' as const })),
+    ...(props.localReferences ?? []).map((a) => ({ asset: a, role: 'reference' as const })),
+    ...(props.allReferences ?? []).map((a) => ({ asset: a, role: 'reference' as const })),
+  ]
+
+  const seen = new Set<string>()
+  const out: StoryboardAssetRef[] = []
+
+  const pushLabel = (label: string, thumb: string | null) => {
+    const hit = pools.find((p) => p.asset.label === label || p.asset.name === label)
+    if (hit) {
+      if (seen.has(hit.asset.id)) return
+      seen.add(hit.asset.id)
+      out.push({
+        id: hit.asset.id,
+        name: hit.asset.name,
+        thumb: hit.asset.thumb,
+        kind: mapMentionKind(hit.asset.kind),
+        role: hit.role,
+        mediaType: hit.asset.mediaType ?? 'image',
+      })
+      return
+    }
+    const id = `cited_${label}`
+    if (seen.has(id)) return
+    seen.add(id)
+    out.push({
+      id,
+      name: label,
+      thumb,
+      kind: 'other',
+      role: 'asset',
+      mediaType: 'image',
+    })
+  }
+
+  for (const shot of shots) {
+    for (const part of shot.content) {
+      if (part.type === 'asset') pushLabel(part.label, part.thumb ?? null)
+    }
+  }
+  return out
+}
+
 function emitSegment(shots: StoryboardShot[], sceneLabel?: string, sceneThumb?: string | null) {
   const nextShots = shots.map((s) => ({
     ...s,
     content: s.content.map((c) => ({ ...c })),
     camera: undefined,
   }))
+  const nextScene = sceneLabel ?? props.segment.sceneLabel
+  const cited = collectCitedAssets(nextShots)
+  // 空白自由输入片段：引用条与正文芯片一致；已有模板片段保留原 assets 并合并新引用
+  let assets: StoryboardAssetRef[]
+  if (!nextScene.trim() && nextShots.length === 1) {
+    assets = cited
+  } else {
+    const seen = new Set(props.segment.assets.map((a) => a.id))
+    assets = [...props.segment.assets]
+    for (const a of cited) {
+      if (seen.has(a.id)) continue
+      seen.add(a.id)
+      assets.push(a)
+    }
+  }
   emit('update', {
     ...props.segment,
-    sceneLabel: sceneLabel ?? props.segment.sceneLabel,
+    sceneLabel: nextScene,
     sceneThumb: sceneThumb !== undefined ? sceneThumb : props.segment.sceneThumb,
     shots: nextShots,
+    assets,
     duration: nextShots.reduce((sum, s) => sum + s.duration, 0),
   })
 }

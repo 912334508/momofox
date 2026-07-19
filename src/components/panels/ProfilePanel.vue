@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { profileService } from '@/api'
+import { authService, profileService } from '@/api'
 import { doughnutOffset } from '@/utils/format'
 import type { UserProfile } from '@/types'
 import LocaleSwitcher from '@/components/shared/LocaleSwitcher.vue'
 
 /** 个人中心面板 — 用量环图 + 功能入口 */
 const { t } = useI18n()
+const router = useRouter()
 const loading = ref(true)
 const profile = ref<UserProfile | null>(null)
 
@@ -21,6 +23,11 @@ const dashOffset = computed(() => {
   if (!profile.value) return 264
   return doughnutOffset(profile.value.usage.used, profile.value.usage.total)
 })
+
+function onLogout() {
+  authService.logout()
+  router.push({ name: 'login' })
+}
 </script>
 
 <template>
@@ -97,7 +104,7 @@ const dashOffset = computed(() => {
         <h4>⚙️ {{ t('profile.accountSettings') }}</h4>
         <p class="widget-desc">{{ t('profile.accountSettingsDesc') }}</p>
       </div>
-      <div class="widget logout-btn">
+      <div class="widget logout-btn" role="button" tabindex="0" @click="onLogout" @keydown.enter="onLogout">
         <h4>🚪 {{ t('profile.logout') }}</h4>
         <p class="widget-desc">{{ t('profile.logoutDesc') }}</p>
       </div>

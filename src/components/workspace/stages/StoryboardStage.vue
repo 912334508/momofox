@@ -47,11 +47,11 @@ const referenceItems = computed(() => {
   return (pack?.materials ?? []).map(materialToStoryboardRef)
 })
 
-/** 底部引用条：本段已引用资产 + 本集参考，统一展示、按 id 去重 */
+/** 底部引用条：仅展示本段已引用的资产 / 参考图 */
 const barItems = computed(() => {
   const seen = new Set<string>()
   const out: StoryboardAssetRef[] = []
-  for (const a of [...(active.value?.assets ?? []), ...referenceItems.value]) {
+  for (const a of active.value?.assets ?? []) {
     if (seen.has(a.id)) continue
     seen.add(a.id)
     out.push(a)
@@ -208,6 +208,44 @@ function selectSegment(id: string) {
   statusMsg.value = ''
 }
 
+function reindexSegments(list: StoryboardSegment[]) {
+  list.forEach((s, i) => {
+    s.index = i + 1
+    s.title = t('storyboard.segmentTitle', { index: padIndex(i + 1) })
+  })
+}
+
+/** 在 atIndex 位置插入空白片段（0 = 最前，length = 末尾追加） */
+function insertSegment(atIndex: number) {
+  const stamp = Date.now()
+  const id = `${props.episode.id}_seg_${stamp}`
+  const newSeg: StoryboardSegment = {
+    id,
+    index: 0,
+    duration: 10,
+    thumb: null,
+    title: '',
+    sceneLabel: '',
+    sceneThumb: null,
+    assets: [],
+    shots: [
+      {
+        id: `sh_${stamp}_1`,
+        label: t('storyboard.defaultShot'),
+        duration: 10,
+        content: [{ type: 'text', text: '' }],
+      },
+    ],
+    videoUrl: null,
+  }
+  const next = [...segments.value]
+  next.splice(atIndex, 0, newSeg)
+  reindexSegments(next)
+  segments.value = next
+  activeId.value = id
+  statusMsg.value = ''
+}
+
 function updateSegment(next: StoryboardSegment) {
   const idx = segments.value.findIndex((s) => s.id === next.id)
   if (idx < 0) return
@@ -247,24 +285,61 @@ function onGenerate() {
     </div>
 
     <template v-else>
-      <aside class="sb-list" aria-label="分镜片段列表">
-        <button
-          v-for="seg in segments"
-          :key="seg.id"
-          type="button"
-          class="sb-list-item"
-          :class="{ active: activeId === seg.id }"
-          @click="selectSegment(seg.id)"
-        >
-          <div class="sb-list-thumb">
-            <img v-if="seg.thumb" :src="seg.thumb" :alt="seg.title" />
-            <div v-else class="sb-list-ph">
-              <NavIcon name="produce" />
+      <aside class="sb-list" :aria-label="t('storyboard.listAria')">
+        <template v-if="segments.length">
+          <template v-for="(seg, i) in segments" :key="seg.id">
+            <div v-if="i > 0" class="sb-list-insert">
+              <button
+                type="button"
+                class="sb-list-insert-btn"
+                :aria-label="t('storyboard.addSegment')"
+                :data-tip="t('storyboard.addSegment')"
+                @click.stop="insertSegment(i)"
+              >
+                <NavIcon name="plus" />
+              </button>
             </div>
+            <button
+              type="button"
+              class="sb-list-item"
+              :class="{ active: activeId === seg.id }"
+              @click="selectSegment(seg.id)"
+            >
+              <div class="sb-list-thumb">
+                <img v-if="seg.thumb" :src="seg.thumb" :alt="seg.title" />
+                <div v-else class="sb-list-ph">
+                  <NavIcon name="produce" />
+                </div>
+              </div>
+              <span class="sb-list-label">
+                {{ t('storyboard.segmentLabel', { index: padIndex(seg.index), duration: seg.duration }) }}
+              </span>
+            </button>
+          </template>
+          <div class="sb-list-insert sb-list-insert-end">
+            <button
+              type="button"
+              class="sb-list-insert-btn"
+              :aria-label="t('storyboard.addSegment')"
+              :data-tip="t('storyboard.addSegment')"
+              @click.stop="insertSegment(segments.length)"
+            >
+              <NavIcon name="plus" />
+            </button>
           </div>
-          <span class="sb-list-label">片段 {{ padIndex(seg.index) }} · {{ seg.duration }}s</span>
-        </button>
-        <p v-if="!segments.length" class="sb-list-empty">暂无分镜片段</p>
+        </template>
+        <div v-else class="sb-list-empty-wrap">
+          <button
+            type="button"
+            class="sb-list-insert-btn sb-list-insert-btn--empty"
+            :aria-label="t('storyboard.addSegment')"
+            :data-tip="t('storyboard.addSegment')"
+            @click="insertSegment(0)"
+          >
+            <NavIcon name="plus" />
+          </button>
+          <p class="sb-list-empty">{{ t('storyboard.noSegments') }}</p>
+        </div>
       </aside>
 
       <div v-if="active" class="sb-main-col">
@@ -290,7 +365,11 @@ function onGenerate() {
               />
             </div>
 
-            <div class="sb-asset-bar" :aria-label="t('storyboard.citedBar')">
+            <div
+              v-if="barItems.length"
+              class="sb-asset-bar"
+              :aria-label="t('storyboard.citedBar')"
+            >
               <button
                 v-for="asset in barItems"
                 :key="asset.id"
