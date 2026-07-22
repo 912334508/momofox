@@ -88,7 +88,7 @@ export interface UserProfile {
 /** 创作首页卡片 */
 export interface CreateCard {
   id: string
-  variant: 'start' | 'free' | 'space'
+  variant: 'start' | 'free' | 'canvas' | 'space'
   badge: { dot: string; text: string }
   title: string
   description: string

@@ -46,6 +46,12 @@ const router = createRouter({
       component: () => import('@/views/FreeCreatePage.vue'),
     },
     {
+      path: '/studio/canvas',
+      name: 'canvas',
+      component: () => import('@/views/CanvasPage.vue'),
+      meta: { hideParticles: true },
+    },
+    {
       path: '/studio/projects/:id',
       name: 'project-workspace',
       component: () => import('@/views/ProjectWorkspacePage.vue'),

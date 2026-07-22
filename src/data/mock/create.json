@@ -24,6 +24,17 @@
       ]
     },
     {
+      "id": "canvas",
+      "variant": "canvas",
+      "badge": { "dot": "green", "text": "无限画布" },
+      "title": "画布创作",
+      "description": "节点画布串起文本、图片、视频，连线编排生成链路",
+      "images": [
+        "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=120&q=80",
+        "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=100&q=80"
+      ]
+    },
+    {
       "id": "space",
       "variant": "space",
       "badge": { "dot": "yellow", "text": "工作台" },

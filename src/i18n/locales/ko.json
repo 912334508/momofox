@@ -41,6 +41,38 @@
     "projects": "프로젝트",
     "assets": "에셋"
   },
+  "canvas": {
+    "untitled": "제목 없는 캔버스",
+    "savedLocal": "로컬에 저장됨",
+    "openChat": "채팅 모드",
+    "addNode": "노드 추가",
+    "mainNodes": "기본 노드",
+    "fitView": "노드로 맞추기",
+    "emptyHint": "화면에 노드가 없습니다. 추가해 시작하세요",
+    "generate": "생성",
+    "generating": "생성 중…",
+    "promptPlaceholder": "생성하고 싶은 내용을 적어 주세요",
+    "frameHint": "왼쪽 첫/끝 프레임 포트에 이미지를 연결",
+    "expandLeft": "왼쪽으로 확장",
+    "expandRight": "오른쪽으로 확장",
+    "doubleClickEdit": "더블클릭하여 편집…",
+    "placeholderText": "텍스트",
+    "placeholderImage": "이미지 자리표시",
+    "placeholderVideo": "비디오 자리표시",
+    "placeholderAudio": "오디오 자리표시",
+    "kind": {
+      "text": "텍스트",
+      "image": "이미지",
+      "video": "비디오",
+      "audio": "오디오"
+    },
+    "kindDesc": {
+      "text": "스크립트, 광고, 브랜드 카피",
+      "image": "참고 이미지와 스토리보드",
+      "video": "클립과 이미지→비디오",
+      "audio": "음악, 내레이션, 효과음"
+    }
+  },
   "workflow": {
     "script": "스크립트",
     "assets": "에셋",
@@ -206,7 +238,8 @@
     "register": "회원가입",
     "goCreate": "창작하기",
     "heroBadge": "AI 영상 제작",
-    "heroTagline": "한 문장에서 한 편의 영화로. Agent가 대본·에셋·스토리보드부터 완성까지 안내합니다.",
+    "heroTagline": "한 문장에서 한 편의 영화로",
+    "heroDesc": "Agent가 대본·에셋·스토리보드부터 완성까지 안내합니다.",
     "feature1": "풀 파이프라인 Agent",
     "feature2": "대본 · 에셋 · 스토리보드",
     "feature3": "AI 윤색과 자유 창작",

@@ -41,6 +41,38 @@
     "projects": "项目库",
     "assets": "资产库"
   },
+  "canvas": {
+    "untitled": "未命名画布",
+    "savedLocal": "已保存到本地",
+    "openChat": "对话模式",
+    "addNode": "添加节点",
+    "mainNodes": "主节点",
+    "fitView": "回到节点",
+    "emptyHint": "当前视窗没有节点，可添加后开始创作",
+    "generate": "生成",
+    "generating": "生成中…",
+    "promptPlaceholder": "描述任何你想要生成的内容",
+    "frameHint": "将图片连到左侧首帧 / 尾帧端口",
+    "expandLeft": "向左扩展",
+    "expandRight": "向右扩展",
+    "doubleClickEdit": "双击开始编辑…",
+    "placeholderText": "文本",
+    "placeholderImage": "图片占位",
+    "placeholderVideo": "视频占位",
+    "placeholderAudio": "音频占位",
+    "kind": {
+      "text": "文本",
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频"
+    },
+    "kindDesc": {
+      "text": "脚本、广告词、品牌文案",
+      "image": "参考图与分镜画面",
+      "video": "镜头片段与图生视频",
+      "audio": "配乐、旁白与音效"
+    }
+  },
   "workflow": {
     "script": "剧本",
     "assets": "资产",
@@ -206,7 +238,8 @@
     "register": "注册",
     "goCreate": "去创作",
     "heroBadge": "AI 影视创作",
-    "heroTagline": "从一句话到一部片。Agent 驱动剧本、资产、分镜到成片，一站完成。",
+    "heroTagline": "从一句话到一部片",
+    "heroDesc": "Agent 驱动剧本、资产、分镜到成片，一站完成。",
     "feature1": "全链路 Agent 引导",
     "feature2": "剧本 · 资产 · 分镜",
     "feature3": "AI 润色与自由创作",

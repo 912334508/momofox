@@ -41,6 +41,38 @@
     "projects": "Projects",
     "assets": "Assets"
   },
+  "canvas": {
+    "untitled": "Untitled canvas",
+    "savedLocal": "Saved locally",
+    "openChat": "Chat mode",
+    "addNode": "Add node",
+    "mainNodes": "Main nodes",
+    "fitView": "Fit nodes",
+    "emptyHint": "No nodes in view — add one to start",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "promptPlaceholder": "Describe anything you want to generate",
+    "frameHint": "Connect images to first / last frame ports on the left",
+    "expandLeft": "Expand left",
+    "expandRight": "Expand right",
+    "doubleClickEdit": "Double-click to edit…",
+    "placeholderText": "Text",
+    "placeholderImage": "Image placeholder",
+    "placeholderVideo": "Video placeholder",
+    "placeholderAudio": "Audio placeholder",
+    "kind": {
+      "text": "Text",
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "kindDesc": {
+      "text": "Scripts, ads, brand copy",
+      "image": "References and storyboard frames",
+      "video": "Clips and image-to-video",
+      "audio": "Music, VO, and SFX"
+    }
+  },
   "workflow": {
     "script": "Script",
     "assets": "Assets",
@@ -206,7 +238,8 @@
     "register": "Sign up",
     "goCreate": "Start creating",
     "heroBadge": "AI Filmmaking",
-    "heroTagline": "From a line to a film. Agent-driven script, assets, storyboard to final cut.",
+    "heroTagline": "From a line to a film",
+    "heroDesc": "Agent-driven script, assets, storyboard to final cut.",
     "feature1": "Full-pipeline Agent",
     "feature2": "Script · Assets · Storyboard",
     "feature3": "AI polish & free create",

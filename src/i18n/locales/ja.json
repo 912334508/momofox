@@ -41,6 +41,38 @@
     "projects": "プロジェクト",
     "assets": "アセット"
   },
+  "canvas": {
+    "untitled": "名称未設定のキャンバス",
+    "savedLocal": "ローカルに保存済み",
+    "openChat": "チャットモード",
+    "addNode": "ノードを追加",
+    "mainNodes": "メインノード",
+    "fitView": "ノードに合わせる",
+    "emptyHint": "表示中のノードがありません。追加して開始",
+    "generate": "生成",
+    "generating": "生成中…",
+    "promptPlaceholder": "生成したい内容を記述",
+    "frameHint": "左の先頭／末尾フレームに画像を接続",
+    "expandLeft": "左に拡張",
+    "expandRight": "右に拡張",
+    "doubleClickEdit": "ダブルクリックで編集…",
+    "placeholderText": "テキスト",
+    "placeholderImage": "画像プレースホルダー",
+    "placeholderVideo": "動画プレースホルダー",
+    "placeholderAudio": "音声プレースホルダー",
+    "kind": {
+      "text": "テキスト",
+      "image": "画像",
+      "video": "動画",
+      "audio": "音声"
+    },
+    "kindDesc": {
+      "text": "脚本・広告・ブランド文案",
+      "image": "参考画像と分鏡",
+      "video": "クリップと画像から動画",
+      "audio": "BGM・ナレ・効果音"
+    }
+  },
   "workflow": {
     "script": "脚本",
     "assets": "アセット",
@@ -206,7 +238,8 @@
     "register": "新規登録",
     "goCreate": "創作へ",
     "heroBadge": "AI 映像制作",
-    "heroTagline": "一文から一本の作品へ。Agent が脚本・アセット・絵コンテから完成まで導きます。",
+    "heroTagline": "一文から一本の作品へ",
+    "heroDesc": "Agent が脚本・アセット・絵コンテから完成まで導きます。",
     "feature1": "フルパイプライン Agent",
     "feature2": "脚本 · アセット · 絵コンテ",
     "feature3": "AI 潤色と自由創作",

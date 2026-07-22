@@ -416,7 +416,7 @@ body {
 
 .home-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 14px;
   width: 100%;
   max-width: 960px;
@@ -474,6 +474,10 @@ body {
 
 .card-badge .dot.blue {
   background: #60a5fa;
+}
+
+.card-badge .dot.green {
+  background: #34d399;
 }
 
 .card-badge .dot.yellow {
@@ -558,6 +562,20 @@ body {
   height: 48px;
   bottom: 0;
   left: 8px;
+}
+
+.create-card.card-canvas .card-visual .v1 {
+  width: 56px;
+  height: 40px;
+  top: 6px;
+  right: 2px;
+}
+
+.create-card.card-canvas .card-visual .v2 {
+  width: 48px;
+  height: 48px;
+  bottom: 2px;
+  left: 10px;
 }
 
 .create-card.card-space .card-visual {
@@ -10479,11 +10497,23 @@ body.sp-resizing-row {
 }
 
 .auth-hero-tagline {
-  max-width: 520px;
-  margin-bottom: 28px;
-  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  margin: 0 0 12px;
+  max-width: none;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+.auth-hero-desc {
+  max-width: 560px;
+  margin: 0 0 28px;
+  font-size: clamp(0.88rem, 1.4vw, 1rem);
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.72);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
 }
 

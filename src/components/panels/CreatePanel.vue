@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { createService } from '@/api'
 import type { CreateCard } from '@/types'
 
-/** 创作首页面板 — Hero + 三张创作入口卡片 */
+/** 创作首页面板 — Hero + 创作入口卡片 */
 const loading = ref(true)
 const hero = ref({
   title: '',
@@ -25,18 +25,22 @@ function cardClass(variant: string) {
   return {
     'card-start': variant === 'start',
     'card-free': variant === 'free',
+    'card-canvas': variant === 'canvas',
     'card-space': variant === 'space',
   }
 }
 
 function onCardClick(card: CreateCard) {
   if (card.variant === 'start') {
-    // 新标签页打开工作台；保留 opener，便于返回时关闭当前标签
     window.open('/studio', '_blank')
     return
   }
   if (card.variant === 'free') {
     window.open('/studio/free', '_blank')
+    return
+  }
+  if (card.variant === 'canvas') {
+    window.open('/studio/canvas', '_blank')
   }
 }
 </script>
