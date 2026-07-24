@@ -76,7 +76,7 @@ const modelsByMode: Record<FreeCreateMode, ModelOption[]> = {
   chat: [
     {
       id: 'filmflow_agent',
-      label: 'FilmFlow Agent',
+      label: 'PicCut AI Agent',
       badge: '推荐',
       badgeTone: 'rec',
       desc: '写作、问答、剧本创意',

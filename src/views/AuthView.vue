@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
     <header class="auth-top">
       <div class="auth-top-logo">
         <img src="/favicon.svg" alt="" width="28" height="28" />
-        <span class="auth-top-name">FilmFlow</span>
+        <span class="auth-top-name">{{ t('common.brand') }}</span>
       </div>
       <button type="button" class="auth-go-create" @click="openPanel">
         {{ t('auth.goCreate') }}
@@ -217,10 +217,11 @@ onBeforeUnmount(() => {
 
     <main class="auth-hero">
       <h1 class="auth-hero-title">
-        <span class="auth-hero-brand">FilmFlow</span>
+        <span class="auth-hero-brand">{{ t('common.brand') }}</span>
         <span class="auth-hero-sub">{{ t('auth.heroBadge') }}</span>
       </h1>
       <p class="auth-hero-tagline">{{ t('auth.heroTagline') }}</p>
+      <p class="auth-hero-desc">{{ t('auth.heroDesc') }}</p>
       <ul class="auth-hero-features">
         <li v-for="(item, i) in features" :key="i">{{ item }}</li>
       </ul>
@@ -239,7 +240,7 @@ onBeforeUnmount(() => {
           <div class="auth-panel-top">
             <div class="auth-panel-logo">
               <img src="/favicon.svg" alt="" width="28" height="28" />
-              <span>FilmFlow</span>
+              <span>{{ t('common.brand') }}</span>
             </div>
             <div class="auth-panel-actions">
               <LocaleSwitcher class="auth-locale" />

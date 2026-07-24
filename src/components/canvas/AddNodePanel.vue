@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { getAddPanelItems } from '@/canvas/registry'
 import type { CanvasNodeKind } from '@/types/canvas'
 
 defineProps<{ open: boolean }>()
@@ -9,8 +10,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
-const mainKinds: CanvasNodeKind[] = ['text', 'image', 'video', 'audio']
+const items = getAddPanelItems()
 </script>
 
 <template>
@@ -21,14 +21,14 @@ const mainKinds: CanvasNodeKind[] = ['text', 'image', 'video', 'audio']
     </div>
     <p class="ff-sec">{{ t('canvas.mainNodes') }}</p>
     <button
-      v-for="kind in mainKinds"
-      :key="kind"
+      v-for="item in items"
+      :key="item.kind"
       type="button"
       class="ff-add-item"
-      @click="emit('add', kind)"
+      @click="emit('add', item.kind)"
     >
-      <strong>{{ t(`canvas.kind.${kind}`) }}</strong>
-      <span>{{ t(`canvas.kindDesc.${kind}`) }}</span>
+      <strong>{{ t(`canvas.kind.${item.kind}`) }}</strong>
+      <span>{{ t(`canvas.kindDesc.${item.kind}`) }}</span>
     </button>
   </div>
 </template>
@@ -37,14 +37,15 @@ const mainKinds: CanvasNodeKind[] = ['text', 'image', 'video', 'audio']
 .ff-add-panel {
   position: absolute;
   left: 72px;
-  top: 72px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 280px;
-  max-height: min(70vh, 520px);
+  max-height: min(70vh, 560px);
   overflow: auto;
-  z-index: 20;
+  z-index: 28;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--sidebar-bg) 92%, black);
+  background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
   backdrop-filter: blur(16px);
   box-shadow: 0 16px 40px var(--shadow);
   padding: 12px;

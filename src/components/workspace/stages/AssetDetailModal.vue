@@ -4,7 +4,7 @@ import { episodeAssetService } from '@/api'
 import type { AssetGenTaskId, EpisodeAssetItem } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
-/** 资产编辑弹窗 — FilmFlow 分栏布局（编辑已有 / 新建） */
+/** 资产编辑弹窗 — PicCut AI 分栏布局（编辑已有 / 新建） */
 const props = defineProps<{
   asset: EpisodeAssetItem
   episodeName: string

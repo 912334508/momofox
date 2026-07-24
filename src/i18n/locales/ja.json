@@ -19,7 +19,8 @@
     "filter": "絞り込み",
     "multiSelect": "複数選択",
     "backHome": "ホームに戻る",
-    "loading": "読み込み中…"
+    "loading": "読み込み中…",
+    "brand": "PicCut AI"
   },
   "nav": {
     "create": "創作",
@@ -42,7 +43,7 @@
     "assets": "アセット"
   },
   "canvas": {
-    "untitled": "名称未設定のキャンバス",
+    "untitled": "名称未設定",
     "savedLocal": "ローカルに保存済み",
     "openChat": "チャットモード",
     "addNode": "ノードを追加",
@@ -55,22 +56,86 @@
     "frameHint": "左の先頭／末尾フレームに画像を接続",
     "expandLeft": "左に拡張",
     "expandRight": "右に拡張",
+    "deleteNode": "ノードを削除",
+    "resizeNode": "ドラッグしてサイズ変更",
+    "disconnectEdge": "接続を解除",
+    "zoomPercent": "{n}%",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "zoomReset": "100% にリセット",
+    "quickAddHint": "クリックしてすばやく作成",
+    "styleLibrary": "スタイル庫",
+    "aspectRatio": "アスペクト比",
+    "assetsFolder": "素材ライブラリ",
+    "help": "ヘルプ",
+    "toolList": "ノード一覧",
+    "toolLayers": "レイヤー",
+    "toolLocate": "位置へ移動",
+    "toolComment": "コメント",
+    "ctaStoryboard": "キャラとシーン確定後、絵コンテ脚本を生成",
+    "badge": {
+      "new": "New"
+    },
     "doubleClickEdit": "ダブルクリックで編集…",
     "placeholderText": "テキスト",
     "placeholderImage": "画像プレースホルダー",
     "placeholderVideo": "動画プレースホルダー",
     "placeholderAudio": "音声プレースホルダー",
+    "placeholder": {
+      "text": "テキスト",
+      "image": "画像プレースホルダー",
+      "video": "動画プレースホルダー",
+      "audio": "音声プレースホルダー",
+      "character": "キャラ設定を追加",
+      "scene": "シーン説明を追加",
+      "director3d": "3D監督台（近日公開）"
+    },
     "kind": {
       "text": "テキスト",
       "image": "画像",
       "video": "動画",
-      "audio": "音声"
+      "audio": "音声",
+      "character": "キャラ",
+      "scene": "シーン",
+      "director3d": "3D監督台"
     },
     "kindDesc": {
       "text": "脚本・広告・ブランド文案",
       "image": "参考画像と分鏡",
       "video": "クリップと画像から動画",
-      "audio": "BGM・ナレ・効果音"
+      "audio": "BGM・ナレ・効果音",
+      "character": "キャラ外見と設定",
+      "scene": "場面の雰囲気と空間",
+      "director3d": "多視点の監督コンソール"
+    },
+    "textToolbar": {
+      "label": "テキスト書式",
+      "color": "モジュールの色",
+      "h1": "見出し1",
+      "h2": "見出し2",
+      "h3": "見出し3",
+      "paragraph": "本文",
+      "bold": "太字",
+      "italic": "斜体",
+      "bullet": "箇条書き",
+      "number": "番号付き",
+      "divider": "区切り線",
+      "highlight": "ハイライト",
+      "duplicate": "複製",
+      "saveAsset": "素材に保存",
+      "expand": "全画面編集",
+      "colorDefault": "デフォルト",
+      "exitFullscreen": "全画面を終了"
+    },
+    "dragHint": "ここをドラッグして移動",
+    "params": {
+      "label": "パラメータ",
+      "addText": "テキストを追加",
+      "addImage": "画像を追加",
+      "remove": "パラメータを削除",
+      "hint": "左の + でテキスト/画像を追加、または上流から接続",
+      "handleHint": "テキストまたは画像パラメータ",
+      "addContext": "コンテキストを追加"
     }
   },
   "workflow": {
@@ -246,7 +311,7 @@
     "brandTitle": "一文から",
     "brandHighlight": "一本の作品へ",
     "brandDesc": "AI 駆動の映像制作。脚本・アセット・絵コンテから完成まで。",
-    "loginLead": "携帯電話番号の認証コードで FilmFlow にログイン",
+    "loginLead": "携帯電話番号の認証コードで PicCut AI にログイン",
     "registerLead": "登録して AI 映像制作を始めましょう",
     "phone": "携帯電話番号",
     "phonePlaceholder": "番号を入力",
@@ -271,7 +336,7 @@
     "submitFailed": "ログインに失敗しました。しばらくしてから再試行してください。",
     "mockHint": "開発モード：任意の 6 桁コードでログイン可能",
     "devSkipHint": "開発モード：ログインをクリックするだけで入れます（検証なし）",
-    "termsBody": "FilmFlow へようこそ。本サービスを利用することで、コンテンツ制作・アカウント安全・適正利用に関する規定に同意したものとみなされます。正式公開前に完全な規約を掲載します。\n違法なコンテンツの生成は禁止です。必要に応じてサービスを停止する場合があります。\nご質問はアプリ内フィードバックからお問い合わせください。",
+    "termsBody": "PicCut AI へようこそ。本サービスを利用することで、コンテンツ制作・アカウント安全・適正利用に関する規定に同意したものとみなされます。正式公開前に完全な規約を掲載します。\n違法なコンテンツの生成は禁止です。必要に応じてサービスを停止する場合があります。\nご質問はアプリ内フィードバックからお問い合わせください。",
     "privacyBody": "プライバシーを大切にしています。電話番号は登録・ログイン・安全確認のみに使用し、同意なく第三者に販売しません。\n製品改善とアカウント保護のため、必要な端末・利用情報を収集する場合があります。\n正式公開前に完全なポリシーを掲載します。プロフィールからアカウント削除を申請できます。"
   }
 }

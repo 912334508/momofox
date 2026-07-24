@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import CanvasTopBar from '@/components/canvas/CanvasTopBar.vue'
+import CanvasLeftRail from '@/components/canvas/CanvasLeftRail.vue'
+import CanvasBottomBar from '@/components/canvas/CanvasBottomBar.vue'
+import CanvasBoard from '@/components/canvas/CanvasBoard.vue'
+import { useCanvasDocument } from '@/composables/useCanvasDocument'
+
+const canvas = useCanvasDocument()
+
+function onAddToggle() {
+  canvas.addPanelOpen.value = !canvas.addPanelOpen.value
+}
+
+function onAssets() {
+  /* stub: 资产文件夹面板 */
+}
+
+function onHelp() {
+  /* stub: 帮助中心 */
+}
+</script>
+
+<template>
+  <div class="ff-shell">
+    <CanvasBoard />
+    <CanvasTopBar />
+    <CanvasLeftRail @add="onAddToggle" @assets="onAssets" @help="onHelp" />
+    <CanvasBottomBar />
+  </div>
+</template>
+
+<style scoped>
+.ff-shell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ff-shell :deep(.icon) {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  line-height: 0;
+}
+.ff-shell :deep(.icon svg) {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>

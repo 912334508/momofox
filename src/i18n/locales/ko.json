@@ -19,7 +19,8 @@
     "filter": "필터",
     "multiSelect": "다중 선택",
     "backHome": "홈으로",
-    "loading": "로딩 중…"
+    "loading": "로딩 중…",
+    "brand": "PicCut AI"
   },
   "nav": {
     "create": "창작",
@@ -42,7 +43,7 @@
     "assets": "에셋"
   },
   "canvas": {
-    "untitled": "제목 없는 캔버스",
+    "untitled": "제목 없음",
     "savedLocal": "로컬에 저장됨",
     "openChat": "채팅 모드",
     "addNode": "노드 추가",
@@ -55,22 +56,86 @@
     "frameHint": "왼쪽 첫/끝 프레임 포트에 이미지를 연결",
     "expandLeft": "왼쪽으로 확장",
     "expandRight": "오른쪽으로 확장",
+    "deleteNode": "노드 삭제",
+    "resizeNode": "드래그하여 크기 조절",
+    "disconnectEdge": "연결 해제",
+    "zoomPercent": "{n}%",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "zoomReset": "100%로 초기화",
+    "quickAddHint": "클릭하여 빠르게 만들기",
+    "styleLibrary": "스타일 라이브러리",
+    "aspectRatio": "화면 비율",
+    "assetsFolder": "에셋",
+    "help": "도움말",
+    "toolList": "노드 목록",
+    "toolLayers": "레이어",
+    "toolLocate": "위치 찾기",
+    "toolComment": "댓글",
+    "ctaStoryboard": "캐릭터와 장면을 확정한 뒤 스토리보드 스크립트 생성",
+    "badge": {
+      "new": "New"
+    },
     "doubleClickEdit": "더블클릭하여 편집…",
     "placeholderText": "텍스트",
     "placeholderImage": "이미지 자리표시",
     "placeholderVideo": "비디오 자리표시",
     "placeholderAudio": "오디오 자리표시",
+    "placeholder": {
+      "text": "텍스트",
+      "image": "이미지 자리표시",
+      "video": "비디오 자리표시",
+      "audio": "오디오 자리표시",
+      "character": "캐릭터 설정 추가",
+      "scene": "장면 설명 추가",
+      "director3d": "3D 디렉터 콘솔 (준비 중)"
+    },
     "kind": {
       "text": "텍스트",
       "image": "이미지",
       "video": "비디오",
-      "audio": "오디오"
+      "audio": "오디오",
+      "character": "캐릭터",
+      "scene": "장면",
+      "director3d": "3D 디렉터"
     },
     "kindDesc": {
       "text": "스크립트, 광고, 브랜드 카피",
       "image": "참고 이미지와 스토리보드",
       "video": "클립과 이미지→비디오",
-      "audio": "음악, 내레이션, 효과음"
+      "audio": "음악, 내레이션, 효과음",
+      "character": "캐릭터 외형과 설정",
+      "scene": "장면 분위기와 공간",
+      "director3d": "다시점 디렉터 콘솔"
+    },
+    "textToolbar": {
+      "label": "텍스트 서식",
+      "color": "모듈 색상",
+      "h1": "제목 1",
+      "h2": "제목 2",
+      "h3": "제목 3",
+      "paragraph": "본문",
+      "bold": "굵게",
+      "italic": "기울임",
+      "bullet": "글머리 기호",
+      "number": "번호 목록",
+      "divider": "구분선",
+      "highlight": "강조",
+      "duplicate": "복제",
+      "saveAsset": "에셋에 저장",
+      "expand": "전체 화면 편집",
+      "colorDefault": "기본 색상",
+      "exitFullscreen": "전체 화면 종료"
+    },
+    "dragHint": "여기를 드래그하여 이동",
+    "params": {
+      "label": "파라미터",
+      "addText": "텍스트 추가",
+      "addImage": "이미지 추가",
+      "remove": "파라미터 제거",
+      "hint": "왼쪽 + 로 텍스트/이미지 추가, 또는 업스트림 연결",
+      "handleHint": "텍스트 또는 이미지 파라미터",
+      "addContext": "컨텍스트 추가"
     }
   },
   "workflow": {
@@ -246,7 +311,7 @@
     "brandTitle": "한 문장에서",
     "brandHighlight": "한 편의 영화로",
     "brandDesc": "AI 기반 영상 제작. 대본·에셋·스토리보드부터 완성까지.",
-    "loginLead": "휴대폰 인증번호로 FilmFlow에 로그인하세요",
+    "loginLead": "휴대폰 인증번호로 PicCut AI에 로그인하세요",
     "registerLead": "가입하고 AI 영상 제작을 시작하세요",
     "phone": "휴대폰 번호",
     "phonePlaceholder": "번호 입력",
@@ -271,7 +336,7 @@
     "submitFailed": "로그인에 실패했습니다. 잠시 후 다시 시도하세요.",
     "mockHint": "개발 모드: 임의의 6자리 코드로 로그인 가능",
     "devSkipHint": "개발 모드: 로그인 클릭만으로 진입 — 검증 없음",
-    "termsBody": "FilmFlow에 오신 것을 환영합니다. 본 서비스를 이용하면 콘텐츠 제작, 계정 보안, 공정 이용에 관한 규정에 동의한 것으로 간주됩니다. 정식 출시 전 전체 약관이 게시됩니다.\n불법 콘텐츠 생성은 금지됩니다. 필요 시 서비스를 중단할 수 있습니다.\n문의는 앱 내 피드백으로 연락해 주세요.",
+    "termsBody": "PicCut AI에 오신 것을 환영합니다. 본 서비스를 이용하면 콘텐츠 제작, 계정 보안, 공정 이용에 관한 규정에 동의한 것으로 간주됩니다. 정식 출시 전 전체 약관이 게시됩니다.\n불법 콘텐츠 생성은 금지됩니다. 필요 시 서비스를 중단할 수 있습니다.\n문의는 앱 내 피드백으로 연락해 주세요.",
     "privacyBody": "개인정보를 소중히 합니다. 휴대폰 번호는 가입·로그인·보안 확인에만 사용되며 동의 없이 제3자에게 판매되지 않습니다.\n제품 개선과 계정 보호를 위해 필요한 기기·이용 정보를 수집할 수 있습니다.\n정식 출시 전 전체 방침이 게시됩니다. 프로필에서 계정 삭제를 요청할 수 있습니다."
   }
 }

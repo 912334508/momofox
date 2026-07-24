@@ -29,6 +29,10 @@ function onThemeClick(e: MouseEvent) {
 
 <template>
   <div class="sidebar-wrap">
+    <a class="sidebar-brand" href="/" :title="t('common.brand')" :aria-label="t('common.brand')">
+      <span class="sidebar-brand-name">{{ t('common.brand') }}</span>
+    </a>
+
     <aside class="sidebar sidebar-main">
       <nav ref="navListRef" class="nav-list">
         <div

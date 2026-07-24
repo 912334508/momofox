@@ -19,7 +19,8 @@
     "filter": "Filter",
     "multiSelect": "Select",
     "backHome": "Back to home",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "brand": "PicCut AI"
   },
   "nav": {
     "create": "Create",
@@ -42,7 +43,7 @@
     "assets": "Assets"
   },
   "canvas": {
-    "untitled": "Untitled canvas",
+    "untitled": "Untitled",
     "savedLocal": "Saved locally",
     "openChat": "Chat mode",
     "addNode": "Add node",
@@ -55,22 +56,86 @@
     "frameHint": "Connect images to first / last frame ports on the left",
     "expandLeft": "Expand left",
     "expandRight": "Expand right",
+    "deleteNode": "Delete node",
+    "resizeNode": "Drag to resize",
+    "disconnectEdge": "Disconnect",
+    "zoomPercent": "{n}%",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset to 100%",
+    "quickAddHint": "Click to quickly create",
+    "styleLibrary": "Style library",
+    "aspectRatio": "Aspect ratio",
+    "assetsFolder": "Assets",
+    "help": "Help",
+    "toolList": "Node list",
+    "toolLayers": "Layers",
+    "toolLocate": "Locate",
+    "toolComment": "Comment",
+    "ctaStoryboard": "After confirming characters and scenes, generate storyboard script",
+    "badge": {
+      "new": "New"
+    },
     "doubleClickEdit": "Double-click to edit…",
     "placeholderText": "Text",
     "placeholderImage": "Image placeholder",
     "placeholderVideo": "Video placeholder",
     "placeholderAudio": "Audio placeholder",
+    "placeholder": {
+      "text": "Text",
+      "image": "Image placeholder",
+      "video": "Video placeholder",
+      "audio": "Audio placeholder",
+      "character": "Add character profile",
+      "scene": "Add scene description",
+      "director3d": "3D director console (coming soon)"
+    },
     "kind": {
       "text": "Text",
       "image": "Image",
       "video": "Video",
-      "audio": "Audio"
+      "audio": "Audio",
+      "character": "Character",
+      "scene": "Scene",
+      "director3d": "3D Director"
     },
     "kindDesc": {
       "text": "Scripts, ads, brand copy",
       "image": "References and storyboard frames",
       "video": "Clips and image-to-video",
-      "audio": "Music, VO, and SFX"
+      "audio": "Music, VO, and SFX",
+      "character": "Character look and persona",
+      "scene": "Scene mood and space",
+      "director3d": "Multi-angle director console"
+    },
+    "textToolbar": {
+      "label": "Text formatting",
+      "color": "Module color",
+      "h1": "Heading 1",
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "paragraph": "Paragraph",
+      "bold": "Bold",
+      "italic": "Italic",
+      "bullet": "Bulleted list",
+      "number": "Numbered list",
+      "divider": "Divider",
+      "highlight": "Highlight",
+      "duplicate": "Duplicate",
+      "saveAsset": "Save to assets",
+      "expand": "Fullscreen edit",
+      "colorDefault": "Default color",
+      "exitFullscreen": "Exit fullscreen"
+    },
+    "dragHint": "Drag here to move",
+    "params": {
+      "label": "Params",
+      "addText": "Add text",
+      "addImage": "Add image",
+      "remove": "Remove param",
+      "hint": "Click the left + to add text/image context, or connect upstream",
+      "handleHint": "Accept text or image params",
+      "addContext": "Add context"
     }
   },
   "workflow": {
@@ -246,7 +311,7 @@
     "brandTitle": "From a line",
     "brandHighlight": "to a film",
     "brandDesc": "AI-powered cinematic creation — script, assets, storyboard to final cut.",
-    "loginLead": "Sign in to FilmFlow with your phone number",
+    "loginLead": "Sign in to PicCut AI with your phone number",
     "registerLead": "Create an account and start your AI filmmaking journey",
     "phone": "Phone",
     "phonePlaceholder": "Enter phone number",
@@ -271,7 +336,7 @@
     "submitFailed": "Sign-in failed. Please try again.",
     "mockHint": "Dev mode: any 6-digit code works",
     "devSkipHint": "Dev mode: click Log in to enter — no verification yet",
-    "termsBody": "Welcome to FilmFlow. By using this service you agree to our rules on content creation, account security, and fair use. Full terms will be published here before launch.\nDo not use the service to create illegal content. We may suspend or terminate access when necessary.\nQuestions? Reach us via in-app feedback.",
+    "termsBody": "Welcome to PicCut AI. By using this service you agree to our rules on content creation, account security, and fair use. Full terms will be published here before launch.\nDo not use the service to create illegal content. We may suspend or terminate access when necessary.\nQuestions? Reach us via in-app feedback.",
     "privacyBody": "We value your privacy. Your phone number is used only for registration, sign-in, and security, and will not be sold without consent.\nWe may collect essential device and usage data to improve the product and protect accounts.\nThe full privacy policy will be published here before launch. You can request account deletion in Profile."
   }
 }

@@ -1,96 +1,25 @@
 import type { CanvasDocument, CanvasNodeKind } from '@/types/canvas'
-import { createEmptyNodeData } from '@/types/canvas'
 import { apiRequest } from '@/api/client'
 
-const STORAGE_KEY = 'filmflow-canvas-doc'
+const STORAGE_KEY = 'filmflow-canvas-doc-v3'
 
-function demoDocument(): CanvasDocument {
-  const textId = 'text-demo-1'
-  const imgA = 'image-demo-1'
-  const imgB = 'image-demo-2'
-  const videoId = 'video-demo-1'
+function stripHtml(raw: string) {
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function emptyDocument(): CanvasDocument {
   return {
-    id: 'canvas-demo',
-    title: 'Creative Canvas',
+    id: `canvas-${Date.now().toString(36)}`,
+    title: '',
     updatedAt: new Date().toISOString(),
-    viewport: { x: 0, y: 0, zoom: 0.85 },
-    nodes: [
-      {
-        id: textId,
-        type: 'text',
-        position: { x: 40, y: 80 },
-        data: {
-          ...createEmptyNodeData('text', '剧本'),
-          bodyText:
-            '雨夜巷口。女主撑伞转身，霓虹倒映在积水里。镜头缓缓推进。',
-          prompt: '写一段赛博朋克雨夜开场',
-          status: 'ready',
-        },
-      },
-      {
-        id: imgA,
-        type: 'image',
-        position: { x: 380, y: 40 },
-        data: {
-          ...createEmptyNodeData('image', '图片生成'),
-          prompt: '古风庭院，女子立于廊下',
-          status: 'ready',
-          thumbUrl:
-            'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=480&q=80',
-          mediaUrl:
-            'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=960&q=80',
-        },
-      },
-      {
-        id: imgB,
-        type: 'image',
-        position: { x: 380, y: 320 },
-        data: {
-          ...createEmptyNodeData('image', '图片生成'),
-          prompt: '同角色侧脸特写，柔光',
-          status: 'ready',
-          thumbUrl:
-            'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=480&q=80',
-          mediaUrl:
-            'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=960&q=80',
-        },
-      },
-      {
-        id: videoId,
-        type: 'video',
-        position: { x: 760, y: 160 },
-        data: {
-          ...createEmptyNodeData('video', 'Video'),
-          prompt: '从首帧过渡到尾帧，轻柔运镜',
-          status: 'idle',
-          ratio: '16:9',
-          duration: 5,
-        },
-      },
-    ],
-    edges: [
-      {
-        id: 'e-text-imgA',
-        source: textId,
-        target: imgA,
-        sourceHandle: 'out',
-        targetHandle: 'ref',
-      },
-      {
-        id: 'e-imgA-video-first',
-        source: imgA,
-        target: videoId,
-        sourceHandle: 'out',
-        targetHandle: 'firstFrame',
-      },
-      {
-        id: 'e-imgB-video-last',
-        source: imgB,
-        target: videoId,
-        sourceHandle: 'out',
-        targetHandle: 'lastFrame',
-      },
-    ],
+    viewport: { x: 0, y: 0, zoom: 1 },
+    aspectRatio: '9:16',
+    nodes: [],
+    edges: [],
   }
 }
 
@@ -100,7 +29,15 @@ export interface CanvasGenerateInput {
   model: string
   ratio?: string
   duration?: number
-  refs: Array<{ handle: string; mediaUrl?: string; title?: string }>
+  refs: Array<{
+    handle: string
+    sourceId?: string
+    kind?: CanvasNodeKind
+    mediaUrl?: string
+    title?: string
+    bodyText?: string
+    prompt?: string
+  }>
 }
 
 export interface CanvasGenerateResult {
@@ -117,12 +54,20 @@ export const canvasService = {
         const raw = localStorage.getItem(STORAGE_KEY)
         if (raw) {
           const parsed = JSON.parse(raw) as CanvasDocument
-          if (parsed?.nodes?.length) return parsed
+          // 允许空节点列表（用户删光后仍应保留空画布）
+          if (parsed && Array.isArray(parsed.nodes)) {
+            return {
+              ...parsed,
+              viewport: parsed.viewport ?? { x: 0, y: 0, zoom: 1 },
+              aspectRatio: parsed.aspectRatio ?? '9:16',
+              edges: Array.isArray(parsed.edges) ? parsed.edges : [],
+            }
+          }
         }
       } catch {
         localStorage.removeItem(STORAGE_KEY)
       }
-      const doc = demoDocument()
+      const doc = emptyDocument()
       localStorage.setItem(STORAGE_KEY, JSON.stringify(doc))
       return doc
     }
@@ -146,10 +91,26 @@ export const canvasService = {
     }
     await new Promise((r) => setTimeout(r, 900))
     if (input.kind === 'text') {
+      const textRefs = input.refs.filter((r) => r.kind === 'text' && (r.bodyText || r.prompt))
+      const imageRefs = input.refs.filter((r) => r.kind === 'image' || r.mediaUrl)
+      const contextBits: string[] = []
+      if (textRefs.length) {
+        contextBits.push(
+          textRefs
+            .map((r, i) => `[文本${i + 1}] ${stripHtml(r.bodyText || r.prompt || '')}`)
+            .join('\n'),
+        )
+      }
+      if (imageRefs.length) {
+        contextBits.push(`（参考图片 ×${imageRefs.length}）`)
+      }
+      const base =
+        input.prompt.trim() ||
+        '（AI）夜色渐浓，角色推开木门，风铃轻响——故事从这里开始。'
       return {
-        bodyText:
-          input.prompt.trim() ||
-          '（AI）夜色渐浓，角色推开木门，风铃轻响——故事从这里开始。',
+        bodyText: contextBits.length
+          ? `${contextBits.join('\n')}\n\n——\n${base}`
+          : base,
       }
     }
     if (input.kind === 'audio') {
@@ -164,6 +125,13 @@ export const canvasService = {
         mediaUrl:
           'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
       }
+    }
+    if (
+      input.kind === 'character' ||
+      input.kind === 'scene' ||
+      input.kind === 'director3d'
+    ) {
+      return { bodyText: input.prompt.trim() || input.kind }
     }
     // image
     const seed = encodeURIComponent(input.prompt.slice(0, 24) || 'filmflow')
