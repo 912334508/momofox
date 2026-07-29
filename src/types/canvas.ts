@@ -35,6 +35,8 @@ export interface CanvasNodeData {
   /** 模块自定义宽高（px）；缺省用各组件默认尺寸 */
   width?: number
   height?: number
+  /** 图片风格标签（操作台展示用） */
+  styleLabel?: string
   errorMessage?: string
 }
 
@@ -65,7 +67,7 @@ export interface CanvasIncomingRef {
   prompt?: string
 }
 
-/** 文本节点允许作为参数接入的上游类型 */
+/** 文本节点允许作为参数接入的上游类型（已由 registry.refMenu 取代，保留兼容） */
 export const TEXT_PARAM_SOURCE_KINDS: readonly CanvasNodeKind[] = ['text', 'image'] as const
 
 export function isTextParamSourceKind(kind: CanvasNodeKind): boolean {
@@ -83,6 +85,12 @@ export interface CanvasDocument {
   edges: CanvasFlowEdge[]
 }
 
+/**
+ * 运行时节点 data 为扁平视图，便于现有 Vue 组件读写。
+ * 持久化时由 serializeWorkflow 拆成按 type 的 config；反序列化再展平回来。
+ * 见 src/canvas/workflow/
+ */
+
 export interface CanvasModelOption {
   id: string
   label: string
@@ -90,15 +98,15 @@ export interface CanvasModelOption {
 
 export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> = {
   character: [{ id: 'char_default', label: 'PicCut AI Character' }],
-  scene: [{ id: 'scene_default', label: 'PicCut AI Scene' }],
+  scene: [{ id: 'anycook_scene', label: '小云雀 AnyCook' }],
   director3d: [{ id: 'director3d_default', label: '3D Director' }],
   text: [
     { id: 'filmflow_agent', label: 'PicCut AI Agent' },
     { id: 'gemini_flash', label: 'Gemini Flash' },
   ],
   image: [
+    { id: 'seedream', label: 'Seedream 5.0 Pro' },
     { id: 'anycook', label: 'AnyCook' },
-    { id: 'seedream', label: 'Seedream 4.0' },
   ],
   video: [
     { id: 'mengbao_2', label: '梦宝 2.0' },
@@ -112,19 +120,47 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
 
 export const CANVAS_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '4:3'] as const
 
+/** 各类型节点默认宽高（px）— 新建时写入 data，缩放也以此为回退 */
+export const CANVAS_NODE_DEFAULT_SIZE: Record<
+  CanvasNodeKind,
+  { width: number; height: number }
+> = {
+  text: { width: 420, height: 300 },
+  image: { width: 360, height: 360 },
+  video: { width: 320, height: 260 },
+  audio: { width: 300, height: 220 },
+  character: { width: 300, height: 260 },
+  scene: { width: 300, height: 260 },
+  director3d: { width: 300, height: 260 },
+}
+
+export function defaultSizeFor(kind: CanvasNodeKind): { width: number; height: number } {
+  return CANVAS_NODE_DEFAULT_SIZE[kind]
+}
+
 export function defaultModelFor(kind: CanvasNodeKind): string {
   return CANVAS_DEFAULT_MODELS[kind][0]?.id ?? 'default'
 }
 
 export function createEmptyNodeData(kind: CanvasNodeKind, title: string): CanvasNodeData {
+  const size = defaultSizeFor(kind)
   return {
     title,
     prompt: '',
     model: defaultModelFor(kind),
     status: 'idle',
-    ratio: kind === 'video' ? '16:9' : kind === 'image' ? '1:1' : undefined,
+    ratio:
+      kind === 'video' || kind === 'image'
+        ? '16:9'
+        : kind === 'character'
+          ? '9:16'
+          : kind === 'scene'
+            ? '16:9'
+          : undefined,
     duration: kind === 'video' ? 5 : undefined,
     bodyText: kind === 'text' ? '' : undefined,
     textStyle: kind === 'text' ? 'paragraph' : undefined,
+    width: size.width,
+    height: size.height,
   }
 }

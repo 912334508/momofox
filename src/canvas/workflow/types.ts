@@ -1,0 +1,102 @@
+/**
+ * Workflow 持久化契约（入库 / 导出 JSON 用）。
+ * 运行时画布仍可用 CanvasDocument；经 serialize / deserialize 往返。
+ */
+import type {
+  CanvasGenStatus,
+  CanvasNodeKind,
+  CanvasTextStyle,
+} from '@/types/canvas'
+
+/** 当前持久化 schema；升级时在 migrate 里递增并写迁移 */
+export const WORKFLOW_SCHEMA_VERSION = 1 as const
+
+export type WorkflowSourcePort = 'out' | 'context'
+export type WorkflowTargetPort = 'ref' | 'firstFrame' | 'lastFrame' | 'audio'
+
+export interface WorkflowNodeSize {
+  width: number
+  height: number
+}
+
+interface NodeConfigBase {
+  title: string
+  model: string
+  status: CanvasGenStatus
+  errorMessage?: string
+}
+
+export interface TextNodeConfig extends NodeConfigBase {
+  kind: 'text'
+  prompt: string
+  bodyText: string
+  textStyle: CanvasTextStyle
+  cardColor?: string
+}
+
+export interface ImageNodeConfig extends NodeConfigBase {
+  kind: 'image'
+  prompt: string
+  ratio: string
+  styleLabel?: string
+  mediaUrl?: string
+  thumbUrl?: string
+}
+
+export interface VideoNodeConfig extends NodeConfigBase {
+  kind: 'video'
+  prompt: string
+  ratio: string
+  duration: number
+  mediaUrl?: string
+  thumbUrl?: string
+}
+
+export interface AudioNodeConfig extends NodeConfigBase {
+  kind: 'audio'
+  prompt: string
+  mediaUrl?: string
+}
+
+export interface PlaceholderNodeConfig extends NodeConfigBase {
+  kind: 'character' | 'scene' | 'director3d'
+  prompt: string
+  ratio?: string
+  styleLabel?: string
+  mediaUrl?: string
+  thumbUrl?: string
+}
+
+export type WorkflowNodeConfig =
+  | TextNodeConfig
+  | ImageNodeConfig
+  | VideoNodeConfig
+  | AudioNodeConfig
+  | PlaceholderNodeConfig
+
+export interface WorkflowNode {
+  id: string
+  type: CanvasNodeKind
+  position: { x: number; y: number }
+  size?: WorkflowNodeSize
+  config: WorkflowNodeConfig
+}
+
+export interface WorkflowEdge {
+  id: string
+  source: string
+  sourcePort: WorkflowSourcePort
+  target: string
+  targetPort: WorkflowTargetPort
+}
+
+export interface WorkflowDocument {
+  schemaVersion: typeof WORKFLOW_SCHEMA_VERSION | number
+  id: string
+  title: string
+  updatedAt: string
+  viewport: { x: number; y: number; zoom: number }
+  aspectRatio?: string
+  nodes: WorkflowNode[]
+  edges: WorkflowEdge[]
+}

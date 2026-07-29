@@ -8,8 +8,9 @@ import type {
   CanvasNodeKind,
   CanvasTargetHandle,
 } from '@/types/canvas'
-import { createEmptyNodeData, isTextParamSourceKind } from '@/types/canvas'
-import { canGenerateKind } from '@/canvas/registry'
+import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
+import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry'
+import { runNode } from '@/canvas/engine'
 import { canvasService } from '@/api/services/canvasService'
 
 function uid(prefix: string) {
@@ -101,7 +102,7 @@ export function useCanvasDocument() {
 
   /** 节点占位宽度 + 扩展钮 + 连线空隙，扩链时用，避免黏连 */
   function besideOffsetX(kind: CanvasNodeKind, width?: number) {
-    const base = width ?? (kind === 'text' ? 360 : 260)
+    const base = width ?? defaultSizeFor(kind).width
     const pad = kind === 'text' ? 160 : 100
     return base + pad
   }
@@ -160,8 +161,7 @@ export function useCanvasDocument() {
     const sourceNode = nodes.value.find((n) => n.id === params.source)
     const targetNode = nodes.value.find((n) => n.id === params.target)
     if (!sourceNode || !targetNode) return
-    // 文本节点参数口：仅接受文本 / 图片上游
-    if (targetNode.type === 'text' && !isTextParamSourceKind(sourceNode.type)) return
+    if (!canConnectKinds(sourceNode.type, targetNode.type)) return
     connect(
       params.source,
       params.target,
@@ -190,17 +190,17 @@ export function useCanvasDocument() {
       .filter((r): r is CanvasIncomingRef => !!r)
   }
 
-  /** 在目标节点左侧新建文本/图片参数节点并连线 */
+  /** 在目标节点左侧新建上游节点并连到 ref */
   function addParamUpstream(
     targetId: string,
-    kind: 'text' | 'image',
+    kind: CanvasNodeKind,
     at?: { x: number; y: number },
   ) {
     const target = nodes.value.find((n) => n.id === targetId)
     if (!target) return
+    if (!getPortMenu(target.type, 'ref').includes(kind)) return
     const incoming = edges.value.filter((e) => e.target === targetId)
-    const defaultW = kind === 'text' ? 360 : 260
-    const defaultH = kind === 'text' ? 220 : 220
+    const { width: defaultW, height: defaultH } = defaultSizeFor(kind)
     const position = at
       ? { x: at.x - defaultW / 2, y: at.y - defaultH / 2 }
       : {
@@ -210,26 +210,79 @@ export function useCanvasDocument() {
     const node = addNode(kind, position)
     if (!node) return
     connect(node.id, target.id, 'out', 'ref')
-    // addNode 已选中新建模块，保持选中以便继续编辑
+    return node
+  }
+
+  /** 在源节点右侧新建下游节点并由 out 连出 */
+  function addParamDownstream(
+    sourceId: string,
+    kind: CanvasNodeKind,
+    at?: { x: number; y: number },
+  ) {
+    const source = nodes.value.find((n) => n.id === sourceId)
+    if (!source) return
+    if (!getPortMenu(source.type, 'out').includes(kind)) return
+    const outgoing = edges.value.filter((e) => e.source === sourceId)
+    const { width: defaultW, height: defaultH } = defaultSizeFor(kind)
+    const position = at
+      ? { x: at.x - defaultW / 2, y: at.y - defaultH / 2 }
+      : {
+          x: source.position.x + besideOffsetX(source.type, source.data?.width),
+          y: source.position.y + outgoing.length * 190,
+        }
+    const node = addNode(kind, position)
+    if (!node) return
+    const targetHandle: CanvasTargetHandle =
+      kind === 'video' && source.type === 'image' ? 'firstFrame' : 'ref'
+    connect(source.id, node.id, 'out', targetHandle)
     return node
   }
 
   function updateNodeData(id: string, patch: Partial<CanvasNodeData>) {
-    nodes.value = nodes.value.map((n) =>
-      n.id === id ? { ...n, data: { ...n.data, ...patch } } : n,
-    )
+    if (!doc.value) return
+    const list = doc.value.nodes
+    const idx = list.findIndex((n) => n.id === id)
+    if (idx < 0) return
+    const prev = list[idx]
+    // 单点替换：其它节点保持同一对象引用，降低无关重渲染
+    const nextList = list.slice()
+    nextList[idx] = { ...prev, data: { ...prev.data, ...patch } }
+    doc.value = { ...doc.value, nodes: nextList, updatedAt: new Date().toISOString() }
+  }
+
+  function updateNodePosition(id: string, position: { x: number; y: number }) {
+    if (!doc.value) return
+    const list = doc.value.nodes
+    const idx = list.findIndex((n) => n.id === id)
+    if (idx < 0) return
+    const prev = list[idx]
+    const nextList = list.slice()
+    nextList[idx] = { ...prev, position: { x: position.x, y: position.y } }
+    doc.value = { ...doc.value, nodes: nextList, updatedAt: new Date().toISOString() }
   }
 
   function removeNode(id: string) {
-    nodes.value = nodes.value.filter((n) => n.id !== id)
-    edges.value = edges.value.filter((e) => e.source !== id && e.target !== id)
+    if (!doc.value) return
+    const nextNodes = doc.value.nodes.filter((n) => n.id !== id)
+    const nextEdges = doc.value.edges.filter((e) => e.source !== id && e.target !== id)
+    doc.value = {
+      ...doc.value,
+      nodes: nextNodes,
+      edges: nextEdges,
+      updatedAt: new Date().toISOString(),
+    }
     if (selectedNodeId.value === id) {
-      selectedNodeId.value = nodes.value[0]?.id ?? null
+      selectedNodeId.value = nextNodes[0]?.id ?? null
     }
   }
 
   function removeEdge(id: string) {
-    edges.value = edges.value.filter((e) => e.id !== id)
+    if (!doc.value) return
+    doc.value = {
+      ...doc.value,
+      edges: doc.value.edges.filter((e) => e.id !== id),
+      updatedAt: new Date().toISOString(),
+    }
   }
 
   function fitHintNodes() {
@@ -243,39 +296,59 @@ export function useCanvasDocument() {
     updateNodeData(node.id, { status: 'running', errorMessage: undefined })
     try {
       const incoming = getIncomingRefs(node.id)
-      const result = await canvasService.mockGenerate({
-        kind: node.type,
-        prompt: node.data.prompt || node.data.bodyText || node.data.title,
-        model: node.data.model,
-        ratio: node.data.ratio,
-        duration: node.data.duration,
-        refs: incoming.map((r) => ({
-          handle: r.handle,
-          sourceId: r.sourceId,
-          kind: r.kind,
-          mediaUrl: r.mediaUrl,
-          title: r.title,
-          bodyText: r.bodyText,
-          prompt: r.prompt,
-        })),
-      })
-      updateNodeData(node.id, {
-        status: 'ready',
-        mediaUrl: result.mediaUrl,
-        thumbUrl: result.thumbUrl,
-        bodyText: result.bodyText ?? node.data.bodyText,
-      })
+      const { patch } = await runNode(node, incoming)
+      updateNodeData(node.id, patch)
+      await persist({ flush: true })
     } catch (err) {
       updateNodeData(node.id, {
         status: 'error',
         errorMessage: err instanceof Error ? err.message : 'generate failed',
       })
+      await persist({ flush: true })
     }
   }
 
-  async function persist() {
+  let persistTimer: ReturnType<typeof setTimeout> | null = null
+  let persistQueued = false
+
+  async function persistNow() {
     if (!doc.value) return
     await canvasService.save(doc.value)
+  }
+
+  /** 合并写入；flush=true 立即落盘（拖拽结束 / 生成结束） */
+  function persist(options?: { flush?: boolean }) {
+    if (!doc.value) return Promise.resolve()
+    if (options?.flush) {
+      if (persistTimer) {
+        clearTimeout(persistTimer)
+        persistTimer = null
+      }
+      persistQueued = false
+      return persistNow()
+    }
+    persistQueued = true
+    if (persistTimer) return Promise.resolve()
+    persistTimer = setTimeout(() => {
+      persistTimer = null
+      if (!persistQueued) return
+      persistQueued = false
+      void persistNow()
+    }, 500)
+    return Promise.resolve()
+  }
+
+  function exportWorkflowJson(pretty = true) {
+    if (!doc.value) return ''
+    return canvasService.exportJson(doc.value, pretty)
+  }
+
+  function importWorkflowJson(json: string, persistAfter = true) {
+    const next = canvasService.importJson(json)
+    doc.value = next
+    selectedNodeId.value = next.nodes[0]?.id ?? null
+    if (persistAfter) void persist({ flush: true })
+    return next
   }
 
   return {
@@ -294,13 +367,17 @@ export function useCanvasDocument() {
     addNode,
     addNodeBeside,
     addParamUpstream,
+    addParamDownstream,
     getIncomingRefs,
     onConnect,
     updateNodeData,
+    updateNodePosition,
     removeNode,
     removeEdge,
     fitHintNodes,
     generateSelected,
     persist,
+    exportWorkflowJson,
+    importWorkflowJson,
   }
 }

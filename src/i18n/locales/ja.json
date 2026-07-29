@@ -58,6 +58,9 @@
     "expandRight": "右に拡張",
     "deleteNode": "ノードを削除",
     "resizeNode": "ドラッグしてサイズ変更",
+    "editBar": {
+      "resize": "編集バーの幅・高さをドラッグで変更"
+    },
     "disconnectEdge": "接続を解除",
     "zoomPercent": "{n}%",
     "zoomIn": "拡大",
@@ -133,9 +136,116 @@
       "addText": "テキストを追加",
       "addImage": "画像を追加",
       "remove": "パラメータを削除",
-      "hint": "左の + でテキスト/画像を追加、または上流から接続",
-      "handleHint": "テキストまたは画像パラメータ",
-      "addContext": "コンテキストを追加"
+      "hint": "左右の + メニューで上下流を追加、または線で接続",
+      "handleHint": "上流モジュールを接続",
+      "addContext": "上流を追加",
+      "addDownstream": "下流を追加"
+    },
+    "imageConsole": {
+      "upload": "アップロード",
+      "assetLib": "アセットライブラリから選択",
+      "assetLibSoon": "アセットライブラリは近日公開",
+      "comingSoon": "近日公開",
+      "promptPlaceholder": "生成したい画面を記述、{'@'}で素材を参照",
+      "removeRef": "参照画像を削除",
+      "mention": "素材を参照",
+      "presets": "プリセット",
+      "enhance": "強化",
+      "creditHint": "推定クレジット消費",
+      "tools": {
+        "panorama": "パノラマ",
+        "lighting": "ライティング",
+        "lens": "レンズ",
+        "upscale": "超解像",
+        "inpaint": "部分再描画",
+        "crop": "切り抜き",
+        "rotate": "回転",
+        "more": "その他"
+      },
+      "utils": {
+        "edit": "編集",
+        "saveAsset": "アセットに保存",
+        "download": "ダウンロード",
+        "expand": "拡大"
+      },
+      "styles": {
+        "cyberpunk": "サイバーパンクデジタルイラスト",
+        "realistic": "フォトリアル",
+        "anime": "アニメイラスト",
+        "watercolor": "水彩",
+        "cinematic": "シネマティック"
+      }
+    },
+    "characterConsole": {
+      "comingSoon": "近日公開予定",
+      "promptPlaceholder": "キャラクターの外見、衣装、ポーズ、雰囲気を説明し、{'@'}で素材を参照",
+      "add": "参照を追加",
+      "mention": "素材を参照",
+      "ratio": "アスペクト比",
+      "presets": "プリセット",
+      "enhance": "プロンプトを強化",
+      "creditHint": "推定クレジット消費",
+      "tools": {
+        "threeView": "キャラ三面図",
+        "closeup": "キャラアップ",
+        "expressionGrid": "表情グリッド",
+        "makeup": "メイク調整",
+        "expression": "表情調整",
+        "portrait": "人物質感",
+        "upscale": "高解像度化",
+        "crop": "切り抜き",
+        "rotate": "回転",
+        "more": "その他"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "背景切り抜き",
+        "outpaint": "画像拡張"
+      },
+      "utils": {
+        "edit": "編集",
+        "download": "ダウンロード",
+        "expand": "拡大"
+      },
+      "styles": {
+        "design": "スタイル",
+        "realistic": "写実的",
+        "anime": "アニメイラスト",
+        "cinematic": "映画的"
+      }
+    },
+    "sceneConsole": {
+      "comingSoon": "近日公開予定",
+      "promptPlaceholder": "生成したいシーンを説明し、{'@'}で素材を参照",
+      "add": "参照を追加",
+      "mention": "素材を参照",
+      "ratio": "アスペクト比",
+      "presets": "プリセット",
+      "enhance": "プロンプトを強化",
+      "creditHint": "推定クレジット消費",
+      "tools": {
+        "panorama720": "720°パノラマ",
+        "upscale": "高解像度化",
+        "crop": "切り抜き",
+        "rotate": "回転",
+        "more": "その他"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "背景切り抜き",
+        "outpaint": "画像拡張"
+      },
+      "utils": {
+        "edit": "編集",
+        "download": "ダウンロード",
+        "expand": "拡大"
+      },
+      "styles": {
+        "cyberpunk": "サイバーパンク・デジタルイラスト",
+        "realistic": "写実的",
+        "anime": "アニメイラスト",
+        "cinematic": "映画的"
+      }
     }
   },
   "workflow": {

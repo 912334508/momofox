@@ -58,6 +58,9 @@
     "expandRight": "向右扩展",
     "deleteNode": "删除节点",
     "resizeNode": "拖动调整大小",
+    "editBar": {
+      "resize": "拖动调整编辑栏宽高"
+    },
     "disconnectEdge": "取消关联",
     "zoomPercent": "{n}%",
     "zoomIn": "放大",
@@ -133,9 +136,116 @@
       "addText": "添加文本",
       "addImage": "添加图片",
       "remove": "移除参数",
-      "hint": "点击左侧 + 添加文本/图片上下文，也可从上游连线",
-      "handleHint": "接入文本或图片参数",
-      "addContext": "添加上下文"
+      "hint": "点击左右 + 按模块菜单添加上下游，也可直接拉线连接",
+      "handleHint": "接入上游模块",
+      "addContext": "添加上游",
+      "addDownstream": "添加下游"
+    },
+    "imageConsole": {
+      "upload": "上传",
+      "assetLib": "从资产库选择",
+      "assetLibSoon": "资产库即将上线",
+      "comingSoon": "功能即将上线",
+      "promptPlaceholder": "描述你想要生成的画面内容，{'@'}引用素材",
+      "removeRef": "移除参考图",
+      "mention": "引用素材",
+      "presets": "预设",
+      "enhance": "增强",
+      "creditHint": "预计消耗积分",
+      "tools": {
+        "panorama": "全景图",
+        "lighting": "打光",
+        "lens": "镜头",
+        "upscale": "超分",
+        "inpaint": "局部重绘",
+        "crop": "裁剪",
+        "rotate": "旋转",
+        "more": "更多"
+      },
+      "utils": {
+        "edit": "编辑",
+        "saveAsset": "存入资产",
+        "download": "下载",
+        "expand": "展开"
+      },
+      "styles": {
+        "cyberpunk": "赛博朋克数字插画风格",
+        "realistic": "写实摄影",
+        "anime": "动漫插画",
+        "watercolor": "水彩手绘",
+        "cinematic": "电影质感"
+      }
+    },
+    "characterConsole": {
+      "comingSoon": "功能即将上线",
+      "promptPlaceholder": "描述角色外貌、服装、姿态与气质，{'@'}引用素材",
+      "add": "添加参考",
+      "mention": "引用素材",
+      "ratio": "画幅比例",
+      "presets": "预设",
+      "enhance": "增强提示词",
+      "creditHint": "预计消耗积分",
+      "tools": {
+        "threeView": "角色三视图",
+        "closeup": "角色特写图",
+        "expressionGrid": "表情九宫格",
+        "makeup": "妆容调节",
+        "expression": "表情调节",
+        "portrait": "人像质感",
+        "upscale": "超分",
+        "crop": "裁剪",
+        "rotate": "旋转",
+        "more": "更多"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "抠图",
+        "outpaint": "扩图"
+      },
+      "utils": {
+        "edit": "编辑",
+        "download": "下载",
+        "expand": "展开"
+      },
+      "styles": {
+        "design": "风格",
+        "realistic": "写实摄影",
+        "anime": "动漫插画",
+        "cinematic": "电影质感"
+      }
+    },
+    "sceneConsole": {
+      "comingSoon": "功能即将上线",
+      "promptPlaceholder": "描述你想要生成的场景画面，{'@'}引用素材",
+      "add": "添加参考",
+      "mention": "引用素材",
+      "ratio": "画幅比例",
+      "presets": "预设",
+      "enhance": "增强提示词",
+      "creditHint": "预计消耗积分",
+      "tools": {
+        "panorama720": "720°全景图",
+        "upscale": "超分",
+        "crop": "裁剪",
+        "rotate": "旋转",
+        "more": "更多"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "抠图",
+        "outpaint": "扩图"
+      },
+      "utils": {
+        "edit": "编辑",
+        "download": "下载",
+        "expand": "展开"
+      },
+      "styles": {
+        "cyberpunk": "赛博朋克数字插画风格",
+        "realistic": "写实摄影",
+        "anime": "动漫插画",
+        "cinematic": "电影质感"
+      }
     }
   },
   "workflow": {

@@ -58,6 +58,9 @@
     "expandRight": "Expand right",
     "deleteNode": "Delete node",
     "resizeNode": "Drag to resize",
+    "editBar": {
+      "resize": "Drag to resize edit bar"
+    },
     "disconnectEdge": "Disconnect",
     "zoomPercent": "{n}%",
     "zoomIn": "Zoom in",
@@ -133,9 +136,116 @@
       "addText": "Add text",
       "addImage": "Add image",
       "remove": "Remove param",
-      "hint": "Click the left + to add text/image context, or connect upstream",
-      "handleHint": "Accept text or image params",
-      "addContext": "Add context"
+      "hint": "Use the left/right + menus to add upstream/downstream nodes, or drag to connect",
+      "handleHint": "Connect an upstream module",
+      "addContext": "Add upstream",
+      "addDownstream": "Add downstream"
+    },
+    "imageConsole": {
+      "upload": "Upload",
+      "assetLib": "Select from asset library",
+      "assetLibSoon": "Asset library coming soon",
+      "comingSoon": "Coming soon",
+      "promptPlaceholder": "Describe the image you want to generate, {'@'} to reference assets",
+      "removeRef": "Remove reference",
+      "mention": "Mention asset",
+      "presets": "Presets",
+      "enhance": "Enhance",
+      "creditHint": "Estimated credit cost",
+      "tools": {
+        "panorama": "Panorama",
+        "lighting": "Lighting",
+        "lens": "Lens",
+        "upscale": "Upscale",
+        "inpaint": "Inpaint",
+        "crop": "Crop",
+        "rotate": "Rotate",
+        "more": "More"
+      },
+      "utils": {
+        "edit": "Edit",
+        "saveAsset": "Save to assets",
+        "download": "Download",
+        "expand": "Expand"
+      },
+      "styles": {
+        "cyberpunk": "Cyberpunk digital illustration",
+        "realistic": "Photorealistic",
+        "anime": "Anime illustration",
+        "watercolor": "Watercolor",
+        "cinematic": "Cinematic"
+      }
+    },
+    "characterConsole": {
+      "comingSoon": "Coming soon",
+      "promptPlaceholder": "Describe the character's appearance, outfit, pose and mood; use {'@'} to reference assets",
+      "add": "Add reference",
+      "mention": "Mention asset",
+      "ratio": "Aspect ratio",
+      "presets": "Presets",
+      "enhance": "Enhance prompt",
+      "creditHint": "Estimated credit cost",
+      "tools": {
+        "threeView": "Character views",
+        "closeup": "Character close-up",
+        "expressionGrid": "Expression grid",
+        "makeup": "Makeup",
+        "expression": "Expression",
+        "portrait": "Portrait finish",
+        "upscale": "Upscale",
+        "crop": "Crop",
+        "rotate": "Rotate",
+        "more": "More"
+      },
+      "menu": {
+        "analyze": "Analyze",
+        "cutout": "Cutout",
+        "outpaint": "Outpaint"
+      },
+      "utils": {
+        "edit": "Edit",
+        "download": "Download",
+        "expand": "Expand"
+      },
+      "styles": {
+        "design": "Style",
+        "realistic": "Photorealistic",
+        "anime": "Anime illustration",
+        "cinematic": "Cinematic"
+      }
+    },
+    "sceneConsole": {
+      "comingSoon": "Coming soon",
+      "promptPlaceholder": "Describe the scene you want to generate; use {'@'} to reference assets",
+      "add": "Add reference",
+      "mention": "Mention asset",
+      "ratio": "Aspect ratio",
+      "presets": "Presets",
+      "enhance": "Enhance prompt",
+      "creditHint": "Estimated credit cost",
+      "tools": {
+        "panorama720": "720° panorama",
+        "upscale": "Upscale",
+        "crop": "Crop",
+        "rotate": "Rotate",
+        "more": "More"
+      },
+      "menu": {
+        "analyze": "Analyze",
+        "cutout": "Cutout",
+        "outpaint": "Outpaint"
+      },
+      "utils": {
+        "edit": "Edit",
+        "download": "Download",
+        "expand": "Expand"
+      },
+      "styles": {
+        "cyberpunk": "Cyberpunk digital illustration",
+        "realistic": "Photorealistic",
+        "anime": "Anime illustration",
+        "cinematic": "Cinematic"
+      }
     }
   },
   "workflow": {

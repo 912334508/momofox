@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Handle, Position } from '@vue-flow/core'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextFormatToolbar from '@/components/canvas/TextFormatToolbar.vue'
-import AddContextMenu from '@/components/canvas/AddContextMenu.vue'
-import NodeResizeHandle from '@/components/canvas/NodeResizeHandle.vue'
+import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { cardForeground, type TextToolbarActionId } from '@/canvas/textToolbar'
-import type {
-  CanvasNodeData,
-  CanvasTextStyle,
-} from '@/types/canvas'
+import { defaultSizeFor, type CanvasNodeData, type CanvasTextStyle } from '@/types/canvas'
 
 const props = defineProps<{
   id: string
@@ -24,13 +19,10 @@ const props = defineProps<{
 
 type CanvasBridge = {
   selectedNodeId: Ref<string | null>
-  onExpand: (nodeId: string, side: 'left' | 'right') => void
   onSelect: (nodeId: string) => void
   onDelete: (nodeId: string) => void
   onUpdateData: (nodeId: string, patch: Partial<CanvasNodeData>, persist?: boolean) => void
-  addParamUpstream?: (nodeId: string, kind: 'text' | 'image', at?: { x: number; y: number }) => void
 }
-
 
 const bridge = inject<CanvasBridge | null>('ffCanvas', null)
 const { t } = useI18n()
@@ -42,19 +34,13 @@ const isActive = computed(
 /** 驱动工具栏 isActive 随选区刷新 */
 const editorTick = ref(0)
 const fullscreen = ref(false)
-const contextMenuOpen = ref(false)
 /** 双击（或点进编辑区）后才可输入，避免悬停/点选模块就抢焦点 */
 const editing = ref(false)
-const expandLeftHandleRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
-let plusPointerMoved = false
-let plusDownPos: { x: number; y: number } | null = null
 
-const plusAnchorEl = computed(() => {
-  const r = expandLeftHandleRef.value
-  if (!r) return null
-  if (r instanceof HTMLElement) return r
-  return r.$el ?? null
-})
+/** 未选中时只渲染静态预览，减轻视口内多文本的 TipTap DOM 开销 */
+const showLiveEditor = computed(
+  () => isActive.value || editing.value || fullscreen.value,
+)
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null
 let blurExitTimer: ReturnType<typeof setTimeout> | null = null
@@ -80,6 +66,8 @@ function toEditorHtml(raw: string) {
     .map((line) => `<p>${escapeHtml(line) || '<br>'}</p>`)
     .join('')
 }
+
+const previewHtml = computed(() => toEditorHtml(props.data.bodyText ?? ''))
 
 function bumpTick() {
   editorTick.value += 1
@@ -225,52 +213,8 @@ function stopEditing() {
   if (editor.value?.isFocused) editor.value.commands.blur()
 }
 
-function toggleContextMenu() {
-  // 仅开关菜单，不选中模块、不唤起上下编辑栏
-  contextMenuOpen.value = !contextMenuOpen.value
-}
-
-function onPlusPointerDown(ev: PointerEvent) {
-  plusPointerMoved = false
-  plusDownPos = { x: ev.clientX, y: ev.clientY }
-}
-
-function onPlusPointerMove(ev: PointerEvent) {
-  // 仅在按住拖拽时判定；松手后移动光标去点菜单不得关菜单
-  if (!plusDownPos || (ev.buttons & 1) === 0) return
-  if (Math.hypot(ev.clientX - plusDownPos.x, ev.clientY - plusDownPos.y) > 6) {
-    plusPointerMoved = true
-    if (contextMenuOpen.value) contextMenuOpen.value = false
-  }
-}
-
-function onPlusPointerUp() {
-  plusDownPos = null
-}
-
-function onPlusClick(ev: MouseEvent) {
-  ev.preventDefault()
-  ev.stopPropagation()
-  // 拖过则视为拉线，不弹菜单（空白松手由 Board connectEnd 处理）
-  if (plusPointerMoved) return
-  toggleContextMenu()
-}
-
-function onPickContext(kind: 'text' | 'image') {
-  bridge?.addParamUpstream?.(props.id, kind)
-  contextMenuOpen.value = false
-}
-
-function onExpandRight(ev: MouseEvent) {
-  ev.preventDefault()
-  ev.stopPropagation()
-  contextMenuOpen.value = false
-  bridge?.onExpand(props.id, 'right')
-}
-
-function onSelectNode(ev?: MouseEvent) {
+function onSelectNode(ev?: MouseEvent | PointerEvent) {
   bridge?.onSelect(props.id)
-  if (contextMenuOpen.value) contextMenuOpen.value = false
   const target = ev?.target
   if (
     target instanceof Element &&
@@ -278,6 +222,18 @@ function onSelectNode(ev?: MouseEvent) {
   ) {
     if (editing.value && !fullscreen.value) stopEditing()
   }
+}
+
+function onTextPointerDown(ev: PointerEvent) {
+  if (ev.button !== 0) return
+  const target = ev.target
+  if (
+    target instanceof Element &&
+    target.closest('.ff-delete, .ff-text-toolbar-wrap, .ff-handle-plus-anchor, .ff-node-resize')
+  ) {
+    return
+  }
+  bridge?.onSelect(props.id)
 }
 
 function onToolbarAction(id: TextToolbarActionId) {
@@ -341,7 +297,6 @@ function closeFullscreen() {
 
 function openFullscreen() {
   bridge?.onSelect(props.id)
-  contextMenuOpen.value = false
   fullscreen.value = true
   document.body.style.overflow = 'hidden'
   editor.value?.setEditable(true)
@@ -364,32 +319,16 @@ const cardStyle = computed(() => {
   } as Record<string, string>
 })
 
-const DEFAULT_TEXT_W = 360
-const DEFAULT_TEXT_H = 220
+const DEFAULT_SIZE = defaultSizeFor('text')
 
-const nodeWidth = computed(() => props.data.width ?? DEFAULT_TEXT_W)
-const nodeHeight = computed(() => props.data.height ?? DEFAULT_TEXT_H)
+const nodeWidth = computed(() => props.data.width ?? DEFAULT_SIZE.width)
+const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.height)
 
-const nodeBoxStyle = computed(() => ({
-  ...(cardStyle.value ?? {}),
-  width: `${nodeWidth.value}px`,
-  height: `${nodeHeight.value}px`,
-}))
+const nodeBoxStyle = computed(() => cardStyle.value)
 
-function onResize(size: { width: number; height: number }) {
-  bridge?.onUpdateData(props.id, size, false)
-}
-
-function onResizeEnd(size: { width: number; height: number }) {
-  bridge?.onUpdateData(props.id, size, true)
-}
+const data = computed(() => props.data)
 
 function onKeyDown(ev: KeyboardEvent) {
-  if (ev.key === 'Escape' && contextMenuOpen.value) {
-    ev.preventDefault()
-    contextMenuOpen.value = false
-    return
-  }
   if (ev.key === 'Escape' && fullscreen.value) {
     ev.preventDefault()
     closeFullscreen()
@@ -410,15 +349,24 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="ff-text-node"
+  <CanvasNodeShell
+    :id="id"
+    kind="text"
+    :selected="isActive"
+    :width="nodeWidth"
+    :height="nodeHeight"
+    :min-width="280"
+    :min-height="200"
+    :resizable="!fullscreen"
+    :auto-select="false"
+    root-class="ff-text-node"
     :class="{
-      selected: isActive,
       tinted: !!data.cardColor,
       'is-fullscreen': fullscreen,
       editing,
     }"
-    :style="nodeBoxStyle"
+    :root-style="nodeBoxStyle"
+    @pointerdown="onTextPointerDown"
     @click.stop="onSelectNode($event)"
     @dblclick.stop="startEditing"
   >
@@ -435,44 +383,6 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <Handle
-      id="ref"
-      class="ff-handle ff-handle-anchor"
-      type="target"
-      :position="Position.Left"
-      :title="t('canvas.params.handleHint')"
-    />
-    <!-- 锚点贴左边居中；可视加号外移，避免连线接到加号上 -->
-    <Handle
-      id="context"
-      ref="expandLeftHandleRef"
-      class="ff-handle ff-handle-plus-anchor nodrag nopan"
-      type="source"
-      :position="Position.Left"
-      :title="t('canvas.params.addContext')"
-      @pointerdown.stop="onPlusPointerDown"
-      @pointermove="onPlusPointerMove"
-      @pointerup="onPlusPointerUp"
-      @pointercancel="onPlusPointerUp"
-      @mousedown.stop
-      @click.stop="onPlusClick"
-    >
-      <span class="ff-handle-plus-face" aria-hidden="true">+</span>
-    </Handle>
-    <Handle
-      id="out"
-      class="ff-handle ff-handle-anchor"
-      type="source"
-      :position="Position.Right"
-    />
-
-    <AddContextMenu
-      :open="contextMenuOpen"
-      :anchor-el="plusAnchorEl"
-      @pick="onPickContext"
-      @close="contextMenuOpen = false"
-    />
-
     <div class="ff-text-card">
       <div class="ff-text-drag" :title="t('canvas.dragHint')">
         <span class="ff-text-label-mark" aria-hidden="true">≡</span>
@@ -488,34 +398,20 @@ onBeforeUnmount(() => {
       </div>
 
       <EditorContent
-        v-if="editor && !fullscreen"
+        v-if="editor && showLiveEditor && !fullscreen"
         :editor="editor"
         class="ff-text-editor-shell nodrag nopan"
         :class="{ 'is-editing': editing }"
       />
-      <div v-else-if="fullscreen" class="ff-text-editor-shell is-placeholder" aria-hidden="true" />
+      <div
+        v-else-if="!fullscreen"
+        class="ff-text-editor-shell ff-text-preview nodrag nopan"
+        :class="{ empty: !previewHtml }"
+        @dblclick.stop="startEditing"
+        v-html="previewHtml || undefined"
+      />
+      <div v-else class="ff-text-editor-shell is-placeholder" aria-hidden="true" />
     </div>
-
-    <button
-      type="button"
-      class="ff-expand right nodrag nopan"
-      :title="t('canvas.expandRight')"
-      @pointerdown.stop
-      @mousedown.stop
-      @click.stop="onExpandRight"
-    >
-      +
-    </button>
-
-    <NodeResizeHandle
-      v-if="!fullscreen"
-      :width="nodeWidth"
-      :height="nodeHeight"
-      :min-width="240"
-      :min-height="160"
-      @resize="onResize"
-      @resize-end="onResizeEnd"
-    />
 
     <Teleport to="body">
       <div
@@ -571,14 +467,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </Teleport>
-  </div>
+  </CanvasNodeShell>
 </template>
 
 <style scoped>
 .ff-text-node {
   position: relative;
-  width: 360px;
-  height: 220px;
+  min-width: 280px;
+  min-height: 200px;
   display: flex;
   flex-direction: column;
   color: var(--text);
@@ -591,7 +487,7 @@ onBeforeUnmount(() => {
 .ff-text-toolbar-wrap {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 14px);
+  bottom: calc(100% + 16px);
   transform: translateX(-50%);
   z-index: 8;
   pointer-events: auto;
@@ -601,14 +497,19 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   height: 100%;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  background: color-mix(in srgb, var(--sidebar-bg) 78%, #0c0e14);
-  box-shadow: 0 10px 32px var(--shadow);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  background: #f9f9f9;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+:root[data-theme='dark'] .ff-text-card {
+  background: #1e2330;
+  border: 1.5px solid #4b5568;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 .ff-text-node.tinted .ff-text-card {
   background: var(--ff-card-bg);
@@ -620,6 +521,10 @@ onBeforeUnmount(() => {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent),
     0 14px 36px var(--shadow);
+}
+:root[data-theme='dark'] .ff-text-node.selected .ff-text-card {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 .ff-text-node.tinted.selected .ff-text-card {
   border-color: color-mix(in srgb, var(--ff-card-fg) 28%, transparent);
@@ -634,12 +539,17 @@ onBeforeUnmount(() => {
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text3);
+  color: #71717a;
   cursor: grab;
   user-select: none;
   flex-shrink: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  background: color-mix(in srgb, var(--card) 55%, transparent);
+  border-bottom: 1px solid #ececef;
+  background: #ffffff;
+}
+:root[data-theme='dark'] .ff-text-drag {
+  color: #a1a1aa;
+  border-bottom-color: #3f4654;
+  background: #252b38;
 }
 .ff-text-node.tinted .ff-text-drag {
   color: var(--ff-card-muted);
@@ -771,50 +681,27 @@ onBeforeUnmount(() => {
   background: rgba(239, 68, 68, 0.18);
   color: #f87171;
 }
-.ff-expand.right {
-  position: absolute;
-  top: 50%;
-  right: -36px;
-  transform: translateY(-50%);
-  z-index: 3;
-  opacity: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
-  color: var(--text);
-  cursor: pointer;
-  line-height: 1;
-  font-size: 16px;
-  padding: 0;
-  box-shadow: none;
-  transition: opacity 0.15s;
-}
-.ff-text-node:hover .ff-expand.right,
-.ff-text-node.selected .ff-expand.right {
-  opacity: 1;
-}
-.ff-handle {
-  width: 1px !important;
-  height: 1px !important;
-  min-width: 1px !important;
-  min-height: 1px !important;
-  background: transparent !important;
-  border: none !important;
-}
-.ff-handle-plus {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.ff-text-node:hover .ff-handle-plus-face,
-.ff-text-node.selected .ff-handle-plus-face {
+.ff-text-node:hover :deep(.ff-node-resize),
+.ff-text-node.selected :deep(.ff-node-resize) {
   opacity: 1;
 }
 .ff-text-editor-shell.is-placeholder {
   min-height: 120px;
   pointer-events: none;
   opacity: 0.35;
+}
+.ff-text-preview {
+  padding: 10px 14px 14px;
+  overflow: auto;
+  line-height: 1.7;
+  color: var(--text);
+  cursor: text;
+}
+.ff-text-preview :deep(p) {
+  margin: 0 0 0.35em;
+}
+.ff-text-preview :deep(p:last-child) {
+  margin-bottom: 0;
 }
 </style>
 
@@ -827,8 +714,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: min(4vh, 28px) min(3vw, 24px);
-  background: rgba(6, 8, 12, 0.62);
-  backdrop-filter: blur(8px);
+  background: var(--bg, #f1f5f9);
   animation: ff-text-fs-in 0.18s ease;
 }
 @keyframes ff-text-fs-in {
@@ -845,11 +731,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--text, #e8eaed) 14%, transparent);
-  background: color-mix(in srgb, var(--sidebar-bg, #141820) 88%, #0a0c10);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--bg, #f1f5f9);
+  box-shadow: 0 24px 64px var(--shadow, rgba(15, 23, 42, 0.18));
   overflow: hidden;
-  color: var(--text, #e8eaed);
+  color: var(--text, #0f172a);
   animation: ff-text-fs-panel-in 0.2s ease;
 }
 @keyframes ff-text-fs-panel-in {
@@ -874,7 +760,11 @@ onBeforeUnmount(() => {
   gap: 8px;
   padding: 10px 12px;
   flex-shrink: 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  background: inherit;
+}
+.ff-text-fs-panel.tinted .ff-text-fs-head {
+  border-bottom-color: var(--ff-card-line);
 }
 .ff-text-fs-tools {
   display: flex;
@@ -917,6 +807,7 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  background: inherit;
 }
 .ff-text-fs-editor .ff-text-tiptap {
   outline: none;

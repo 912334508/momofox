@@ -58,6 +58,9 @@
     "expandRight": "오른쪽으로 확장",
     "deleteNode": "노드 삭제",
     "resizeNode": "드래그하여 크기 조절",
+    "editBar": {
+      "resize": "편집 바 너비·높이를 드래그하여 조절"
+    },
     "disconnectEdge": "연결 해제",
     "zoomPercent": "{n}%",
     "zoomIn": "확대",
@@ -133,9 +136,116 @@
       "addText": "텍스트 추가",
       "addImage": "이미지 추가",
       "remove": "파라미터 제거",
-      "hint": "왼쪽 + 로 텍스트/이미지 추가, 또는 업스트림 연결",
-      "handleHint": "텍스트 또는 이미지 파라미터",
-      "addContext": "컨텍스트 추가"
+      "hint": "좌우 + 메뉴로 상/하류 추가, 또는 선으로 연결",
+      "handleHint": "업스트림 모듈 연결",
+      "addContext": "업스트림 추가",
+      "addDownstream": "다운스트림 추가"
+    },
+    "imageConsole": {
+      "upload": "업로드",
+      "assetLib": "에셋 라이브러리에서 선택",
+      "assetLibSoon": "에셋 라이브러리 곧 제공",
+      "comingSoon": "곧 제공",
+      "promptPlaceholder": "생성할 화면을 설명하세요. {'@'}로 소재 참조",
+      "removeRef": "참조 이미지 제거",
+      "mention": "소재 참조",
+      "presets": "프리셋",
+      "enhance": "향상",
+      "creditHint": "예상 크레딧 소모",
+      "tools": {
+        "panorama": "파노라마",
+        "lighting": "조명",
+        "lens": "렌즈",
+        "upscale": "초해상도",
+        "inpaint": "부분 재생성",
+        "crop": "자르기",
+        "rotate": "회전",
+        "more": "더보기"
+      },
+      "utils": {
+        "edit": "편집",
+        "saveAsset": "에셋에 저장",
+        "download": "다운로드",
+        "expand": "확대"
+      },
+      "styles": {
+        "cyberpunk": "사이버펑크 디지털 일러스트",
+        "realistic": "사실적 사진",
+        "anime": "애니 일러스트",
+        "watercolor": "수채화",
+        "cinematic": "시네마틱"
+      }
+    },
+    "characterConsole": {
+      "comingSoon": "곧 제공됩니다",
+      "promptPlaceholder": "캐릭터의 외모, 의상, 포즈와 분위기를 설명하고 {'@'}로 소재를 참조하세요",
+      "add": "참조 추가",
+      "mention": "소재 참조",
+      "ratio": "화면 비율",
+      "presets": "프리셋",
+      "enhance": "프롬프트 향상",
+      "creditHint": "예상 크레딧 소모",
+      "tools": {
+        "threeView": "캐릭터 삼면도",
+        "closeup": "캐릭터 클로즈업",
+        "expressionGrid": "표정 그리드",
+        "makeup": "메이크업 조절",
+        "expression": "표정 조절",
+        "portrait": "인물 질감",
+        "upscale": "업스케일",
+        "crop": "자르기",
+        "rotate": "회전",
+        "more": "더보기"
+      },
+      "menu": {
+        "analyze": "분석",
+        "cutout": "누끼 따기",
+        "outpaint": "이미지 확장"
+      },
+      "utils": {
+        "edit": "편집",
+        "download": "다운로드",
+        "expand": "확대"
+      },
+      "styles": {
+        "design": "스타일",
+        "realistic": "실사 사진",
+        "anime": "애니메이션 일러스트",
+        "cinematic": "시네마틱"
+      }
+    },
+    "sceneConsole": {
+      "comingSoon": "곧 제공됩니다",
+      "promptPlaceholder": "생성할 장면을 설명하고 {'@'}로 소재를 참조하세요",
+      "add": "참조 추가",
+      "mention": "소재 참조",
+      "ratio": "화면 비율",
+      "presets": "프리셋",
+      "enhance": "프롬프트 향상",
+      "creditHint": "예상 크레딧 소모",
+      "tools": {
+        "panorama720": "720° 파노라마",
+        "upscale": "업스케일",
+        "crop": "자르기",
+        "rotate": "회전",
+        "more": "더보기"
+      },
+      "menu": {
+        "analyze": "분석",
+        "cutout": "누끼 따기",
+        "outpaint": "이미지 확장"
+      },
+      "utils": {
+        "edit": "편집",
+        "download": "다운로드",
+        "expand": "확대"
+      },
+      "styles": {
+        "cyberpunk": "사이버펑크 디지털 일러스트",
+        "realistic": "실사 사진",
+        "anime": "애니메이션 일러스트",
+        "cinematic": "시네마틱"
+      }
     }
   },
   "workflow": {

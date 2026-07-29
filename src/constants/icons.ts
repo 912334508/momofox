@@ -69,6 +69,10 @@ export const ICONS: Record<string, string> = {
   closeup: `<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.2 3.8-4.5 7-4.5s5.5 1.3 7 4.5"/><circle cx="12" cy="12" r="9"/></svg>`,
   grid9: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>`,
   panorama: `<svg viewBox="0 0 24 24"><path d="M2 8c3-2 6-3 10-3s7 1 10 3v8c-3 2-6 3-10 3s-7-1-10-3V8z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  lamp: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2v1M4.2 6.2l.8.8M19.8 6.2l-.8.8M3 13h1M20 13h1"/><path d="M8 13a4 4 0 1 1 8 0c0 2-1.5 3-2.5 4H10.5C9.5 16 8 15 8 13z"/></svg>`,
+  cameraLens: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6 9.5 3.5h5L16 6"/></svg>`,
+  inpaint: `<svg viewBox="0 0 24 24"><path d="M5 5h6v6H5zM13 5h6v2M19 11v6h-6M5 13v6h6"/><path d="M9 9l6 6"/></svg>`,
+  folderPlus: `<svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6M9 14h6"/></svg>`,
   minus: `<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>`,
   help: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 17h.01"/></svg>`,
   pin: `<svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
@@ -90,4 +94,5 @@ export const ICONS: Record<string, string> = {
   template: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg>`,
   chevronRight: `<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`,
   sendUp: `<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
 }

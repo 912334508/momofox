@@ -1,15 +1,12 @@
-import type { CanvasDocument, CanvasNodeKind } from '@/types/canvas'
+import type { CanvasDocument } from '@/types/canvas'
 import { apiRequest } from '@/api/client'
+import {
+  deserializeWorkflow,
+  serializeWorkflow,
+  WORKFLOW_SCHEMA_VERSION,
+} from '@/canvas/workflow'
 
 const STORAGE_KEY = 'filmflow-canvas-doc-v3'
-
-function stripHtml(raw: string) {
-  return raw
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 function emptyDocument(): CanvasDocument {
   return {
@@ -23,119 +20,49 @@ function emptyDocument(): CanvasDocument {
   }
 }
 
-export interface CanvasGenerateInput {
-  kind: CanvasNodeKind
-  prompt: string
-  model: string
-  ratio?: string
-  duration?: number
-  refs: Array<{
-    handle: string
-    sourceId?: string
-    kind?: CanvasNodeKind
-    mediaUrl?: string
-    title?: string
-    bodyText?: string
-    prompt?: string
-  }>
-}
-
-export interface CanvasGenerateResult {
-  mediaUrl?: string
-  thumbUrl?: string
-  bodyText?: string
-}
-
-/** 画布文档服务 — mock 优先，预留真实 API */
+/** 画布文档服务 — 统一走 Workflow serialize/deserialize；生成走 canvas/engine */
 export const canvasService = {
+  /** 当前持久化 schema 版本（调试 / 后台对齐用） */
+  schemaVersion: WORKFLOW_SCHEMA_VERSION,
+
   async getOrCreate(_id?: string): Promise<CanvasDocument> {
     if (!import.meta.env.VITE_API_BASE_URL) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
         if (raw) {
-          const parsed = JSON.parse(raw) as CanvasDocument
-          // 允许空节点列表（用户删光后仍应保留空画布）
-          if (parsed && Array.isArray(parsed.nodes)) {
-            return {
-              ...parsed,
-              viewport: parsed.viewport ?? { x: 0, y: 0, zoom: 1 },
-              aspectRatio: parsed.aspectRatio ?? '9:16',
-              edges: Array.isArray(parsed.edges) ? parsed.edges : [],
-            }
-          }
+          // 旧 flat JSON 与新 Workflow JSON 均经 migrate 进入运行时文档
+          return deserializeWorkflow(JSON.parse(raw) as unknown)
         }
       } catch {
         localStorage.removeItem(STORAGE_KEY)
       }
       const doc = emptyDocument()
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeWorkflow(doc)))
       return doc
     }
-    return apiRequest<CanvasDocument>('/canvas/documents/current')
+    const remote = await apiRequest<unknown>('/canvas/documents/current')
+    return deserializeWorkflow(remote)
   },
 
   async save(doc: CanvasDocument): Promise<void> {
+    const workflow = serializeWorkflow(doc)
     if (!import.meta.env.VITE_API_BASE_URL) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workflow))
       return
     }
-    await apiRequest('/canvas/documents', { method: 'PUT', body: JSON.stringify(doc) })
+    await apiRequest('/canvas/documents', {
+      method: 'PUT',
+      body: JSON.stringify(workflow),
+    })
   },
 
-  async mockGenerate(input: CanvasGenerateInput): Promise<CanvasGenerateResult> {
-    if (import.meta.env.VITE_API_BASE_URL) {
-      return apiRequest<CanvasGenerateResult>('/canvas/generate', {
-        method: 'POST',
-        body: JSON.stringify(input),
-      })
-    }
-    await new Promise((r) => setTimeout(r, 900))
-    if (input.kind === 'text') {
-      const textRefs = input.refs.filter((r) => r.kind === 'text' && (r.bodyText || r.prompt))
-      const imageRefs = input.refs.filter((r) => r.kind === 'image' || r.mediaUrl)
-      const contextBits: string[] = []
-      if (textRefs.length) {
-        contextBits.push(
-          textRefs
-            .map((r, i) => `[文本${i + 1}] ${stripHtml(r.bodyText || r.prompt || '')}`)
-            .join('\n'),
-        )
-      }
-      if (imageRefs.length) {
-        contextBits.push(`（参考图片 ×${imageRefs.length}）`)
-      }
-      const base =
-        input.prompt.trim() ||
-        '（AI）夜色渐浓，角色推开木门，风铃轻响——故事从这里开始。'
-      return {
-        bodyText: contextBits.length
-          ? `${contextBits.join('\n')}\n\n——\n${base}`
-          : base,
-      }
-    }
-    if (input.kind === 'audio') {
-      return {
-        mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-      }
-    }
-    if (input.kind === 'video') {
-      const first = input.refs.find((r) => r.handle === 'firstFrame')?.mediaUrl
-      return {
-        thumbUrl: first,
-        mediaUrl:
-          'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-      }
-    }
-    if (
-      input.kind === 'character' ||
-      input.kind === 'scene' ||
-      input.kind === 'director3d'
-    ) {
-      return { bodyText: input.prompt.trim() || input.kind }
-    }
-    // image
-    const seed = encodeURIComponent(input.prompt.slice(0, 24) || 'filmflow')
-    const url = `https://picsum.photos/seed/${seed}/960/960`
-    return { mediaUrl: url, thumbUrl: url }
+  /** 导出可入库 / 可分享的 Workflow JSON 字符串 */
+  exportJson(doc: CanvasDocument, pretty = true): string {
+    return JSON.stringify(serializeWorkflow(doc), null, pretty ? 2 : undefined)
+  },
+
+  /** 从 Workflow / 旧版 JSON 导入为运行时画布文档（不自动落盘） */
+  importJson(json: string): CanvasDocument {
+    return deserializeWorkflow(JSON.parse(json) as unknown)
   },
 }

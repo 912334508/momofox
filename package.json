@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:workflow": "npx --yes vite-node src/canvas/workflow/roundtrip.check.ts"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",

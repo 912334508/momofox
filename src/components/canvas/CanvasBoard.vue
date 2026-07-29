@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref, markRaw } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, markRaw, watch, nextTick } from 'vue'
 import {
   VueFlow,
   useVueFlow,
@@ -17,12 +17,19 @@ import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/minimap/dist/style.css'
 
 import AddNodePanel from '@/components/canvas/AddNodePanel.vue'
-import AddContextMenu from '@/components/canvas/AddContextMenu.vue'
+import AddPortMenu from '@/components/canvas/AddPortMenu.vue'
 import CanvasEmptyQuickAdd from '@/components/canvas/CanvasEmptyQuickAdd.vue'
-import NodeGenBar from '@/components/canvas/NodeGenBar.vue'
+import NodeEditHost from '@/components/canvas/edit/NodeEditHost.vue'
+import NodeTopHost from '@/components/canvas/edit/NodeTopHost.vue'
 import DisconnectEdge from '@/components/canvas/DisconnectEdge.vue'
-import { getCanvasNodeTypes } from '@/canvas/registry'
-import { canGenerateKind } from '@/canvas/registry'
+import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
+import {
+  canConnectKinds,
+  getCanvasNodeTypes,
+  getNodeDefinition,
+  getPortMenu,
+  type CanvasPortSide,
+} from '@/canvas/registry'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
 import type {
   CanvasFlowNode,
@@ -30,7 +37,6 @@ import type {
   CanvasNodeData,
   CanvasNodeKind,
 } from '@/types/canvas'
-import { isTextParamSourceKind } from '@/types/canvas'
 
 const FLOW_ID = 'filmflow-canvas'
 const MIN_ZOOM = 0.2
@@ -49,7 +55,7 @@ const connectionLineStyle = {
 } as const
 
 const canvas = useCanvasDocument()
-const { onNodeDragStop, viewport, setViewport } = useVueFlow(FLOW_ID)
+const { onNodeDragStart, onNodeDragStop, viewport, setViewport } = useVueFlow(FLOW_ID)
 const boardRef = ref<HTMLElement | null>(null)
 
 /** 注册表一次构建，避免每次渲染重建 nodeTypes */
@@ -57,23 +63,109 @@ const nodeTypes = getCanvasNodeTypes()
 const edgeTypes = { disconnect: markRaw(DisconnectEdge) }
 
 const isEmpty = computed(() => canvas.nodes.value.length === 0)
-const showGenBar = computed(() => {
+const showMiniMap = computed(
+  () => !isEmpty.value && canvas.nodes.value.length <= 150,
+)
+/** 选中后再挂浮动栏，避开 Vue Flow 同帧 elevate/update 冲突 */
+const floatUiReady = ref(false)
+/** 拖动节点时暂时隐藏操作栏 / 编辑栏 */
+const nodeDragging = ref(false)
+watch(
+  () => canvas.selectedNodeId.value,
+  async (id) => {
+    floatUiReady.value = false
+    if (!id) return
+    await nextTick()
+    requestAnimationFrame(() => {
+      floatUiReady.value = true
+    })
+  },
+  { immediate: true },
+)
+
+const showTopConsole = computed(() => {
   const node = canvas.selectedNode.value
-  return !!node && canGenerateKind(node.type)
+  if (!node || !floatUiReady.value || nodeDragging.value) return false
+  return !!getNodeDefinition(node.type)?.topConsole
 })
 
-/** 拉线到空白：弹出添加上下文菜单 */
-const dropContextMenu = ref<{
-  targetId: string
+const showGenBar = computed(() => {
+  const node = canvas.selectedNode.value
+  if (!node || !floatUiReady.value || nodeDragging.value) return false
+  return !!getNodeDefinition(node.type)?.editPanel
+})
+
+/** 模板用：避免 plain object 上 Ref 取值不一致 */
+const activeNode = computed(() => canvas.selectedNode.value)
+
+/** 拉线到空白：弹出对应端口菜单 */
+const dropPortMenu = ref<{
+  nodeId: string
+  side: CanvasPortSide
   clientX: number
   clientY: number
   flowX: number
   flowY: number
 } | null>(null)
 
+const dropPortKinds = computed(() => {
+  const drop = dropPortMenu.value
+  if (!drop) return [] as CanvasNodeKind[]
+  const node = canvas.nodes.value.find((n) => n.id === drop.nodeId)
+  if (!node) return []
+  return [...getPortMenu(node.type, drop.side)]
+})
+
 let connectStart: OnConnectStartParams | null = null
 let connectSucceeded = false
+let connectStartClient: { x: number; y: number } | null = null
+/** 拖线松手后短暂忽略画布 click，避免刚弹出的菜单被立刻清掉 */
+let suppressCanvasClickUntil = 0
+const CONNECT_DRAG_THRESHOLD = 20
 
+function shouldSuppressCanvasClick() {
+  return Date.now() < suppressCanvasClickUntil
+}
+
+/** 屏幕坐标 → 画布 flow 坐标 */
+function clientToFlowPos(clientX: number, clientY: number) {
+  const vp = viewport.value
+  const flowEl =
+    (boardRef.value?.querySelector('.vue-flow') as HTMLElement | null) || boardRef.value
+  const rect = flowEl?.getBoundingClientRect()
+  const left = rect?.left ?? 0
+  const top = rect?.top ?? 0
+  const zoom = vp?.zoom || 1
+  return {
+    x: (clientX - left - (vp?.x ?? 0)) / zoom,
+    y: (clientY - top - (vp?.y ?? 0)) / zoom,
+  }
+}
+
+function openDropPortMenu(
+  nodeId: string,
+  side: CanvasPortSide,
+  clientX: number,
+  clientY: number,
+) {
+  const kinds = dropPortKindsFor(nodeId, side)
+  if (!kinds.length) return
+  const flow = clientToFlowPos(clientX, clientY)
+  dropPortMenu.value = {
+    nodeId,
+    side,
+    clientX,
+    clientY,
+    flowX: flow.x,
+    flowY: flow.y,
+  }
+}
+
+function dropPortKindsFor(nodeId: string, side: CanvasPortSide): CanvasNodeKind[] {
+  const node = canvas.nodes.value.find((n) => n.id === nodeId)
+  if (!node) return []
+  return [...getPortMenu(node.type, side)]
+}
 /** rAF 合并触控板高频 wheel，避免每事件触发一次 setViewport */
 type WheelBatch = {
   deltaX: number
@@ -98,7 +190,7 @@ function shouldIgnoreWheel(target: EventTarget | null) {
 
   // 仅拦截「正在输入」的浮层；悬停未聚焦时仍可平移画布
   const chrome = target.closest(
-    '.ff-gen-bar, .ff-add-panel, .ff-text-fs-mask, .ff-bottom, .ff-add-context, .vue-flow__minimap',
+    '.ff-edit-bar, .ff-add-panel, .ff-text-fs-mask, .ff-image-fs-mask, .ff-bottom, .ff-add-context, .vue-flow__minimap',
   )
   if (chrome) {
     const active = document.activeElement
@@ -194,13 +286,11 @@ function deleteNode(nodeId: string) {
   void canvas.persist()
 }
 
-provide('ffCanvas', {
+provide(FF_CANVAS_KEY, {
   selectedNodeId: canvas.selectedNodeId,
-  edges: canvas.edges,
   onExpand(nodeId: string, side: 'left' | 'right') {
     const node = canvas.addNodeBeside(nodeId, side)
     if (node) {
-      // 延后一拍，避免同次点击冒泡到画布清掉选中
       queueMicrotask(() => canvas.selectNode(node.id))
     }
     void canvas.persist()
@@ -215,33 +305,103 @@ provide('ffCanvas', {
     canvas.updateNodeData(nodeId, patch)
     if (persist) void canvas.persist()
   },
+  async onGenerate() {
+    await canvas.generateSelected()
+    await canvas.persist({ flush: true })
+  },
   getIncomingRefs(nodeId: string): CanvasIncomingRef[] {
     return canvas.getIncomingRefs(nodeId)
   },
-  addParamUpstream(nodeId: string, kind: 'text' | 'image', at?: { x: number; y: number }) {
-    const node = canvas.addParamUpstream(nodeId, kind, at)
+  addPortNode(
+    nodeId: string,
+    side: CanvasPortSide,
+    kind: CanvasNodeKind,
+    at?: { x: number; y: number },
+  ) {
+    const node =
+      side === 'ref'
+        ? canvas.addParamUpstream(nodeId, kind, at)
+        : canvas.addParamDownstream(nodeId, kind, at)
     if (node) {
       queueMicrotask(() => canvas.selectNode(node.id))
     }
     void canvas.persist()
   },
+  onPortDragStart(nodeId: string, side: CanvasPortSide, clientX: number, clientY: number) {
+    connectStart = {
+      nodeId,
+      handleId: side === 'ref' ? 'context' : 'out',
+      handleType: 'source',
+    }
+    connectStartClient = { x: clientX, y: clientY }
+    connectSucceeded = false
+    dropPortMenu.value = null
+  },
+  onPortDragEnd(
+    nodeId: string,
+    side: CanvasPortSide,
+    clientX: number,
+    clientY: number,
+    dragged: boolean,
+  ) {
+    if (!dragged) return
+    suppressCanvasClickUntil = Date.now() + 500
+    window.setTimeout(() => {
+      if (connectSucceeded) return
+      openDropPortMenu(nodeId, side, clientX, clientY)
+    }, 50)
+  },
   removeIncomingRef(edgeId: string) {
     canvas.removeEdge(edgeId)
     void canvas.persist()
   },
-})
+} satisfies FfCanvasBridge)
 
-/** 仅映射业务字段，不写入 selected，避免与 Vue Flow 选中态互刷死循环 */
-const flowNodes = computed(() =>
-  canvas.nodes.value.map((n) => ({
-    id: n.id,
-    type: n.type,
-    position: { ...n.position },
-    data: n.data,
-    // 文本节点编辑区占满卡片，仅允许从标题条拖动
-    ...(n.type === 'text' ? { dragHandle: '.ff-text-drag' } : {}),
-  })),
-)
+/** 选中态以业务 selectedNodeId 为准；未改动的节点复用同一 flow 对象引用 */
+const flowNodeCache = new Map<
+  string,
+  {
+    id: string
+    type: CanvasNodeKind
+    position: { x: number; y: number }
+    data: CanvasNodeData
+    selected: boolean
+    dragHandle?: string
+  }
+>()
+
+const flowNodes = computed(() => {
+  const selectedId = canvas.selectedNodeId.value
+  const nextIds = new Set<string>()
+  const list = canvas.nodes.value.map((n) => {
+    nextIds.add(n.id)
+    const selected = n.id === selectedId
+    const cached = flowNodeCache.get(n.id)
+    if (
+      cached &&
+      cached.data === n.data &&
+      cached.position === n.position &&
+      cached.selected === selected &&
+      cached.type === n.type
+    ) {
+      return cached
+    }
+    const mapped = {
+      id: n.id,
+      type: n.type,
+      position: n.position,
+      data: n.data,
+      selected,
+      ...(n.type === 'text' ? { dragHandle: '.ff-text-drag' as const } : {}),
+    }
+    flowNodeCache.set(n.id, mapped)
+    return mapped
+  })
+  for (const id of flowNodeCache.keys()) {
+    if (!nextIds.has(id)) flowNodeCache.delete(id)
+  }
+  return list
+})
 
 const flowEdges = computed(() =>
   canvas.edges.value.map((e) => ({
@@ -256,14 +416,16 @@ const flowEdges = computed(() =>
 )
 
 function onNodeClick(ev: NodeMouseEvent) {
+  if (shouldSuppressCanvasClick()) return
   canvas.selectNode(String(ev.node.id))
   // 点选模块本身不自动聚焦输入框；只有点到可编辑区才保持焦点
   blurActiveEditableUnless(ev.event?.target ?? null)
 }
 
 function onPaneClick() {
+  if (shouldSuppressCanvasClick()) return
   canvas.selectNode(null)
-  dropContextMenu.value = null
+  dropPortMenu.value = null
   blurActiveEditableUnless(null)
 }
 
@@ -293,17 +455,14 @@ function normalizeConnection(connection: Connection): Connection | null {
   if (!sourceNode || !targetNode) return null
   if (source === target) return null
 
-  // 从文本左侧 context 拉到其它模块：语义是加上游参数 → 反转为 其它 → 文本
+  // 从左侧 context 拉到其它模块：语义是加上游 → 反转为 其它 → 当前
   if (sourceHandle === 'context') {
     source = connection.target
     target = connection.source
     sourceHandle = 'out'
     targetHandle = 'ref'
   } else {
-    // 正常：右侧 out → 左侧 ref，不要对 text→text 做反转
-    if (sourceHandle === 'context') sourceHandle = 'out'
     if (!targetHandle || targetHandle === 'context' || targetHandle === 'out') {
-      // 若误拖到对方的 out，仍落到默认入边 ref
       targetHandle = 'ref'
     }
     if (!sourceHandle || sourceHandle === 'ref') sourceHandle = 'out'
@@ -327,14 +486,18 @@ function commitConnection(connection: Connection) {
   return true
 }
 
-function onConnectStart(params: OnConnectStartParams | (OnConnectStartParams & { event?: MouseEvent })) {
+function onConnectStart(
+  params: OnConnectStartParams | (OnConnectStartParams & { event?: MouseEvent | TouchEvent }),
+) {
   connectStart = {
     nodeId: params.nodeId,
     handleId: params.handleId ?? null,
     handleType: params.handleType,
   }
   connectSucceeded = false
-  dropContextMenu.value = null
+  dropPortMenu.value = null
+  const ev = 'event' in params ? params.event : undefined
+  connectStartClient = ev ? eventClientPos(ev) : null
 }
 
 function onConnect(connection: Connection) {
@@ -347,18 +510,21 @@ function isValidConnection(connection: Connection | null) {
   const target = canvas.nodes.value.find((n) => n.id === connection.target)
   if (!source || !target) return false
   if (source.id === target.id) return false
-  if (target.type === 'text') return isTextParamSourceKind(source.type)
-  return true
+  return canConnectKinds(source.type, target.type)
 }
 
-/** 松手时：若未连上 handle，但落在模块上 → 直接连；落空白且从文本左侧出发 → 弹参数菜单 */
+/** 松手时：连到模块则建连；空白处由端口拖拽弹上下游菜单 */
 function onConnectEnd(event?: MouseEvent | TouchEvent) {
   const start = connectStart
+  const startPos = connectStartClient
   connectStart = null
+  connectStartClient = null
   if (connectSucceeded || !start?.nodeId || !event) return
 
   const { x: clientX, y: clientY } = eventClientPos(event)
+
   const under = document.elementFromPoint(clientX, clientY)
+  // 忽略连线预览/菜单等，只认真正的节点
   const nodeEl = under?.closest?.('.vue-flow__node') as HTMLElement | null
   const dropNodeId = nodeEl?.getAttribute('data-id') || null
 
@@ -380,50 +546,43 @@ function onConnectEnd(event?: MouseEvent | TouchEvent) {
           sourceHandle: 'out',
           targetHandle: start.handleId ?? 'ref',
         }
-    if (commitConnection(draft)) return
+    // 必须标记成功，否则 TextNode 松手逻辑会再弹「添加上下文」菜单
+    if (commitConnection(draft)) {
+      connectSucceeded = true
+      return
+    }
   }
 
-  // 空白处：文本左侧拉线 = 点击加号
-  const startNode = canvas.nodes.value.find((n) => n.id === start.nodeId)
-  const fromTextLeft =
-    startNode?.type === 'text' &&
-    (start.handleId === 'context' ||
-      start.handleId === 'ref' ||
-      start.handleType === 'target')
-  if (!dropNodeId && fromTextLeft) {
-    const vp = viewport.value
-    const flowX = (clientX - (vp?.x ?? 0)) / (vp?.zoom || 1)
-    const flowY = (clientY - (vp?.y ?? 0)) / (vp?.zoom || 1)
-    // 不选中模块，避免弹出上下编辑栏
-    dropContextMenu.value = {
-      targetId: start.nodeId,
+  // 空白松手：Shell 已调度弹菜单；此处兜底 context / out
+  const dragged =
+    !!startPos &&
+    Math.hypot(clientX - startPos.x, clientY - startPos.y) >= CONNECT_DRAG_THRESHOLD
+  if (
+    dragged &&
+    !connectSucceeded &&
+    (start.handleId === 'context' || start.handleId === 'out')
+  ) {
+    suppressCanvasClickUntil = Date.now() + 500
+    openDropPortMenu(
+      start.nodeId,
+      start.handleId === 'context' ? 'ref' : 'out',
       clientX,
       clientY,
-      flowX,
-      flowY,
-    }
+    )
   }
 }
 
-function onDropContextPick(kind: 'text' | 'image') {
-  const drop = dropContextMenu.value
-  dropContextMenu.value = null
+function onDropPortPick(kind: CanvasNodeKind) {
+  const drop = dropPortMenu.value
+  dropPortMenu.value = null
   if (!drop) return
-  const node = canvas.addParamUpstream(drop.targetId, kind, { x: drop.flowX, y: drop.flowY })
+  const node =
+    drop.side === 'ref'
+      ? canvas.addParamUpstream(drop.nodeId, kind, { x: drop.flowX, y: drop.flowY })
+      : canvas.addParamDownstream(drop.nodeId, kind, { x: drop.flowX, y: drop.flowY })
   if (node) {
     queueMicrotask(() => canvas.selectNode(node.id))
   }
-  void canvas.persist()
-}
-
-const selectedIncomingRefs = computed(() => {
-  const id = canvas.selectedNodeId.value
-  if (!id) return [] as CanvasIncomingRef[]
-  return canvas.getIncomingRefs(id)
-})
-
-function onRemoveParam(edgeId: string) {
-  canvas.removeEdge(edgeId)
   void canvas.persist()
 }
 
@@ -445,42 +604,26 @@ function onEdgesChange(changes: EdgeChange[]) {
   void canvas.persist()
 }
 
+onNodeDragStart((payload: NodeDragEvent) => {
+  nodeDragging.value = true
+  const id = payload.node?.id
+  if (id) canvas.selectNode(String(id))
+})
+
 onNodeDragStop((payload: NodeDragEvent) => {
+  nodeDragging.value = false
   const { node } = payload
-  canvas.nodes.value = canvas.nodes.value.map((n) =>
-    n.id === node.id
-      ? { ...n, position: { x: node.position.x, y: node.position.y } }
-      : n,
-  ) as CanvasFlowNode[]
-  void canvas.persist()
+  canvas.selectNode(String(node.id))
+  canvas.updateNodePosition(String(node.id), {
+    x: node.position.x,
+    y: node.position.y,
+  })
+  void canvas.persist({ flush: true })
 })
 
 function onAdd(kind: CanvasNodeKind) {
   canvas.addNode(kind)
   void canvas.persist()
-}
-
-async function onGenerate() {
-  await canvas.generateSelected()
-  await canvas.persist()
-}
-
-function onUpdatePrompt(value: string) {
-  const id = canvas.selectedNodeId.value
-  if (!id) return
-  canvas.updateNodeData(id, { prompt: value })
-}
-
-function onUpdateModel(value: string) {
-  const id = canvas.selectedNodeId.value
-  if (!id) return
-  canvas.updateNodeData(id, { model: value })
-}
-
-function onUpdateBody(value: string) {
-  const id = canvas.selectedNodeId.value
-  if (!id) return
-  canvas.updateNodeData(id, { bodyText: value })
 }
 
 /** 非点击输入区时收起焦点，避免选中模块后键盘被输入框抢走 */
@@ -538,11 +681,14 @@ onUnmounted(() => {
       :is-valid-connection="isValidConnection"
       :connection-radius="CONNECTION_RADIUS"
       :connection-line-style="connectionLineStyle"
+      :connect-on-click="false"
       :pan-on-scroll="false"
       :zoom-on-scroll="false"
       :zoom-on-pinch="false"
       :pan-on-drag="[2]"
       :zoom-on-double-click="false"
+      :only-render-visible-elements="true"
+      nodes-draggable
       elevate-nodes-on-select
       class="ff-flow"
       @node-click="onNodeClick"
@@ -555,32 +701,27 @@ onUnmounted(() => {
       @edges-change="onEdgesChange"
     >
       <Background :gap="22" :size="1.2" color="rgba(120,130,150,0.45)" />
-      <MiniMap v-if="!isEmpty" pannable zoomable position="bottom-right" />
+      <MiniMap v-if="showMiniMap" pannable zoomable position="bottom-right" />
+
+      <NodeTopHost v-if="showTopConsole" :node="activeNode" />
+      <NodeEditHost v-if="showGenBar" :node="activeNode" />
     </VueFlow>
 
     <CanvasEmptyQuickAdd v-if="isEmpty" @add="onAdd" />
 
-    <AddContextMenu
-      :open="!!dropContextMenu"
+    <AddPortMenu
+      :open="!!dropPortMenu"
+      :side="dropPortMenu?.side || 'ref'"
+      :kinds="dropPortKinds"
       :anchor-point="
-        dropContextMenu
-          ? { x: dropContextMenu.clientX, y: dropContextMenu.clientY }
+        dropPortMenu
+          ? { x: dropPortMenu.clientX, y: dropPortMenu.clientY }
           : null
       "
-      @pick="onDropContextPick"
-      @close="dropContextMenu = null"
+      @pick="onDropPortPick"
+      @close="dropPortMenu = null"
     />
 
-    <NodeGenBar
-      v-if="showGenBar"
-      :node="canvas.selectedNode.value"
-      :incoming-refs="selectedIncomingRefs"
-      @update-prompt="onUpdatePrompt"
-      @update-model="onUpdateModel"
-      @update-body="onUpdateBody"
-      @generate="onGenerate"
-      @remove-param="onRemoveParam"
-    />
   </div>
 </template>
 
@@ -608,6 +749,11 @@ onUnmounted(() => {
 }
 :deep(.vue-flow__node) {
   font-size: 13px;
+}
+/* 文本节点的操作栏在节点内部，拖动时也统一隐藏 */
+:deep(.vue-flow__node.dragging .ff-text-toolbar-wrap) {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 :deep(.vue-flow__connection-path) {
   stroke: var(--ff-theme, var(--nav-active-solid)) !important;
@@ -640,7 +786,6 @@ onUnmounted(() => {
   background: transparent !important;
   overflow: visible !important;
   z-index: 6;
-  /* 禁止 Vue Flow 连接中/选中态改色 */
   box-shadow: none !important;
 }
 :deep(.vue-flow__handle.ff-handle-plus-anchor.connecting),
@@ -653,35 +798,59 @@ onUnmounted(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   transform: translate(-50%, -50%) translateX(-34px);
   border-radius: 50%;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
-  color: var(--text);
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #a1a1aa;
   font-size: 16px;
   font-weight: 500;
   display: grid;
   place-items: center;
-  box-shadow: none;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
   opacity: 0;
-  transition: opacity 0.15s;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: crosshair;
+  transition: opacity 0.15s, border-color 0.15s, color 0.15s, background 0.15s;
+}
+:root[data-theme='dark'] :deep(.vue-flow__handle.ff-handle-plus-anchor .ff-handle-plus-face) {
+  border: 1.5px solid #6b7280;
+  background: #2a3140;
+  color: #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+:deep(.vue-flow__handle.ff-handle-plus-anchor .ff-handle-plus-face.is-right) {
+  transform: translate(-50%, -50%) translateX(34px);
+}
+/* 扩大可拖热区，避免只能点到 1px 锚点 */
+:deep(.vue-flow__handle.ff-handle-plus-anchor .ff-handle-plus-face::before) {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 999px;
 }
 :deep(.vue-flow__node:hover .ff-handle-plus-face),
 :deep(.vue-flow__node.selected .ff-handle-plus-face) {
   opacity: 1;
 }
-/* 选中/连接中也不变色，与右侧加号一致 */
+/* 选中/连接中也不变色 */
 :deep(.vue-flow__handle.ff-handle-plus-anchor.connecting .ff-handle-plus-face),
 :deep(.vue-flow__handle.ff-handle-plus-anchor.valid .ff-handle-plus-face),
 :deep(.vue-flow__node.selected .ff-handle-plus-face) {
-  border-color: var(--border);
-  background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
-  color: var(--text);
-  box-shadow: none;
+  border-color: #e4e4e7;
+  background: #ffffff;
+  color: #a1a1aa;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+:root[data-theme='dark'] :deep(.vue-flow__handle.ff-handle-plus-anchor.connecting .ff-handle-plus-face),
+:root[data-theme='dark'] :deep(.vue-flow__handle.ff-handle-plus-anchor.valid .ff-handle-plus-face),
+:root[data-theme='dark'] :deep(.vue-flow__node.selected .ff-handle-plus-face) {
+  border-color: #818cf8;
+  background: #2a3140;
+  color: #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 :deep(.vue-flow__handle.ff-handle-frame) {
   background: transparent !important;
