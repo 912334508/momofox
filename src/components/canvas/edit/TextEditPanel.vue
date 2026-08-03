@@ -4,7 +4,7 @@ import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import EditBarShell from '@/components/canvas/edit/EditBarShell.vue'
-import { getNodeDefinition } from '@/canvas/registry'
+import { getNodeDefinition, kindIcon } from '@/canvas/registry'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import type { CanvasFlowNode, CanvasIncomingRef } from '@/types/canvas'
 
@@ -14,16 +14,16 @@ const props = defineProps<{
 
 const bridge = inject<FfCanvasBridge | null>(FF_CANVAS_KEY, null)
 const { t } = useI18n()
-const models = computed(() => getNodeDefinition('text')?.models ?? [])
+const models = computed(() => getNodeDefinition(props.node.type)?.models ?? [])
 const refs = computed(() => bridge?.getIncomingRefs(props.node.id) ?? [])
 const generating = computed(() => props.node.data.status === 'running')
 
 function chipLabel(refItem: CanvasIncomingRef) {
-  if (refItem.kind === 'image') {
-    return refItem.title || t('canvas.kind.image')
+  if (refItem.kind === 'image' || refItem.kind === 'prop') {
+    return refItem.title || t(`canvas.kind.${refItem.kind}`)
   }
   const text = refItem.bodyText || refItem.prompt || refItem.title
-  if (!text) return t('canvas.kind.text')
+  if (!text) return t(`canvas.kind.${refItem.kind}`)
   return text.length > 28 ? `${text.slice(0, 28)}…` : text
 }
 
@@ -47,7 +47,7 @@ function onGenerate() {
 <template>
   <EditBarShell
     :node-id="node.id"
-    kind="text"
+    :kind="node.type"
     :enabled="true"
     :hide-when-masks="['.ff-text-fs-mask', '.ff-image-fs-mask']"
   >
@@ -64,13 +64,13 @@ function onGenerate() {
               :class="`kind-${refItem.kind}`"
             >
               <img
-                v-if="refItem.kind === 'image' && refItem.mediaUrl"
+                v-if="(refItem.kind === 'image' || refItem.kind === 'prop') && refItem.mediaUrl"
                 class="ff-param-thumb"
                 :src="refItem.mediaUrl"
                 alt=""
               />
               <span v-else class="ff-param-ico" aria-hidden="true">
-                <NavIcon :name="refItem.kind === 'image' ? 'imageFrame' : 'textLines'" />
+                <NavIcon :name="kindIcon(refItem.kind)" />
               </span>
               <span class="ff-param-text">{{ chipLabel(refItem) }}</span>
               <button

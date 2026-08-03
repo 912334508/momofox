@@ -15,13 +15,19 @@ import { useI18n } from 'vue-i18n'
 import { Handle, Position } from '@vue-flow/core'
 import AddPortMenu from '@/components/canvas/AddPortMenu.vue'
 import NodeResizeHandle from '@/components/canvas/NodeResizeHandle.vue'
-import { getPortMenu, type CanvasPortSide } from '@/canvas/registry'
+import {
+  getPortActions,
+  getPortMenu,
+  type CanvasPortSide,
+} from '@/canvas/registry'
 import type { CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
 
 const props = withDefaults(
   defineProps<{
     id: string
     kind: CanvasNodeKind
+    /** 动态端口菜单使用的节点 payload */
+    nodeData?: CanvasNodeData
     selected?: boolean
     width: number
     height: number
@@ -64,15 +70,26 @@ type CanvasBridge = {
     clientY: number,
     dragged: boolean,
   ) => void
+  onPortAction?: (
+    nodeId: string,
+    side: CanvasPortSide,
+    actionId: string,
+  ) => void | Promise<void>
 }
 
 const bridge = inject<CanvasBridge | null>('ffCanvas', null)
 const { t } = useI18n()
 
-const refMenu = computed(() => getPortMenu(props.kind, 'ref'))
-const outMenu = computed(() => getPortMenu(props.kind, 'out'))
-const showRefPlus = computed(() => refMenu.value.length > 0)
-const showOutPlus = computed(() => outMenu.value.length > 0)
+const refMenu = computed(() => getPortMenu(props.kind, 'ref', props.nodeData))
+const outMenu = computed(() => getPortMenu(props.kind, 'out', props.nodeData))
+const refActions = computed(() => getPortActions(props.kind, 'ref'))
+const outActions = computed(() => getPortActions(props.kind, 'out'))
+const showRefPlus = computed(
+  () => refMenu.value.length > 0 || refActions.value.length > 0,
+)
+const showOutPlus = computed(
+  () => outMenu.value.length > 0 || outActions.value.length > 0,
+)
 
 const leftMenuOpen = ref(false)
 const rightMenuOpen = ref(false)
@@ -166,6 +183,12 @@ function onPlusClick(side: CanvasPortSide, ev: MouseEvent) {
 
 function onPick(side: CanvasPortSide, kind: CanvasNodeKind) {
   bridge?.addPortNode?.(props.id, side, kind)
+  leftMenuOpen.value = false
+  rightMenuOpen.value = false
+}
+
+function onAction(side: CanvasPortSide, id: string) {
+  void bridge?.onPortAction?.(props.id, side, id)
   leftMenuOpen.value = false
   rightMenuOpen.value = false
 }
@@ -273,16 +296,20 @@ function onRootClick(ev: MouseEvent) {
       :open="leftMenuOpen"
       side="ref"
       :kinds="refMenu"
+      :actions="refActions"
       :anchor-el="leftAnchorEl"
       @pick="onPick('ref', $event)"
+      @action="onAction('ref', $event)"
       @close="leftMenuOpen = false"
     />
     <AddPortMenu
       :open="rightMenuOpen"
       side="out"
       :kinds="outMenu"
+      :actions="outActions"
       :anchor-el="rightAnchorEl"
       @pick="onPick('out', $event)"
+      @action="onAction('out', $event)"
       @close="rightMenuOpen = false"
     />
   </div>

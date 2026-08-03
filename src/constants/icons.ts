@@ -62,6 +62,8 @@ export const ICONS: Record<string, string> = {
   /** 退出全屏 / 还原窗口（叠方框，对齐参考图二） */
   windowRestore: `<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M6 16V5.5A1.5 1.5 0 0 1 7.5 4H16"/></svg>`,
   pencil: `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+  eraser: `<svg viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-2.8L14.2 3a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L9.8 21H7z"/><path d="m6.5 10.7 6.8 6.8M13 21h8"/></svg>`,
+  undo: `<svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M20 17a7 7 0 0 0-7-7H4"/></svg>`,
   wand: `<svg viewBox="0 0 24 24"><path d="m15 4 5 5M5 19l7-7M9.5 5.5l1 1M5.5 9.5l1 1M14.5 15.5l1 1"/></svg>`,
   at: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a9 9 0 1 0-3.5 7.2"/></svg>`,
   sparkle: `<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>`,

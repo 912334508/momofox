@@ -1,0 +1,121 @@
+{
+  "jobId": "mock-script-assets-001",
+  "categories": [
+    {
+      "id": "character",
+      "label": "角色",
+      "icon": "user",
+      "defaultNodeKind": "character",
+      "outputNodeKinds": ["character"],
+      "items": [
+        {
+          "id": "character-zhangsan",
+          "name": "张三",
+          "nodeKind": "character",
+          "prompt": "青年男主角，沉着冷静，深色短发，身穿旧式黑色风衣"
+        },
+        {
+          "id": "character-zhangsan-2",
+          "name": "张三2",
+          "nodeKind": "character",
+          "prompt": "张三的另一时期造型，略显疲惫，衣着有雨水痕迹"
+        },
+        {
+          "id": "character-lisi",
+          "name": "李四",
+          "nodeKind": "character",
+          "prompt": "中年男性配角，神情谨慎，灰色长衫"
+        },
+        {
+          "id": "character-wuwu",
+          "name": "王五",
+          "nodeKind": "character",
+          "prompt": "健壮男性，短发，性格直率，粗布便装"
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "label": "场景",
+      "icon": "landscape",
+      "defaultNodeKind": "scene",
+      "outputNodeKinds": ["scene"],
+      "items": [
+        {
+          "id": "scene-ancient-road",
+          "name": "古道",
+          "nodeKind": "scene",
+          "prompt": "黄昏时分的荒凉古道，远山薄雾，路边枯草"
+        },
+        {
+          "id": "scene-ancient-road-2",
+          "name": "古道2",
+          "nodeKind": "scene",
+          "prompt": "雨夜中的古道，泥泞路面反射微弱月光"
+        },
+        {
+          "id": "scene-room",
+          "name": "房屋",
+          "nodeKind": "scene",
+          "prompt": "陈旧木屋室内，昏黄油灯，桌面散落旧信件"
+        },
+        {
+          "id": "scene-garden",
+          "name": "花园",
+          "nodeKind": "scene",
+          "prompt": "中式庭院花园，石径、竹林与小池塘"
+        }
+      ]
+    },
+    {
+      "id": "prop",
+      "label": "道具",
+      "icon": "star",
+      "defaultNodeKind": "prop",
+      "outputNodeKinds": ["prop"],
+      "items": [
+        {
+          "id": "prop-dagger",
+          "name": "佩刀",
+          "nodeKind": "prop",
+          "prompt": "旧式短刀，深色木质刀鞘，刀柄有磨损"
+        },
+        {
+          "id": "prop-headdress",
+          "name": "头饰",
+          "nodeKind": "prop",
+          "prompt": "精致银质发冠，雕刻云纹，局部氧化"
+        },
+        {
+          "id": "prop-sword",
+          "name": "佩剑",
+          "nodeKind": "prop",
+          "prompt": "细长古剑，青铜护手，剑鞘缠绕旧布"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "label": "其他资产",
+      "icon": "layers",
+      "defaultNodeKind": "image",
+      "outputNodeKinds": ["image", "audio"],
+      "items": [
+        {
+          "id": "other-mood-image",
+          "name": "氛围参考图",
+          "nodeKind": "image",
+          "prompt": "阴郁、低饱和、潮湿雨夜氛围参考，电影感光影",
+          "ratio": "16:9",
+          "styleLabel": "cinematic"
+        },
+        {
+          "id": "other-ambient-audio",
+          "name": "雨夜环境音",
+          "nodeKind": "audio",
+          "prompt": "持续细雨、远处闷雷、偶尔木窗轻响"
+        }
+      ]
+    }
+  ]
+}

@@ -2,12 +2,17 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
-import { kindIcon, type CanvasPortSide } from '@/canvas/registry'
+import {
+  kindIcon,
+  type CanvasPortActionItem,
+  type CanvasPortSide,
+} from '@/canvas/registry'
 import type { CanvasNodeKind } from '@/types/canvas'
 
 const props = defineProps<{
   open: boolean
   kinds: readonly CanvasNodeKind[]
+  actions?: readonly CanvasPortActionItem[]
   side?: CanvasPortSide
   /** 锚定到 + 按钮 */
   anchorEl?: HTMLElement | null
@@ -17,6 +22,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   pick: [kind: CanvasNodeKind]
+  action: [id: string]
   close: []
 }>()
 
@@ -28,12 +34,22 @@ const title = computed(() =>
   props.side === 'out' ? t('canvas.params.addDownstream') : t('canvas.params.addContext'),
 )
 
-const items = computed(() =>
-  props.kinds.map((kind) => ({
-    kind,
+const items = computed(() => [
+  ...props.kinds.map((kind) => ({
+    type: 'kind' as const,
+    id: kind,
     icon: kindIcon(kind),
+    label: t(`canvas.kind.${kind}`),
+    disabled: false,
   })),
-)
+  ...(props.actions ?? []).map((action) => ({
+    type: 'action' as const,
+    id: action.id,
+    icon: action.icon,
+    label: t(action.labelKey),
+    disabled: action.disabled === true,
+  })),
+])
 
 function updatePosition() {
   const menuW = rootRef.value?.offsetWidth || 160
@@ -72,6 +88,11 @@ function updatePosition() {
 
 function onPick(kind: CanvasNodeKind) {
   emit('pick', kind)
+  emit('close')
+}
+
+function onAction(id: string) {
+  emit('action', id)
   emit('close')
 }
 
@@ -148,16 +169,21 @@ onBeforeUnmount(() => {
       <div class="ff-add-port-items">
         <button
           v-for="item in items"
-          :key="item.kind"
+          :key="`${item.type}-${item.id}`"
           type="button"
           class="ff-add-port-item"
           role="menuitem"
-          @click.stop="onPick(item.kind)"
+          :disabled="item.disabled"
+          @click.stop="
+            item.type === 'kind'
+              ? onPick(item.id as CanvasNodeKind)
+              : onAction(item.id)
+          "
         >
           <span class="ff-add-port-ico" aria-hidden="true">
             <NavIcon :name="item.icon" />
           </span>
-          <span>{{ t(`canvas.kind.${item.kind}`) }}</span>
+          <span>{{ item.label }}</span>
         </button>
       </div>
     </div>
@@ -249,6 +275,10 @@ onBeforeUnmount(() => {
 .ff-add-port-item:focus-visible {
   background: color-mix(in srgb, var(--card) 88%, transparent);
   outline: none;
+}
+.ff-add-port-item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 .ff-add-port-ico {
   width: 28px;

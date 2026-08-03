@@ -50,8 +50,8 @@ const { t } = useI18n()
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 8px;
+  gap: 18px;
+  padding: 14px 10px 28px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--sidebar-bg) 92%, transparent);

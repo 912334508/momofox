@@ -86,30 +86,79 @@
     "placeholderAudio": "Audio placeholder",
     "placeholder": {
       "text": "Text",
+      "script": "Script",
       "image": "Image placeholder",
       "video": "Video placeholder",
       "audio": "Audio placeholder",
       "character": "Add character profile",
       "scene": "Add scene description",
-      "director3d": "3D director console (coming soon)"
+      "director3d": "3D director console (coming soon)",
+      "assetGroup": "Asset group",
+      "assetCategory": "Asset category",
+      "prop": "Prop placeholder"
     },
     "kind": {
       "text": "Text",
+      "script": "Script",
       "image": "Image",
+      "prop": "Prop",
       "video": "Video",
       "audio": "Audio",
       "character": "Character",
       "scene": "Scene",
-      "director3d": "3D Director"
+      "director3d": "3D Director",
+      "assetGroup": "Asset group",
+      "assetCategory": "Asset category"
     },
     "kindDesc": {
       "text": "Scripts, ads, brand copy",
+      "script": "Screenplay and dialogue",
       "image": "References and storyboard frames",
+      "prop": "Prop design and close-ups",
       "video": "Clips and image-to-video",
       "audio": "Music, VO, and SFX",
       "character": "Character look and persona",
       "scene": "Scene mood and space",
-      "director3d": "Multi-angle director console"
+      "director3d": "Multi-angle director console",
+      "assetGroup": "Characters, scenes, props, and custom assets",
+      "assetCategory": "Backend-driven asset category"
+    },
+    "scriptAssets": {
+      "aiDecompose": "AI asset breakdown",
+      "decomposing": "Analyzing…",
+      "assetGroup": "Asset group",
+      "storyboard": "Storyboard",
+      "comingSoon": "Coming soon",
+      "addAsset": "Add asset"
+    },
+    "assetGroup": {
+      "tabsAria": "Asset categories",
+      "cat": {
+        "character": "Character",
+        "scene": "Scene",
+        "prop": "Prop"
+      },
+      "addCategory": "Add type",
+      "categoryPlaceholder": "Type name",
+      "confirm": "OK",
+      "createEntity": "Create",
+      "newCharacter": "Character {n}",
+      "newScene": "Scene {n}",
+      "newProp": "Prop {n}",
+      "newEntity": "Asset {n}",
+      "lookCount": "{n} looks",
+      "addLook": "Add look",
+      "setCanonical": "Set as canonical",
+      "removeEntity": "Remove",
+      "statusDraft": "Draft",
+      "statusReady": "Locked",
+      "seedDemo": "Sample data",
+      "demo": {
+        "char1": "Li Ming",
+        "char2": "Granny",
+        "scene1": "Inn lobby",
+        "prop1": "Bundle"
+      }
     },
     "textToolbar": {
       "label": "Text formatting",
@@ -138,8 +187,8 @@
       "remove": "Remove param",
       "hint": "Use the left/right + menus to add upstream/downstream nodes, or drag to connect",
       "handleHint": "Connect an upstream module",
-      "addContext": "Add upstream",
-      "addDownstream": "Add downstream"
+      "addContext": "Add context",
+      "addDownstream": "Generate from this node"
     },
     "imageConsole": {
       "upload": "Upload",
@@ -175,6 +224,86 @@
         "watercolor": "Watercolor",
         "cinematic": "Cinematic"
       }
+    },
+    "lighting": {
+      "title": "Lighting effect",
+      "perspective": "Perspective",
+      "frontView": "Front",
+      "global": "Global",
+      "mainLight": "Main light",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "angleHint": "Scroll to nudge; ± adjusts by 5° (H -180°–180°, V -90°–90°)",
+      "angleDec": "Decrease angle",
+      "angleInc": "Increase angle",
+      "azimuth": "Direction",
+      "azimuthOpts": {
+        "left": "Left",
+        "top": "Top",
+        "right": "Right",
+        "front": "Front",
+        "bottom": "Bottom",
+        "back": "Back"
+      },
+      "brightness": "Brightness",
+      "softness": "Quality",
+      "softnessOpts": {
+        "soft": "Soft light",
+        "hard": "Hard light"
+      },
+      "colorTemp": "Color temperature",
+      "colorTempOpts": {
+        "warm": "Warm light",
+        "neutral": "Neutral light",
+        "cool": "Cool light"
+      },
+      "prompt": "Prompt",
+      "promptPlaceholder": "Add a supplementary description...",
+      "reset": "Reset parameters"
+    },
+    "lens": {
+      "title": "Lens adjustment",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "shotSize": "Shot size",
+      "shotSizes": {
+        "closeup": "Close-up",
+        "mediumClose": "Medium close-up",
+        "medium": "Medium shot",
+        "full": "Full shot",
+        "long": "Long shot"
+      },
+      "prompt": "Prompt",
+      "promptPlaceholder": "Add a supplementary description...",
+      "reset": "Reset parameters"
+    },
+    "inpaint": {
+      "title": "Inpaint",
+      "subtitle": "Paint the area to regenerate, then describe the replacement",
+      "canvasLabel": "Inpainting mask canvas",
+      "drawHint": "Paint over the area you want to regenerate",
+      "selectionArea": "Regeneration area",
+      "brush": "Brush",
+      "eraser": "Eraser",
+      "brushSize": "Size",
+      "undo": "Undo",
+      "clear": "Clear",
+      "promptPlaceholder": "Describe what to generate in the painted area; use {'@'} to reference assets",
+      "addReference": "Add reference image",
+      "model": "Model",
+      "resolution": "Resolution"
+    },
+    "crop": {
+      "title": "Crop image",
+      "subtitle": "Drag the frame to move it and drag a corner to resize",
+      "ratio": "Crop ratio",
+      "free": "Free",
+      "dragHint": "Drag the crop area directly, or use a corner handle to resize it.",
+      "resize": "Resize crop frame",
+      "reset": "Reset",
+      "apply": "Apply crop",
+      "applying": "Processing...",
+      "failed": "Unable to crop this image. Check the image source and try again."
     },
     "characterConsole": {
       "comingSoon": "Coming soon",
@@ -245,6 +374,68 @@
         "realistic": "Photorealistic",
         "anime": "Anime illustration",
         "cinematic": "Cinematic"
+      }
+    },
+    "videoConsole": {
+      "comingSoon": "Coming soon",
+      "promptPlaceholder": "Describe the short video you want to generate; use {'@'} to reference assets",
+      "upload": "Add asset",
+      "mention": "Mention asset",
+      "removeRef": "Remove reference",
+      "enhance": "Enhance prompt",
+      "creditHint": "Estimated credit cost",
+      "more": "More",
+      "presets": "Preset prompts",
+      "seedOptional": "Optional",
+      "camera": "Camera move",
+      "cameraHint": "Slow push-in with a gentle orbit",
+      "styleLibrary": "Style library",
+      "styleSearch": "Search styles",
+      "modelSelect": "Model selection",
+      "styleCats": {
+        "all": "All",
+        "live": "Live action",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "styles": {
+        "custom": "Custom style prompt",
+        "cyberpunk": "Cyberpunk digital illustration",
+        "retroAtompunk": "Retro sci-fi atompunk",
+        "palaceIntrigue": "Palace intrigue, cold tone",
+        "domesticSuspense": "Domestic suspense, cold grade",
+        "ancientIdol": "Ancient romance, soft light",
+        "japaneseYouth": "Japanese youth film look",
+        "koreanDrama": "K-drama urban soft light",
+        "wuxia": "Wuxia realistic photography",
+        "ninetiesMovie": "90s realistic movie look",
+        "retroHollywood": "American retro Hollywood",
+        "neonCyber": "Neon cyber movie style"
+      },
+      "models": {
+        "fastVip": "2.0 Fast VIP",
+        "fastVipFull": "Seedance 2.0 Fast VIP",
+        "fastVipDesc": "Fast inference, member channel; audio/video/text/image refs",
+        "vip": "2.0 VIP",
+        "vipFull": "Seedance 2.0 VIP",
+        "vipDesc": "Full multimodal, member channel; audio/video/text/image refs",
+        "mini": "2.0 Mini",
+        "miniFull": "Seedance 2.0 Mini",
+        "miniDesc": "Lightweight channel; supports 480P and 720P"
+      },
+      "ratios": {
+        "auto": "Auto",
+        "landscape": "16:9 (Landscape)",
+        "cinema": "21:9 (Cinema)",
+        "portrait": "9:16 (Portrait)"
+      },
+      "refModes": {
+        "full": "Full reference",
+        "subject": "Subject reference",
+        "frames": "First & last frame"
+      },
+      "utils": {
+        "expand": "Expand"
       }
     }
   },

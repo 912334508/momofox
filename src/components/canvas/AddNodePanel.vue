@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getAddPanelItems } from '@/canvas/registry'
 import type { CanvasNodeKind } from '@/types/canvas'
 
-defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{
   close: []
   add: [kind: CanvasNodeKind]
@@ -11,32 +12,63 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const items = getAddPanelItems()
+const panelRef = ref<HTMLElement | null>(null)
+let outsideClickTimer: number | undefined
+
+function onDocumentClick(event: MouseEvent) {
+  const target = event.target
+  if (target instanceof Node && !panelRef.value?.contains(target)) {
+    emit('close')
+  }
+}
+
+watch(
+  () => props.open,
+  (open) => {
+    window.clearTimeout(outsideClickTimer)
+    document.removeEventListener('click', onDocumentClick)
+    if (open) {
+      outsideClickTimer = window.setTimeout(() => {
+        if (props.open) document.addEventListener('click', onDocumentClick)
+      }, 0)
+    }
+  },
+  { immediate: true },
+)
+
+onUnmounted(() => {
+  window.clearTimeout(outsideClickTimer)
+  document.removeEventListener('click', onDocumentClick)
+})
 </script>
 
 <template>
-  <div v-if="open" class="ff-add-panel">
+  <div v-if="open" ref="panelRef" class="ff-add-panel">
     <div class="ff-add-head">
       <h4>{{ t('canvas.addNode') }}</h4>
       <button type="button" class="ff-icon-btn" @click="emit('close')">×</button>
     </div>
     <p class="ff-sec">{{ t('canvas.mainNodes') }}</p>
-    <button
-      v-for="item in items"
-      :key="item.kind"
-      type="button"
-      class="ff-add-item"
-      @click="emit('add', item.kind)"
-    >
-      <strong>{{ t(`canvas.kind.${item.kind}`) }}</strong>
-      <span>{{ t(`canvas.kindDesc.${item.kind}`) }}</span>
-    </button>
+    <div class="ff-add-list">
+      <button
+        v-for="item in items"
+        :key="item.kind"
+        type="button"
+        class="ff-add-item"
+        @click="emit('add', item.kind)"
+      >
+        <strong>{{ t(`canvas.kind.${item.kind}`) }}</strong>
+        <span>{{ t(`canvas.kindDesc.${item.kind}`) }}</span>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .ff-add-panel {
   position: absolute;
-  left: 72px;
+  /* 左侧工具栏右缘约 82px，与节点列表保持 10px 间距 */
+  left: 92px;
   top: 50%;
   transform: translateY(-50%);
   width: 280px;
@@ -54,28 +86,38 @@ const items = getAddPanelItems()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  padding: 0 10px;
 }
 .ff-add-head h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
 }
 .ff-icon-btn {
   border: none;
   background: transparent;
   color: var(--text2);
-  font-size: 20px;
+  font-size: 22px;
   cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
 }
 .ff-sec {
-  margin: 8px 4px;
-  font-size: 11px;
+  margin: 12px 10px 8px;
+  font-size: 12px;
   color: var(--text3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+}
+.ff-add-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 .ff-add-item {
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
   border: 1px solid transparent;
   background: transparent;
@@ -88,7 +130,7 @@ const items = getAddPanelItems()
   gap: 4px;
 }
 .ff-add-item:hover {
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
   border-color: var(--border);
 }
 .ff-add-item strong {

@@ -8,7 +8,12 @@ import TextFormatToolbar from '@/components/canvas/TextFormatToolbar.vue'
 import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { cardForeground, type TextToolbarActionId } from '@/canvas/textToolbar'
-import { defaultSizeFor, type CanvasNodeData, type CanvasTextStyle } from '@/types/canvas'
+import {
+  defaultSizeFor,
+  type CanvasNodeData,
+  type CanvasNodeKind,
+  type CanvasTextStyle,
+} from '@/types/canvas'
 
 const props = defineProps<{
   id: string
@@ -26,6 +31,12 @@ type CanvasBridge = {
 
 const bridge = inject<CanvasBridge | null>('ffCanvas', null)
 const { t } = useI18n()
+
+/** 文本 / 剧本共用本组件；kind 由 Vue Flow type 传入 */
+const nodeKind = computed<CanvasNodeKind>(() =>
+  props.type === 'script' ? 'script' : 'text',
+)
+const scriptAssetRunning = computed(() => props.data.scriptAssetStatus === 'running')
 
 const isActive = computed(
   () => props.selected === true || bridge?.selectedNodeId.value === props.id,
@@ -319,10 +330,8 @@ const cardStyle = computed(() => {
   } as Record<string, string>
 })
 
-const DEFAULT_SIZE = defaultSizeFor('text')
-
-const nodeWidth = computed(() => props.data.width ?? DEFAULT_SIZE.width)
-const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.height)
+const nodeWidth = computed(() => props.data.width ?? defaultSizeFor(nodeKind.value).width)
+const nodeHeight = computed(() => props.data.height ?? defaultSizeFor(nodeKind.value).height)
 
 const nodeBoxStyle = computed(() => cardStyle.value)
 
@@ -351,7 +360,7 @@ onBeforeUnmount(() => {
 <template>
   <CanvasNodeShell
     :id="id"
-    kind="text"
+    :kind="nodeKind"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"
@@ -386,7 +395,10 @@ onBeforeUnmount(() => {
     <div class="ff-text-card">
       <div class="ff-text-drag" :title="t('canvas.dragHint')">
         <span class="ff-text-label-mark" aria-hidden="true">≡</span>
-        <span>{{ t('canvas.kind.text') }}</span>
+        <span>{{ t(`canvas.kind.${nodeKind}`) }}</span>
+        <span v-if="scriptAssetRunning" class="ff-script-status">
+          {{ t('canvas.scriptAssets.decomposing') }}
+        </span>
         <button
           type="button"
           class="ff-delete nodrag nopan"
@@ -411,6 +423,7 @@ onBeforeUnmount(() => {
         v-html="previewHtml || undefined"
       />
       <div v-else class="ff-text-editor-shell is-placeholder" aria-hidden="true" />
+
     </div>
 
     <Teleport to="body">
@@ -702,6 +715,10 @@ onBeforeUnmount(() => {
 }
 .ff-text-preview :deep(p:last-child) {
   margin-bottom: 0;
+}
+.ff-script-status {
+  color: var(--nav-active-solid, #6366f1);
+  font-size: 11px;
 }
 </style>
 

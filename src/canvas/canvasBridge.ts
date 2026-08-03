@@ -1,5 +1,9 @@
 import type { Ref } from 'vue'
-import type { CanvasIncomingRef, CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
+import type {
+  CanvasIncomingRef,
+  CanvasNodeData,
+  CanvasNodeKind,
+} from '@/types/canvas'
 import type { CanvasPortSide } from '@/canvas/registry'
 
 /**
@@ -15,6 +19,8 @@ export interface FfCanvasBridge {
   onGenerate: () => void | Promise<void>
   getIncomingRefs: (nodeId: string) => CanvasIncomingRef[]
   removeIncomingRef: (edgeId: string) => void
+  /** 注册表端口动作；点击 + 与拖线到空白统一调用 */
+  onPortAction?: (nodeId: string, side: CanvasPortSide, actionId: string) => void | Promise<void>
   addPortNode?: (
     nodeId: string,
     side: CanvasPortSide,

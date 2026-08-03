@@ -3,8 +3,12 @@
  * 运行时画布仍可用 CanvasDocument；经 serialize / deserialize 往返。
  */
 import type {
+  CanvasAssetCategoryDef,
+  CanvasAssetEntityDef,
+  CanvasAssetCategoryNodeDef,
   CanvasGenStatus,
   CanvasNodeKind,
+  CanvasScriptAssetStatus,
   CanvasTextStyle,
 } from '@/types/canvas'
 
@@ -34,8 +38,28 @@ export interface TextNodeConfig extends NodeConfigBase {
   cardColor?: string
 }
 
+/** 剧本节点：字段与文本一致，kind 区分 */
+export interface ScriptNodeConfig extends NodeConfigBase {
+  kind: 'script'
+  prompt: string
+  bodyText: string
+  textStyle: CanvasTextStyle
+  cardColor?: string
+  assetStatus: CanvasScriptAssetStatus
+}
+
 export interface ImageNodeConfig extends NodeConfigBase {
   kind: 'image'
+  prompt: string
+  ratio: string
+  styleLabel?: string
+  mediaUrl?: string
+  thumbUrl?: string
+}
+
+/** 道具节点：字段与图片一致，kind 区分 */
+export interface PropNodeConfig extends NodeConfigBase {
+  kind: 'prop'
   prompt: string
   ratio: string
   styleLabel?: string
@@ -48,6 +72,10 @@ export interface VideoNodeConfig extends NodeConfigBase {
   prompt: string
   ratio: string
   duration: number
+  resolution?: string
+  refMode?: string
+  seed?: string
+  styleLabel?: string
   mediaUrl?: string
   thumbUrl?: string
 }
@@ -67,12 +95,30 @@ export interface PlaceholderNodeConfig extends NodeConfigBase {
   thumbUrl?: string
 }
 
+/** 资产组节点：分类 + 实体（实体下挂多 look） */
+export interface AssetGroupNodeConfig extends NodeConfigBase {
+  kind: 'assetGroup'
+  categories: CanvasAssetCategoryDef[]
+  entities: CanvasAssetEntityDef[]
+  activeCategoryId?: string
+}
+
+/** 只展示后台分类定义，并作为具体资产节点的上游 */
+export interface AssetCategoryNodeConfig extends NodeConfigBase {
+  kind: 'assetCategory'
+  category: CanvasAssetCategoryNodeDef
+}
+
 export type WorkflowNodeConfig =
   | TextNodeConfig
+  | ScriptNodeConfig
   | ImageNodeConfig
+  | PropNodeConfig
   | VideoNodeConfig
   | AudioNodeConfig
   | PlaceholderNodeConfig
+  | AssetGroupNodeConfig
+  | AssetCategoryNodeConfig
 
 export interface WorkflowNode {
   id: string

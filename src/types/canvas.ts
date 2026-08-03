@@ -5,9 +5,80 @@ export type CanvasNodeKind =
   | 'scene'
   | 'director3d'
   | 'text'
+  | 'script'
   | 'image'
+  | 'prop'
   | 'video'
   | 'audio'
+  | 'assetGroup'
+  | 'assetCategory'
+
+export type CanvasScriptAssetStatus = 'idle' | 'running' | 'ready' | 'error'
+export type CanvasScriptAssetAction = 'aiDecompose' | 'assetGroup'
+
+/** 后台返回的资产分类节点定义；分类内容由接口数据驱动 */
+export interface CanvasAssetCategoryNodeDef {
+  id: string
+  label: string
+  icon?: string
+  defaultNodeKind: CanvasNodeKind
+  /** 分类允许新增的标准节点类型，由后台返回 */
+  outputNodeKinds?: CanvasNodeKind[]
+}
+
+/** AI 拆解接口返回的单条资产；data 会按节点白名单写入现有节点 */
+export interface CanvasAssetGraphItem {
+  id: string
+  name: string
+  nodeKind: CanvasNodeKind
+  prompt?: string
+  mediaUrl?: string
+  thumbUrl?: string
+  ratio?: string
+  styleLabel?: string
+}
+
+export interface CanvasAssetGraphCategory extends CanvasAssetCategoryNodeDef {
+  items: CanvasAssetGraphItem[]
+}
+
+export interface CanvasAssetGraphResponse {
+  jobId: string
+  categories: CanvasAssetGraphCategory[]
+}
+
+/** 资产组内分类（系统：角色/场景/道具；也可自定义） */
+export interface CanvasAssetCategoryDef {
+  id: string
+  /** 自定义分类显示名；系统分类可空，UI 用 i18n */
+  label?: string
+  system?: boolean
+}
+
+/** 资产实体下的一张形象 / look */
+export interface CanvasAssetLookDef {
+  id: string
+  url?: string
+  isCanonical?: boolean
+}
+
+/** 资产组内实体（角色/场景/道具/自定义） */
+export interface CanvasAssetEntityDef {
+  id: string
+  name: string
+  categoryId: string
+  status: 'draft' | 'ready'
+  looks: CanvasAssetLookDef[]
+  canonicalLookId?: string
+}
+
+export function createDefaultAssetCategories(): CanvasAssetCategoryDef[] {
+  return [
+    { id: 'character', system: true },
+    { id: 'scene', system: true },
+    { id: 'prop', system: true },
+  ]
+}
 
 export type CanvasGenStatus = 'idle' | 'running' | 'ready' | 'error'
 
@@ -25,6 +96,12 @@ export interface CanvasNodeData {
   ratio?: string
   /** 视频时长（秒） */
   duration?: number
+  /** 视频分辨率，如 720P */
+  resolution?: string
+  /** 视频参考模式：full | subject | frames */
+  refMode?: string
+  /** 可选随机种子 */
+  seed?: string
   mediaUrl?: string
   thumbUrl?: string
   bodyText?: string
@@ -35,9 +112,19 @@ export interface CanvasNodeData {
   /** 模块自定义宽高（px）；缺省用各组件默认尺寸 */
   width?: number
   height?: number
-  /** 图片风格标签（操作台展示用） */
+  /** 图片/视频风格标签（操作台展示用） */
   styleLabel?: string
   errorMessage?: string
+  /** 资产组：分类列表 */
+  assetCategories?: CanvasAssetCategoryDef[]
+  /** 资产组：实体列表 */
+  assetEntities?: CanvasAssetEntityDef[]
+  /** 资产组：当前激活分类 id */
+  activeAssetCategoryId?: string
+  /** 剧本 AI 资产拆解状态 */
+  scriptAssetStatus?: CanvasScriptAssetStatus
+  /** 资产分类节点的后台定义 */
+  assetCategory?: CanvasAssetCategoryNodeDef
 }
 
 export interface CanvasFlowNode {
@@ -68,7 +155,7 @@ export interface CanvasIncomingRef {
 }
 
 /** 文本节点允许作为参数接入的上游类型（已由 registry.refMenu 取代，保留兼容） */
-export const TEXT_PARAM_SOURCE_KINDS: readonly CanvasNodeKind[] = ['text', 'image'] as const
+export const TEXT_PARAM_SOURCE_KINDS: readonly CanvasNodeKind[] = ['text', 'image', 'script'] as const
 
 export function isTextParamSourceKind(kind: CanvasNodeKind): boolean {
   return (TEXT_PARAM_SOURCE_KINDS as readonly string[]).includes(kind)
@@ -104,18 +191,29 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
     { id: 'filmflow_agent', label: 'PicCut AI Agent' },
     { id: 'gemini_flash', label: 'Gemini Flash' },
   ],
+  script: [
+    { id: 'filmflow_agent', label: 'PicCut AI Agent' },
+    { id: 'gemini_flash', label: 'Gemini Flash' },
+  ],
   image: [
     { id: 'seedream', label: 'Seedream 5.0 Pro' },
     { id: 'anycook', label: 'AnyCook' },
   ],
+  prop: [
+    { id: 'seedream', label: 'Seedream 5.0 Pro' },
+    { id: 'anycook', label: 'AnyCook' },
+  ],
   video: [
-    { id: 'mengbao_2', label: '梦宝 2.0' },
-    { id: 'seedance_mini', label: 'Seedance Mini' },
+    { id: 'seedance_2_fast', label: '2.0 Fast VIP' },
+    { id: 'seedance_2', label: '2.0 VIP' },
+    { id: 'seedance_2_mini', label: '2.0 Mini' },
   ],
   audio: [
     { id: 'mureka', label: 'Mureka' },
     { id: 'music_gen', label: 'Music Gen' },
   ],
+  assetGroup: [{ id: 'asset_group_default', label: 'Asset Group' }],
+  assetCategory: [{ id: 'asset_category_default', label: 'Asset Category' }],
 }
 
 export const CANVAS_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '4:3'] as const
@@ -126,12 +224,16 @@ export const CANVAS_NODE_DEFAULT_SIZE: Record<
   { width: number; height: number }
 > = {
   text: { width: 420, height: 300 },
+  script: { width: 420, height: 300 },
   image: { width: 360, height: 360 },
+  prop: { width: 360, height: 360 },
   video: { width: 320, height: 260 },
   audio: { width: 300, height: 220 },
   character: { width: 300, height: 260 },
   scene: { width: 300, height: 260 },
   director3d: { width: 300, height: 260 },
+  assetGroup: { width: 560, height: 480 },
+  assetCategory: { width: 220, height: 150 },
 }
 
 export function defaultSizeFor(kind: CanvasNodeKind): { width: number; height: number } {
@@ -150,16 +252,23 @@ export function createEmptyNodeData(kind: CanvasNodeKind, title: string): Canvas
     model: defaultModelFor(kind),
     status: 'idle',
     ratio:
-      kind === 'video' || kind === 'image'
+      kind === 'video' || kind === 'image' || kind === 'prop'
         ? '16:9'
         : kind === 'character'
           ? '9:16'
           : kind === 'scene'
             ? '16:9'
           : undefined,
-    duration: kind === 'video' ? 5 : undefined,
-    bodyText: kind === 'text' ? '' : undefined,
-    textStyle: kind === 'text' ? 'paragraph' : undefined,
+    duration: kind === 'video' ? 10 : undefined,
+    resolution: kind === 'video' ? '720P' : undefined,
+    refMode: kind === 'video' ? 'full' : undefined,
+    styleLabel: kind === 'video' ? 'cyberpunk' : undefined,
+    bodyText: kind === 'text' || kind === 'script' ? '' : undefined,
+    textStyle: kind === 'text' || kind === 'script' ? 'paragraph' : undefined,
+    assetCategories: kind === 'assetGroup' ? createDefaultAssetCategories() : undefined,
+    assetEntities: kind === 'assetGroup' ? [] : undefined,
+    activeAssetCategoryId: kind === 'assetGroup' ? 'character' : undefined,
+    scriptAssetStatus: kind === 'script' ? 'idle' : undefined,
     width: size.width,
     height: size.height,
   }

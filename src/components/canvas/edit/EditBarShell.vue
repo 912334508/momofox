@@ -186,7 +186,7 @@ defineExpose({ editHeight, editWidth })
   z-index: 1100;
   box-sizing: border-box;
   min-width: 300px;
-  max-width: min(800px, calc(100vw - 16px));
+  max-width: min(960px, calc(100vw - 16px));
   border-radius: 16px;
   border: 1px solid #e4e4e7;
   background: #ffffff;

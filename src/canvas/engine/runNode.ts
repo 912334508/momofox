@@ -11,6 +11,7 @@ import type { CanvasFlowNode, CanvasIncomingRef } from '@/types/canvas'
 
 const EXECUTORS: Record<string, NodeExecutor> = {
   image: executeImage,
+  prop: executeImage,
   text: executeText,
   video: executeVideo,
   audio: executeAudio,

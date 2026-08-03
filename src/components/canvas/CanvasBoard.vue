@@ -27,12 +27,12 @@ import {
   canConnectKinds,
   getCanvasNodeTypes,
   getNodeDefinition,
+  getPortActions,
   getPortMenu,
   type CanvasPortSide,
 } from '@/canvas/registry'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
 import type {
-  CanvasFlowNode,
   CanvasIncomingRef,
   CanvasNodeData,
   CanvasNodeKind,
@@ -113,7 +113,14 @@ const dropPortKinds = computed(() => {
   if (!drop) return [] as CanvasNodeKind[]
   const node = canvas.nodes.value.find((n) => n.id === drop.nodeId)
   if (!node) return []
-  return [...getPortMenu(node.type, drop.side)]
+  return [...getPortMenu(node.type, drop.side, node.data)]
+})
+const dropPortActions = computed(() => {
+  const drop = dropPortMenu.value
+  if (!drop) return []
+  const node = canvas.nodes.value.find((n) => n.id === drop.nodeId)
+  if (!node) return []
+  return [...getPortActions(node.type, drop.side)]
 })
 
 let connectStart: OnConnectStartParams | null = null
@@ -149,7 +156,8 @@ function openDropPortMenu(
   clientY: number,
 ) {
   const kinds = dropPortKindsFor(nodeId, side)
-  if (!kinds.length) return
+  const actions = dropPortActionsFor(nodeId, side)
+  if (!kinds.length && !actions.length) return
   const flow = clientToFlowPos(clientX, clientY)
   dropPortMenu.value = {
     nodeId,
@@ -164,7 +172,13 @@ function openDropPortMenu(
 function dropPortKindsFor(nodeId: string, side: CanvasPortSide): CanvasNodeKind[] {
   const node = canvas.nodes.value.find((n) => n.id === nodeId)
   if (!node) return []
-  return [...getPortMenu(node.type, side)]
+  return [...getPortMenu(node.type, side, node.data)]
+}
+
+function dropPortActionsFor(nodeId: string, side: CanvasPortSide) {
+  const node = canvas.nodes.value.find((n) => n.id === nodeId)
+  if (!node) return []
+  return [...getPortActions(node.type, side)]
 }
 /** rAF 合并触控板高频 wheel，避免每事件触发一次 setViewport */
 type WheelBatch = {
@@ -190,7 +204,7 @@ function shouldIgnoreWheel(target: EventTarget | null) {
 
   // 仅拦截「正在输入」的浮层；悬停未聚焦时仍可平移画布
   const chrome = target.closest(
-    '.ff-edit-bar, .ff-add-panel, .ff-text-fs-mask, .ff-image-fs-mask, .ff-bottom, .ff-add-context, .vue-flow__minimap',
+    '.ff-edit-bar, .ff-add-panel, .ff-text-fs-mask, .ff-image-fs-mask, .ff-crop-mask, .ff-inpaint-mask, .ff-lighting-mask, .ff-lens-mask, .ff-bottom, .ff-add-context, .vue-flow__minimap',
   )
   if (chrome) {
     const active = document.activeElement
@@ -286,6 +300,25 @@ function deleteNode(nodeId: string) {
   void canvas.persist()
 }
 
+async function runPortAction(
+  nodeId: string,
+  side: CanvasPortSide,
+  actionId: string,
+  at?: { x: number; y: number },
+) {
+  if (side !== 'out') return
+  const node = canvas.nodes.value.find((item) => item.id === nodeId)
+  if (!node) return
+  if (node.type === 'script' && actionId === 'scriptAiDecompose') {
+    await canvas.runScriptAssetAction(nodeId, 'aiDecompose', at)
+    return
+  }
+  if (node.type === 'script' && actionId === 'scriptAssetGroup') {
+    await canvas.runScriptAssetAction(nodeId, 'assetGroup', at)
+    return
+  }
+}
+
 provide(FF_CANVAS_KEY, {
   selectedNodeId: canvas.selectedNodeId,
   onExpand(nodeId: string, side: 'left' | 'right') {
@@ -355,6 +388,9 @@ provide(FF_CANVAS_KEY, {
     canvas.removeEdge(edgeId)
     void canvas.persist()
   },
+  async onPortAction(nodeId, side, actionId) {
+    await runPortAction(nodeId, side, actionId)
+  },
 } satisfies FfCanvasBridge)
 
 /** 选中态以业务 selectedNodeId 为准；未改动的节点复用同一 flow 对象引用 */
@@ -392,7 +428,9 @@ const flowNodes = computed(() => {
       position: n.position,
       data: n.data,
       selected,
-      ...(n.type === 'text' ? { dragHandle: '.ff-text-drag' as const } : {}),
+      ...(n.type === 'text' || n.type === 'script'
+        ? { dragHandle: '.ff-text-drag' as const }
+        : {}),
     }
     flowNodeCache.set(n.id, mapped)
     return mapped
@@ -510,7 +548,7 @@ function isValidConnection(connection: Connection | null) {
   const target = canvas.nodes.value.find((n) => n.id === connection.target)
   if (!source || !target) return false
   if (source.id === target.id) return false
-  return canConnectKinds(source.type, target.type)
+  return canConnectKinds(source.type, target.type, source.data)
 }
 
 /** 松手时：连到模块则建连；空白处由端口拖拽弹上下游菜单 */
@@ -584,6 +622,16 @@ function onDropPortPick(kind: CanvasNodeKind) {
     queueMicrotask(() => canvas.selectNode(node.id))
   }
   void canvas.persist()
+}
+
+function onDropPortAction(actionId: string) {
+  const drop = dropPortMenu.value
+  dropPortMenu.value = null
+  if (!drop) return
+  void runPortAction(drop.nodeId, drop.side, actionId, {
+    x: drop.flowX,
+    y: drop.flowY,
+  })
 }
 
 function onNodesChange(changes: NodeChange[]) {
@@ -713,12 +761,14 @@ onUnmounted(() => {
       :open="!!dropPortMenu"
       :side="dropPortMenu?.side || 'ref'"
       :kinds="dropPortKinds"
+      :actions="dropPortActions"
       :anchor-point="
         dropPortMenu
           ? { x: dropPortMenu.clientX, y: dropPortMenu.clientY }
           : null
       "
       @pick="onDropPortPick"
+      @action="onDropPortAction"
       @close="dropPortMenu = null"
     />
 

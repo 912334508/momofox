@@ -19,7 +19,9 @@ export const executeText: NodeExecutor = async (
   await delay(900)
   const config = ctx.config as TextNodeConfig
   const textRefs = ctx.incoming.filter((r) => r.kind === 'text' && (r.bodyText || r.prompt))
-  const imageRefs = ctx.incoming.filter((r) => r.kind === 'image' || r.mediaUrl)
+  const imageRefs = ctx.incoming.filter(
+    (r) => r.kind === 'image' || r.kind === 'prop' || r.mediaUrl,
+  )
   const contextBits: string[] = []
   if (textRefs.length) {
     contextBits.push(

@@ -86,30 +86,79 @@
     "placeholderAudio": "音频占位",
     "placeholder": {
       "text": "文本",
+      "script": "剧本",
       "image": "图片占位",
       "video": "视频占位",
       "audio": "音频占位",
       "character": "添加角色设定",
       "scene": "添加场景描述",
-      "director3d": "3D 导演台（即将上线）"
+      "director3d": "3D 导演台（即将上线）",
+      "assetGroup": "资产组",
+      "assetCategory": "资产分类",
+      "prop": "道具占位"
     },
     "kind": {
       "text": "文本",
+      "script": "剧本",
       "image": "图片",
+      "prop": "道具",
       "video": "视频",
       "audio": "音频",
       "character": "角色",
       "scene": "场景",
-      "director3d": "3D导演台"
+      "director3d": "3D导演台",
+      "assetGroup": "资产组",
+      "assetCategory": "资产分类"
     },
     "kindDesc": {
       "text": "脚本、广告词、品牌文案",
+      "script": "影视剧本与对白",
       "image": "参考图与分镜画面",
+      "prop": "道具设定与特写",
       "video": "镜头片段与图生视频",
       "audio": "配乐、旁白与音效",
       "character": "角色形象与人设",
       "scene": "场景氛围与空间",
-      "director3d": "多视角导演控制台"
+      "director3d": "多视角导演控制台",
+      "assetGroup": "角色、场景、道具与自定义资产",
+      "assetCategory": "后台数据驱动的资产分类"
+    },
+    "scriptAssets": {
+      "aiDecompose": "AI拆解资产",
+      "decomposing": "拆解中…",
+      "assetGroup": "资产组",
+      "storyboard": "分镜",
+      "comingSoon": "暂未开放",
+      "addAsset": "新增资产"
+    },
+    "assetGroup": {
+      "tabsAria": "资产分类",
+      "cat": {
+        "character": "角色",
+        "scene": "场景",
+        "prop": "道具"
+      },
+      "addCategory": "新增类型",
+      "categoryPlaceholder": "类型名称",
+      "confirm": "确定",
+      "createEntity": "新建",
+      "newCharacter": "角色 {n}",
+      "newScene": "场景 {n}",
+      "newProp": "道具 {n}",
+      "newEntity": "资产 {n}",
+      "lookCount": "{n} 形象",
+      "addLook": "添加形象",
+      "setCanonical": "设为定妆",
+      "removeEntity": "移除",
+      "statusDraft": "待定妆",
+      "statusReady": "已定妆",
+      "seedDemo": "填充示例",
+      "demo": {
+        "char1": "李明",
+        "char2": "阿婆",
+        "scene1": "客栈大堂",
+        "prop1": "包袱"
+      }
     },
     "textToolbar": {
       "label": "文本格式",
@@ -138,8 +187,8 @@
       "remove": "移除参数",
       "hint": "点击左右 + 按模块菜单添加上下游，也可直接拉线连接",
       "handleHint": "接入上游模块",
-      "addContext": "添加上游",
-      "addDownstream": "添加下游"
+      "addContext": "添加上下文",
+      "addDownstream": "引用该节点生成"
     },
     "imageConsole": {
       "upload": "上传",
@@ -175,6 +224,86 @@
         "watercolor": "水彩手绘",
         "cinematic": "电影质感"
       }
+    },
+    "lighting": {
+      "title": "打光效果",
+      "perspective": "透视",
+      "frontView": "正面",
+      "global": "全局",
+      "mainLight": "主光源",
+      "horizontal": "水平",
+      "vertical": "垂直",
+      "angleHint": "滚轮微调；± 按 5° 调整（水平 -180°～180°，垂直 -90°～90°）",
+      "angleDec": "减小角度",
+      "angleInc": "增大角度",
+      "azimuth": "方位",
+      "azimuthOpts": {
+        "left": "左侧",
+        "top": "顶部",
+        "right": "右侧",
+        "front": "前方",
+        "bottom": "底部",
+        "back": "后方"
+      },
+      "brightness": "亮度",
+      "softness": "质感",
+      "softnessOpts": {
+        "soft": "柔光",
+        "hard": "硬光"
+      },
+      "colorTemp": "色温",
+      "colorTempOpts": {
+        "warm": "暖光",
+        "neutral": "中性光",
+        "cool": "冷色光"
+      },
+      "prompt": "提示词",
+      "promptPlaceholder": "请输入补充描述...",
+      "reset": "重置参数"
+    },
+    "lens": {
+      "title": "镜头调节",
+      "horizontal": "水平",
+      "vertical": "垂直",
+      "shotSize": "景别",
+      "shotSizes": {
+        "closeup": "特写",
+        "mediumClose": "近景",
+        "medium": "中景",
+        "full": "全景",
+        "long": "远景"
+      },
+      "prompt": "提示词",
+      "promptPlaceholder": "请输入补充描述...",
+      "reset": "重置参数"
+    },
+    "inpaint": {
+      "title": "局部重绘",
+      "subtitle": "涂抹需要重新生成的区域，并描述你希望替换的内容",
+      "canvasLabel": "局部重绘涂鸦画布",
+      "drawHint": "在图片上涂抹需要重绘的区域",
+      "selectionArea": "重绘区域",
+      "brush": "画笔",
+      "eraser": "擦除",
+      "brushSize": "粗细",
+      "undo": "撤销",
+      "clear": "清空",
+      "promptPlaceholder": "描述涂抹区域需要生成的内容，{'@'}引用素材",
+      "addReference": "添加参考图",
+      "model": "模型",
+      "resolution": "分辨率"
+    },
+    "crop": {
+      "title": "裁剪图片",
+      "subtitle": "拖动裁剪框调整位置，拖动四角改变大小",
+      "ratio": "裁剪比例",
+      "free": "自由",
+      "dragHint": "可直接拖动裁剪区域，或拖动四角控制点调整范围。",
+      "resize": "调整裁剪框大小",
+      "reset": "重置",
+      "apply": "完成裁剪",
+      "applying": "处理中...",
+      "failed": "图片裁剪失败，请检查图片来源后重试"
     },
     "characterConsole": {
       "comingSoon": "功能即将上线",
@@ -245,6 +374,68 @@
         "realistic": "写实摄影",
         "anime": "动漫插画",
         "cinematic": "电影质感"
+      }
+    },
+    "videoConsole": {
+      "comingSoon": "功能即将上线",
+      "promptPlaceholder": "描述你想要生成的短片内容，{'@'}引用素材",
+      "upload": "添加素材",
+      "mention": "引用素材",
+      "removeRef": "移除参考图",
+      "enhance": "增强提示词",
+      "creditHint": "预计消耗积分",
+      "more": "更多",
+      "presets": "预设提示词",
+      "seedOptional": "可选",
+      "camera": "运镜",
+      "cameraHint": "缓慢推进镜头，轻微环绕",
+      "styleLibrary": "风格库",
+      "styleSearch": "搜索风格",
+      "modelSelect": "模型选择",
+      "styleCats": {
+        "all": "全部",
+        "live": "真人",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "styles": {
+        "custom": "自定义风格提示词",
+        "cyberpunk": "赛博朋克数字插画风格",
+        "retroAtompunk": "复古科幻原子朋克",
+        "palaceIntrigue": "宫斗权谋冷峻风格",
+        "domesticSuspense": "国产悬疑冷调",
+        "ancientIdol": "古偶唯美柔光",
+        "japaneseYouth": "日式青春胶片",
+        "koreanDrama": "韩剧都市柔光",
+        "wuxia": "武侠江湖写实摄影风格",
+        "ninetiesMovie": "90年代写实电影风格",
+        "retroHollywood": "美式复古好莱坞",
+        "neonCyber": "霓虹赛博电影风格"
+      },
+      "models": {
+        "fastVip": "2.0 Fast VIP",
+        "fastVipFull": "Seedance 2.0 Fast VIP",
+        "fastVipDesc": "极速推理，会员专属通道，音视文图均可参考",
+        "vip": "2.0 VIP",
+        "vipFull": "Seedance 2.0 VIP",
+        "vipDesc": "全模态能力，会员专属通道，音视文图均可参考",
+        "mini": "2.0 Mini",
+        "miniFull": "Seedance 2.0 Mini",
+        "miniDesc": "轻量生成通道，支持 480P 与 720P"
+      },
+      "ratios": {
+        "auto": "自动",
+        "landscape": "16:9 (横屏)",
+        "cinema": "21:9 (电影)",
+        "portrait": "9:16 (竖屏)"
+      },
+      "refModes": {
+        "full": "全参考",
+        "subject": "参考主体",
+        "frames": "首尾帧"
+      },
+      "utils": {
+        "expand": "展开"
       }
     }
   },

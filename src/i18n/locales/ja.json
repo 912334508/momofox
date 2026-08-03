@@ -86,30 +86,79 @@
     "placeholderAudio": "音声プレースホルダー",
     "placeholder": {
       "text": "テキスト",
+      "script": "脚本",
       "image": "画像プレースホルダー",
       "video": "動画プレースホルダー",
       "audio": "音声プレースホルダー",
       "character": "キャラ設定を追加",
       "scene": "シーン説明を追加",
-      "director3d": "3D監督台（近日公開）"
+      "director3d": "3D監督台（近日公開）",
+      "assetGroup": "アセットグループ",
+      "assetCategory": "アセット分類",
+      "prop": "小道具プレースホルダー"
     },
     "kind": {
       "text": "テキスト",
+      "script": "脚本",
       "image": "画像",
+      "prop": "小道具",
       "video": "動画",
       "audio": "音声",
       "character": "キャラ",
       "scene": "シーン",
-      "director3d": "3D監督台"
+      "director3d": "3D監督台",
+      "assetGroup": "アセットグループ",
+      "assetCategory": "アセット分類"
     },
     "kindDesc": {
       "text": "脚本・広告・ブランド文案",
+      "script": "映像脚本と台詞",
       "image": "参考画像と分鏡",
+      "prop": "小道具設定とクローズアップ",
       "video": "クリップと画像から動画",
       "audio": "BGM・ナレ・効果音",
       "character": "キャラ外見と設定",
       "scene": "場面の雰囲気と空間",
-      "director3d": "多視点の監督コンソール"
+      "director3d": "多視点の監督コンソール",
+      "assetGroup": "キャラ・シーン・小道具とカスタム資産",
+      "assetCategory": "バックエンド駆動のアセット分類"
+    },
+    "scriptAssets": {
+      "aiDecompose": "AIアセット分解",
+      "decomposing": "解析中…",
+      "assetGroup": "アセットグループ",
+      "storyboard": "絵コンテ",
+      "comingSoon": "近日公開",
+      "addAsset": "アセット追加"
+    },
+    "assetGroup": {
+      "tabsAria": "アセット分類",
+      "cat": {
+        "character": "キャラ",
+        "scene": "シーン",
+        "prop": "小道具"
+      },
+      "addCategory": "タイプ追加",
+      "categoryPlaceholder": "タイプ名",
+      "confirm": "確定",
+      "createEntity": "新規",
+      "newCharacter": "キャラ {n}",
+      "newScene": "シーン {n}",
+      "newProp": "小道具 {n}",
+      "newEntity": "アセット {n}",
+      "lookCount": "{n} ルック",
+      "addLook": "ルック追加",
+      "setCanonical": "決定ルックに設定",
+      "removeEntity": "削除",
+      "statusDraft": "未確定",
+      "statusReady": "確定済",
+      "seedDemo": "サンプル",
+      "demo": {
+        "char1": "李明",
+        "char2": "おばあさん",
+        "scene1": "宿屋の広間",
+        "prop1": "荷物"
+      }
     },
     "textToolbar": {
       "label": "テキスト書式",
@@ -138,8 +187,8 @@
       "remove": "パラメータを削除",
       "hint": "左右の + メニューで上下流を追加、または線で接続",
       "handleHint": "上流モジュールを接続",
-      "addContext": "上流を追加",
-      "addDownstream": "下流を追加"
+      "addContext": "コンテキストを追加",
+      "addDownstream": "このノードを参照して生成"
     },
     "imageConsole": {
       "upload": "アップロード",
@@ -175,6 +224,86 @@
         "watercolor": "水彩",
         "cinematic": "シネマティック"
       }
+    },
+    "lighting": {
+      "title": "ライティング効果",
+      "perspective": "パース",
+      "frontView": "正面",
+      "global": "全体",
+      "mainLight": "メインライト",
+      "horizontal": "水平",
+      "vertical": "垂直",
+      "angleHint": "ホイールで微調整、± で 5° 調整（水平 -180°～180°、垂直 -90°～90°）",
+      "angleDec": "角度を減らす",
+      "angleInc": "角度を増やす",
+      "azimuth": "方位",
+      "azimuthOpts": {
+        "left": "左",
+        "top": "上",
+        "right": "右",
+        "front": "前",
+        "bottom": "下",
+        "back": "後"
+      },
+      "brightness": "明るさ",
+      "softness": "質感",
+      "softnessOpts": {
+        "soft": "ソフトライト",
+        "hard": "ハードライト"
+      },
+      "colorTemp": "色温度",
+      "colorTempOpts": {
+        "warm": "暖色",
+        "neutral": "中性",
+        "cool": "寒色光"
+      },
+      "prompt": "プロンプト",
+      "promptPlaceholder": "補足説明を入力...",
+      "reset": "パラメータをリセット"
+    },
+    "lens": {
+      "title": "レンズ調整",
+      "horizontal": "水平",
+      "vertical": "垂直",
+      "shotSize": "ショットサイズ",
+      "shotSizes": {
+        "closeup": "クローズアップ",
+        "mediumClose": "バストショット",
+        "medium": "ミディアム",
+        "full": "フルショット",
+        "long": "ロングショット"
+      },
+      "prompt": "プロンプト",
+      "promptPlaceholder": "補足説明を入力...",
+      "reset": "パラメータをリセット"
+    },
+    "inpaint": {
+      "title": "部分再描画",
+      "subtitle": "再生成する範囲を塗り、置き換える内容を説明してください",
+      "canvasLabel": "部分再描画マスクキャンバス",
+      "drawHint": "再描画したい範囲を画像上で塗ってください",
+      "selectionArea": "再描画範囲",
+      "brush": "ブラシ",
+      "eraser": "消しゴム",
+      "brushSize": "太さ",
+      "undo": "元に戻す",
+      "clear": "クリア",
+      "promptPlaceholder": "塗った範囲に生成する内容を説明し、{'@'}で素材を参照",
+      "addReference": "参照画像を追加",
+      "model": "モデル",
+      "resolution": "解像度"
+    },
+    "crop": {
+      "title": "画像を切り抜く",
+      "subtitle": "枠をドラッグして移動し、四隅をドラッグしてサイズを変更します",
+      "ratio": "切り抜き比率",
+      "free": "自由",
+      "dragHint": "切り抜き範囲を移動するか、四隅のハンドルでサイズを調整できます。",
+      "resize": "切り抜き枠のサイズを変更",
+      "reset": "リセット",
+      "apply": "切り抜きを適用",
+      "applying": "処理中...",
+      "failed": "画像を切り抜けませんでした。画像ソースを確認して再試行してください。"
     },
     "characterConsole": {
       "comingSoon": "近日公開予定",
@@ -245,6 +374,68 @@
         "realistic": "写実的",
         "anime": "アニメイラスト",
         "cinematic": "映画的"
+      }
+    },
+    "videoConsole": {
+      "comingSoon": "近日公開予定",
+      "promptPlaceholder": "生成したい短編映像を説明し、{'@'}で素材を参照",
+      "upload": "素材を追加",
+      "mention": "素材を参照",
+      "removeRef": "参照を削除",
+      "enhance": "プロンプトを強化",
+      "creditHint": "推定クレジット消費",
+      "more": "その他",
+      "presets": "プリセットプロンプト",
+      "seedOptional": "任意",
+      "camera": "カメラワーク",
+      "cameraHint": "ゆっくりプッシュイン、軽いオービット",
+      "styleLibrary": "スタイル庫",
+      "styleSearch": "スタイル検索",
+      "modelSelect": "モデル選択",
+      "styleCats": {
+        "all": "すべて",
+        "live": "実写",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "styles": {
+        "custom": "カスタムスタイルプロンプト",
+        "cyberpunk": "サイバーパンク・デジタルイラスト",
+        "retroAtompunk": "レトロSFアトームパンク",
+        "palaceIntrigue": "宮廷陰謀の冷たいトーン",
+        "domesticSuspense": "国内サスペンス冷調",
+        "ancientIdol": "古装ロマンス柔光",
+        "japaneseYouth": "日本青春フィルム",
+        "koreanDrama": "韓ドラ都市柔光",
+        "wuxia": "武侠リアル写真",
+        "ninetiesMovie": "90年代リアル映画",
+        "retroHollywood": "アメリカンレトロハリウッド",
+        "neonCyber": "ネオサイバー映画"
+      },
+      "models": {
+        "fastVip": "2.0 Fast VIP",
+        "fastVipFull": "Seedance 2.0 Fast VIP",
+        "fastVipDesc": "高速推論、会員専用。音・映像・文・画像を参照可",
+        "vip": "2.0 VIP",
+        "vipFull": "Seedance 2.0 VIP",
+        "vipDesc": "フルマルチモーダル、会員専用。音・映像・文・画像を参照可",
+        "mini": "2.0 Mini",
+        "miniFull": "Seedance 2.0 Mini",
+        "miniDesc": "軽量生成。480P / 720P 対応"
+      },
+      "ratios": {
+        "auto": "自動",
+        "landscape": "16:9（横）",
+        "cinema": "21:9（シネマ）",
+        "portrait": "9:16（縦）"
+      },
+      "refModes": {
+        "full": "フル参照",
+        "subject": "被写体参照",
+        "frames": "先頭・末尾フレーム"
+      },
+      "utils": {
+        "expand": "拡大"
       }
     }
   },

@@ -6,6 +6,9 @@ export {
   type WorkflowNodeConfig,
   type ImageNodeConfig,
   type TextNodeConfig,
+  type VideoNodeConfig,
+  type PropNodeConfig,
+  type AssetGroupNodeConfig,
 } from '@/canvas/workflow/types'
 
 export {
@@ -22,6 +25,10 @@ export {
 export {
   normalizeNodeConfig,
   normalizeImageConfig,
+  normalizeVideoConfig,
   imageConfigFromData,
+  propConfigFromData,
   imageConfigToDataPatch,
+  videoConfigFromData,
+  videoConfigToDataPatch,
 } from '@/canvas/workflow/normalizeConfig'

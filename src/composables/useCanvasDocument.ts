@@ -6,12 +6,15 @@ import type {
   CanvasIncomingRef,
   CanvasNodeData,
   CanvasNodeKind,
+  CanvasScriptAssetAction,
+  CanvasAssetGraphResponse,
   CanvasTargetHandle,
 } from '@/types/canvas'
 import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
 import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry'
 import { runNode } from '@/canvas/engine'
 import { canvasService } from '@/api/services/canvasService'
+import { canvasAssetService } from '@/api/services/canvasAssetService'
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -82,7 +85,11 @@ export function useCanvasDocument() {
     selectedNodeId.value = id
   }
 
-  function addNode(kind: CanvasNodeKind, position?: { x: number; y: number }) {
+  function addNode(
+    kind: CanvasNodeKind,
+    position?: { x: number; y: number },
+    dataPatch?: Partial<CanvasNodeData>,
+  ) {
     if (!doc.value) return
     const i = nodes.value.length
     const node: CanvasFlowNode = {
@@ -92,7 +99,7 @@ export function useCanvasDocument() {
         x: 140 + (i % 4) * 480 + Math.random() * 40,
         y: 120 + Math.floor(i / 4) * 240 + Math.random() * 30,
       },
-      data: createEmptyNodeData(kind, kind),
+      data: { ...createEmptyNodeData(kind, dataPatch?.title || kind), ...dataPatch },
     }
     nodes.value = [...nodes.value, node]
     selectedNodeId.value = node.id
@@ -103,14 +110,15 @@ export function useCanvasDocument() {
   /** 节点占位宽度 + 扩展钮 + 连线空隙，扩链时用，避免黏连 */
   function besideOffsetX(kind: CanvasNodeKind, width?: number) {
     const base = width ?? defaultSizeFor(kind).width
-    const pad = kind === 'text' ? 160 : 100
+    const pad = kind === 'text' || kind === 'script' ? 160 : kind === 'assetGroup' ? 200 : 100
     return base + pad
   }
 
   function addNodeBeside(sourceId: string, side: 'left' | 'right', kind?: CanvasNodeKind) {
     const source = nodes.value.find((n) => n.id === sourceId)
     if (!source) return
-    const nextKind = kind ?? (source.type === 'image' ? 'video' : source.type)
+    const nextKind =
+      kind ?? (source.type === 'image' || source.type === 'prop' ? 'video' : source.type)
     const step = Math.max(
       besideOffsetX(source.type, source.data?.width),
       besideOffsetX(nextKind),
@@ -122,7 +130,7 @@ export function useCanvasDocument() {
     })
     if (!node) return
     const targetHandle: CanvasTargetHandle =
-      nextKind === 'video' && source.type === 'image'
+      nextKind === 'video' && (source.type === 'image' || source.type === 'prop')
         ? side === 'left'
           ? 'firstFrame'
           : 'lastFrame'
@@ -161,7 +169,7 @@ export function useCanvasDocument() {
     const sourceNode = nodes.value.find((n) => n.id === params.source)
     const targetNode = nodes.value.find((n) => n.id === params.target)
     if (!sourceNode || !targetNode) return
-    if (!canConnectKinds(sourceNode.type, targetNode.type)) return
+    if (!canConnectKinds(sourceNode.type, targetNode.type, sourceNode.data)) return
     connect(
       params.source,
       params.target,
@@ -173,7 +181,7 @@ export function useCanvasDocument() {
   function getIncomingRefs(nodeId: string): CanvasIncomingRef[] {
     return edges.value
       .filter((e) => e.target === nodeId)
-      .map((e) => {
+      .map<CanvasIncomingRef | null>((e) => {
         const src = nodes.value.find((n) => n.id === e.source)
         if (!src) return null
         return {
@@ -198,7 +206,7 @@ export function useCanvasDocument() {
   ) {
     const target = nodes.value.find((n) => n.id === targetId)
     if (!target) return
-    if (!getPortMenu(target.type, 'ref').includes(kind)) return
+    if (!getPortMenu(target.type, 'ref', target.data).includes(kind)) return
     const incoming = edges.value.filter((e) => e.target === targetId)
     const { width: defaultW, height: defaultH } = defaultSizeFor(kind)
     const position = at
@@ -221,7 +229,7 @@ export function useCanvasDocument() {
   ) {
     const source = nodes.value.find((n) => n.id === sourceId)
     if (!source) return
-    if (!getPortMenu(source.type, 'out').includes(kind)) return
+    if (!getPortMenu(source.type, 'out', source.data).includes(kind)) return
     const outgoing = edges.value.filter((e) => e.source === sourceId)
     const { width: defaultW, height: defaultH } = defaultSizeFor(kind)
     const position = at
@@ -233,7 +241,9 @@ export function useCanvasDocument() {
     const node = addNode(kind, position)
     if (!node) return
     const targetHandle: CanvasTargetHandle =
-      kind === 'video' && source.type === 'image' ? 'firstFrame' : 'ref'
+      kind === 'video' && (source.type === 'image' || source.type === 'prop')
+        ? 'firstFrame'
+        : 'ref'
     connect(source.id, node.id, 'out', targetHandle)
     return node
   }
@@ -259,6 +269,108 @@ export function useCanvasDocument() {
     const nextList = list.slice()
     nextList[idx] = { ...prev, position: { x: position.x, y: position.y } }
     doc.value = { ...doc.value, nodes: nextList, updatedAt: new Date().toISOString() }
+  }
+
+  function spawnAssetGraph(
+    sourceId: string,
+    response: CanvasAssetGraphResponse,
+    includeItems: boolean,
+    at?: { x: number; y: number },
+  ) {
+    const source = nodes.value.find((node) => node.id === sourceId)
+    if (!source || source.type !== 'script') return
+
+    const categorySize = defaultSizeFor('assetCategory')
+    const categoryX = at
+      ? at.x - categorySize.width / 2
+      : source.position.x + besideOffsetX(source.type, source.data.width) + 80
+    const itemX = categoryX + defaultSizeFor('assetCategory').width + 180
+    let cursorY = at ? at.y - categorySize.height / 2 : source.position.y
+    let firstCategoryId: string | null = null
+
+    for (const category of response.categories) {
+      const items = includeItems ? category.items : []
+      const itemStep = 190
+      const blockHeight = Math.max(190, items.length * itemStep)
+      const categoryNode = addNode(
+        'assetCategory',
+        {
+          x: categoryX,
+          y: cursorY + (blockHeight - defaultSizeFor('assetCategory').height) / 2,
+        },
+        {
+          title: category.label,
+          status: 'ready',
+          assetCategory: {
+            id: category.id,
+            label: category.label,
+            icon: category.icon,
+            defaultNodeKind: category.defaultNodeKind,
+            outputNodeKinds: category.outputNodeKinds,
+          },
+        },
+      )
+      if (!categoryNode) continue
+      firstCategoryId ??= categoryNode.id
+      connect(source.id, categoryNode.id)
+
+      items.forEach((item, index) => {
+        const itemNode = addNode(
+          item.nodeKind,
+          { x: itemX, y: cursorY + index * itemStep },
+          {
+            title: item.name,
+            prompt: item.prompt ?? '',
+            mediaUrl: item.mediaUrl,
+            thumbUrl: item.thumbUrl,
+            ratio: item.ratio,
+            styleLabel: item.styleLabel,
+          },
+        )
+        if (itemNode) connect(categoryNode.id, itemNode.id)
+      })
+      cursorY += blockHeight + 70
+    }
+
+    if (firstCategoryId) selectedNodeId.value = firstCategoryId
+  }
+
+  async function runScriptAssetAction(
+    sourceId: string,
+    action: CanvasScriptAssetAction,
+    at?: { x: number; y: number },
+  ) {
+    const source = nodes.value.find((node) => node.id === sourceId)
+    if (!source || source.type !== 'script') return
+    if (source.data.scriptAssetStatus === 'running') return
+
+    if (action === 'aiDecompose') {
+      updateNodeData(sourceId, {
+        scriptAssetStatus: 'running',
+        errorMessage: undefined,
+      })
+      await persist({ flush: true })
+    }
+
+    try {
+      const response =
+        action === 'aiDecompose'
+          ? await canvasAssetService.decomposeScript(plainFromHtml(source.data.bodyText))
+          : await canvasAssetService.getCategoryTemplate()
+      spawnAssetGraph(sourceId, response, action === 'aiDecompose', at)
+      if (action === 'aiDecompose') {
+        updateNodeData(sourceId, { scriptAssetStatus: 'ready' })
+      }
+      await persist({ flush: true })
+    } catch (error) {
+      if (action === 'aiDecompose') {
+        updateNodeData(sourceId, {
+          scriptAssetStatus: 'error',
+          errorMessage: error instanceof Error ? error.message : 'asset decompose failed',
+        })
+        await persist({ flush: true })
+      }
+    }
   }
 
   function removeNode(id: string) {
@@ -376,6 +488,7 @@ export function useCanvasDocument() {
     removeEdge,
     fitHintNodes,
     generateSelected,
+    runScriptAssetAction,
     persist,
     exportWorkflowJson,
     importWorkflowJson,

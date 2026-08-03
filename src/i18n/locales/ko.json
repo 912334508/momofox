@@ -86,30 +86,79 @@
     "placeholderAudio": "오디오 자리표시",
     "placeholder": {
       "text": "텍스트",
+      "script": "대본",
       "image": "이미지 자리표시",
       "video": "비디오 자리표시",
       "audio": "오디오 자리표시",
       "character": "캐릭터 설정 추가",
       "scene": "장면 설명 추가",
-      "director3d": "3D 디렉터 콘솔 (준비 중)"
+      "director3d": "3D 디렉터 콘솔 (준비 중)",
+      "assetGroup": "에셋 그룹",
+      "assetCategory": "에셋 분류",
+      "prop": "소품 자리표시"
     },
     "kind": {
       "text": "텍스트",
+      "script": "대본",
       "image": "이미지",
+      "prop": "소품",
       "video": "비디오",
       "audio": "오디오",
       "character": "캐릭터",
       "scene": "장면",
-      "director3d": "3D 디렉터"
+      "director3d": "3D 디렉터",
+      "assetGroup": "에셋 그룹",
+      "assetCategory": "에셋 분류"
     },
     "kindDesc": {
       "text": "스크립트, 광고, 브랜드 카피",
+      "script": "영화 대본과 대사",
       "image": "참고 이미지와 스토리보드",
+      "prop": "소품 설정과 클로즈업",
       "video": "클립과 이미지→비디오",
       "audio": "음악, 내레이션, 효과음",
       "character": "캐릭터 외형과 설정",
       "scene": "장면 분위기와 공간",
-      "director3d": "다시점 디렉터 콘솔"
+      "director3d": "다시점 디렉터 콘솔",
+      "assetGroup": "캐릭터·장면·소품 및 사용자 정의 에셋",
+      "assetCategory": "백엔드 데이터 기반 에셋 분류"
+    },
+    "scriptAssets": {
+      "aiDecompose": "AI 에셋 분석",
+      "decomposing": "분석 중…",
+      "assetGroup": "에셋 그룹",
+      "storyboard": "스토리보드",
+      "comingSoon": "준비 중",
+      "addAsset": "에셋 추가"
+    },
+    "assetGroup": {
+      "tabsAria": "에셋 분류",
+      "cat": {
+        "character": "캐릭터",
+        "scene": "장면",
+        "prop": "소품"
+      },
+      "addCategory": "유형 추가",
+      "categoryPlaceholder": "유형 이름",
+      "confirm": "확인",
+      "createEntity": "새로 만들기",
+      "newCharacter": "캐릭터 {n}",
+      "newScene": "장면 {n}",
+      "newProp": "소품 {n}",
+      "newEntity": "에셋 {n}",
+      "lookCount": "이미지 {n}개",
+      "addLook": "이미지 추가",
+      "setCanonical": "대표 이미지로 설정",
+      "removeEntity": "제거",
+      "statusDraft": "미확정",
+      "statusReady": "확정",
+      "seedDemo": "샘플 채우기",
+      "demo": {
+        "char1": "리밍",
+        "char2": "할머니",
+        "scene1": "여관 로비",
+        "prop1": "보따리"
+      }
     },
     "textToolbar": {
       "label": "텍스트 서식",
@@ -138,8 +187,8 @@
       "remove": "파라미터 제거",
       "hint": "좌우 + 메뉴로 상/하류 추가, 또는 선으로 연결",
       "handleHint": "업스트림 모듈 연결",
-      "addContext": "업스트림 추가",
-      "addDownstream": "다운스트림 추가"
+      "addContext": "컨텍스트 추가",
+      "addDownstream": "이 노드를 참조하여 생성"
     },
     "imageConsole": {
       "upload": "업로드",
@@ -175,6 +224,86 @@
         "watercolor": "수채화",
         "cinematic": "시네마틱"
       }
+    },
+    "lighting": {
+      "title": "조명 효과",
+      "perspective": "원근",
+      "frontView": "정면",
+      "global": "전체",
+      "mainLight": "주광원",
+      "horizontal": "수평",
+      "vertical": "수직",
+      "angleHint": "스크롤로 미세 조정, ±로 5° 조정 (수평 -180°–180°, 수직 -90°–90°)",
+      "angleDec": "각도 줄이기",
+      "angleInc": "각도 늘리기",
+      "azimuth": "방향",
+      "azimuthOpts": {
+        "left": "왼쪽",
+        "top": "위",
+        "right": "오른쪽",
+        "front": "앞",
+        "bottom": "아래",
+        "back": "뒤"
+      },
+      "brightness": "밝기",
+      "softness": "질감",
+      "softnessOpts": {
+        "soft": "소프트 라이트",
+        "hard": "하드 라이트"
+      },
+      "colorTemp": "색온도",
+      "colorTempOpts": {
+        "warm": "웜",
+        "neutral": "뉴트럴",
+        "cool": "쿨"
+      },
+      "prompt": "프롬프트",
+      "promptPlaceholder": "추가 설명을 입력하세요...",
+      "reset": "파라미터 초기화"
+    },
+    "lens": {
+      "title": "렌즈 조절",
+      "horizontal": "수평",
+      "vertical": "수직",
+      "shotSize": "숏 크기",
+      "shotSizes": {
+        "closeup": "클로즈업",
+        "mediumClose": "바스트 숏",
+        "medium": "미디엄 숏",
+        "full": "풀 숏",
+        "long": "롱 숏"
+      },
+      "prompt": "프롬프트",
+      "promptPlaceholder": "추가 설명을 입력하세요...",
+      "reset": "파라미터 초기화"
+    },
+    "inpaint": {
+      "title": "부분 다시 그리기",
+      "subtitle": "다시 생성할 영역을 칠하고 대체할 내용을 설명하세요",
+      "canvasLabel": "부분 다시 그리기 마스크 캔버스",
+      "drawHint": "다시 그릴 영역을 이미지 위에 칠하세요",
+      "selectionArea": "재생성 영역",
+      "brush": "브러시",
+      "eraser": "지우개",
+      "brushSize": "굵기",
+      "undo": "실행 취소",
+      "clear": "지우기",
+      "promptPlaceholder": "칠한 영역에 생성할 내용을 설명하고 {'@'}로 소재를 참조하세요",
+      "addReference": "참고 이미지 추가",
+      "model": "모델",
+      "resolution": "해상도"
+    },
+    "crop": {
+      "title": "이미지 자르기",
+      "subtitle": "프레임을 드래그해 이동하고 모서리를 드래그해 크기를 조절하세요",
+      "ratio": "자르기 비율",
+      "free": "자유",
+      "dragHint": "자르기 영역을 직접 이동하거나 모서리 핸들로 크기를 조절할 수 있습니다.",
+      "resize": "자르기 프레임 크기 조절",
+      "reset": "초기화",
+      "apply": "자르기 적용",
+      "applying": "처리 중...",
+      "failed": "이미지를 자를 수 없습니다. 이미지 출처를 확인하고 다시 시도하세요."
     },
     "characterConsole": {
       "comingSoon": "곧 제공됩니다",
@@ -245,6 +374,68 @@
         "realistic": "실사 사진",
         "anime": "애니메이션 일러스트",
         "cinematic": "시네마틱"
+      }
+    },
+    "videoConsole": {
+      "comingSoon": "곧 제공됩니다",
+      "promptPlaceholder": "생성할 숏폼 영상을 설명하고 {'@'}로 소재를 참조하세요",
+      "upload": "소재 추가",
+      "mention": "소재 참조",
+      "removeRef": "참조 제거",
+      "enhance": "프롬프트 향상",
+      "creditHint": "예상 크레딧 소모",
+      "more": "더보기",
+      "presets": "프리셋 프롬프트",
+      "seedOptional": "선택",
+      "camera": "카메라 무브",
+      "cameraHint": "천천히 푸시인, 가벼운 오빗",
+      "styleLibrary": "스타일 라이브러리",
+      "styleSearch": "스타일 검색",
+      "modelSelect": "모델 선택",
+      "styleCats": {
+        "all": "전체",
+        "live": "실사",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "styles": {
+        "custom": "커스텀 스타일 프롬프트",
+        "cyberpunk": "사이버펑크 디지털 일러스트",
+        "retroAtompunk": "레트로 SF 아톰펑크",
+        "palaceIntrigue": "궁중 암투 차가운 톤",
+        "domesticSuspense": "국산 서스펜스 쿨톤",
+        "ancientIdol": "고전극 미학 소프트 라이트",
+        "japaneseYouth": "일본 청춘 필름",
+        "koreanDrama": "한드 도시 소프트 라이트",
+        "wuxia": "무협 리얼 포토",
+        "ninetiesMovie": "90년대 리얼 영화",
+        "retroHollywood": "아메리칸 레트로 할리우드",
+        "neonCyber": "네온 사이버 영화"
+      },
+      "models": {
+        "fastVip": "2.0 Fast VIP",
+        "fastVipFull": "Seedance 2.0 Fast VIP",
+        "fastVipDesc": "초고속 추론, 회원 전용. 음/영/문/이미지 참조 가능",
+        "vip": "2.0 VIP",
+        "vipFull": "Seedance 2.0 VIP",
+        "vipDesc": "풀 멀티모달, 회원 전용. 음/영/문/이미지 참조 가능",
+        "mini": "2.0 Mini",
+        "miniFull": "Seedance 2.0 Mini",
+        "miniDesc": "경량 생성. 480P·720P 지원"
+      },
+      "ratios": {
+        "auto": "자동",
+        "landscape": "16:9 (가로)",
+        "cinema": "21:9 (시네마)",
+        "portrait": "9:16 (세로)"
+      },
+      "refModes": {
+        "full": "전체 참조",
+        "subject": "피사체 참조",
+        "frames": "첫·끝 프레임"
+      },
+      "utils": {
+        "expand": "확대"
       }
     }
   },

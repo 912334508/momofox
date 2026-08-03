@@ -5,9 +5,10 @@ import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import {
   imageConfigFromData,
+  propConfigFromData,
 } from '@/canvas/workflow'
 import { defaultSizeFor } from '@/types/canvas'
-import type { CanvasNodeData } from '@/types/canvas'
+import type { CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
 
 const props = defineProps<{
   id: string
@@ -26,18 +27,27 @@ type CanvasBridge = {
 const bridge = inject<CanvasBridge | null>('ffCanvas', null)
 const { t } = useI18n()
 
-const DEFAULT_SIZE = defaultSizeFor('image')
+const nodeKind = computed<CanvasNodeKind>(() =>
+  props.type === 'prop' ? 'prop' : 'image',
+)
+const DEFAULT_SIZE = computed(() => defaultSizeFor(nodeKind.value))
 
 const isActive = computed(
   () => props.selected === true || bridge?.selectedNodeId.value === props.id,
 )
 
-/** 只认 ImageNodeConfig 契约字段 */
-const config = computed(() => imageConfigFromData(props.data))
+/** 只认 Image / Prop 契约字段 */
+const config = computed(() =>
+  nodeKind.value === 'prop'
+    ? propConfigFromData(props.data)
+    : imageConfigFromData(props.data),
+)
 const imageUrl = computed(() => config.value.mediaUrl || config.value.thumbUrl || '')
 const hasImage = computed(() => !!imageUrl.value)
-const nodeWidth = computed(() => props.data.width ?? DEFAULT_SIZE.width)
-const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.height)
+const nodeWidth = computed(() => props.data.width ?? DEFAULT_SIZE.value.width)
+const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.value.height)
+const kindIcon = computed(() => (nodeKind.value === 'prop' ? 'star' : 'imageFrame'))
+const kindLabel = computed(() => t(`canvas.kind.${nodeKind.value}`))
 
 const fullscreen = ref(false)
 
@@ -60,7 +70,7 @@ onBeforeUnmount(() => {
 <template>
   <CanvasNodeShell
     :id="id"
-    kind="image"
+    :kind="nodeKind"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"
@@ -70,8 +80,8 @@ onBeforeUnmount(() => {
   >
     <template #header>
       <div class="ff-image-label">
-        <NavIcon name="imageFrame" />
-        <span>{{ t('canvas.kind.image') }}</span>
+        <NavIcon :name="kindIcon" />
+        <span>{{ kindLabel }}</span>
         <span v-if="config.status === 'running'" class="ff-image-status">
           {{ t('canvas.generating') }}
         </span>
@@ -93,7 +103,7 @@ onBeforeUnmount(() => {
       >
         <img v-if="hasImage" :src="imageUrl" :alt="config.title || ''" />
         <div v-else class="ff-image-empty" aria-hidden="true">
-          <NavIcon name="imageFrame" />
+          <NavIcon :name="kindIcon" />
         </div>
         <button
           v-if="hasImage"

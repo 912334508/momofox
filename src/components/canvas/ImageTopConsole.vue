@@ -7,11 +7,19 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import ImageCropPanel from '@/components/canvas/edit/ImageCropPanel.vue'
+import ImageInpaintPanel from '@/components/canvas/edit/ImageInpaintPanel.vue'
+import ImageLightingPanel from '@/components/canvas/edit/ImageLightingPanel.vue'
+import ImageLensPanel from '@/components/canvas/edit/ImageLensPanel.vue'
 import { CANVAS_FLOAT_GAP } from '@/canvas/floatLayout'
 import { useNodeFloatAnchor } from '@/canvas/useNodeFloatAnchor'
-import { imageConfigFromData, imageConfigToDataPatch } from '@/canvas/workflow'
+import { imageConfigFromData, imageConfigToDataPatch, propConfigFromData } from '@/canvas/workflow'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
-import type { CanvasFlowNode } from '@/types/canvas'
+import type { ImageCropPayload } from '@/canvas/crop'
+import type { ImageInpaintPayload } from '@/canvas/inpaint'
+import type { ImageLightingPayload } from '@/canvas/lighting'
+import type { ImageLensPayload } from '@/canvas/lens'
+import type { CanvasFlowNode, CanvasNodeKind } from '@/types/canvas'
 
 const props = defineProps<{
   node: CanvasFlowNode
@@ -24,6 +32,10 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const moreOpen = ref(false)
 const moreRoot = ref<HTMLElement | null>(null)
 const fullscreen = ref(false)
+const cropOpen = ref(false)
+const inpaintOpen = ref(false)
+const lightingOpen = ref(false)
+const lensOpen = ref(false)
 let objectUrl: string | null = null
 
 type ToolItem = { id: string; icon: string; badge?: boolean }
@@ -45,7 +57,14 @@ const utilItems = [
   { id: 'expand', icon: 'expand' },
 ] as const
 
-const config = computed(() => imageConfigFromData(props.node.data))
+const nodeKind = computed<CanvasNodeKind>(() =>
+  props.node.type === 'prop' ? 'prop' : 'image',
+)
+const config = computed(() =>
+  nodeKind.value === 'prop'
+    ? propConfigFromData(props.node.data)
+    : imageConfigFromData(props.node.data),
+)
 const imageUrl = computed(() => config.value.mediaUrl || config.value.thumbUrl || '')
 const hasImage = computed(() => !!imageUrl.value)
 const nodeId = computed(() => props.node.id)
@@ -54,7 +73,7 @@ const { anchor } = useNodeFloatAnchor({
   nodeId,
   enabled: computed(() => true),
   side: 'above',
-  hideWhenMasks: ['.ff-image-fs-mask'],
+  hideWhenMasks: ['.ff-image-fs-mask', '.ff-crop-mask', '.ff-inpaint-mask', '.ff-lighting-mask', '.ff-lens-mask'],
   extraDeps: hasImage,
 })
 
@@ -123,8 +142,47 @@ function onUtil(id: string) {
   window.alert(t('canvas.imageConsole.comingSoon'))
 }
 
-function onTool(_id: string) {
+function onTool(id: string) {
+  if (id === 'crop') {
+    if (!hasImage.value) return
+    cropOpen.value = true
+    return
+  }
+  if (id === 'inpaint') {
+    if (!hasImage.value) return
+    inpaintOpen.value = true
+    return
+  }
+  if (id === 'lighting') {
+    lightingOpen.value = true
+    return
+  }
+  if (id === 'lens') {
+    lensOpen.value = true
+    return
+  }
   window.alert(t('canvas.imageConsole.comingSoon'))
+}
+
+function onCropApply(payload: ImageCropPayload) {
+  patch({
+    mediaUrl: payload.croppedImageUrl,
+    thumbUrl: payload.croppedImageUrl,
+    ratio: payload.ratio === 'free' ? config.value.ratio : payload.ratio,
+    status: 'ready',
+  })
+}
+
+function onInpaintGenerate(payload: ImageInpaintPayload) {
+  console.log('[canvas inpaint]', payload)
+}
+
+function onLightingGenerate(payload: ImageLightingPayload) {
+  console.log('[canvas lighting]', payload)
+}
+
+function onLensGenerate(payload: ImageLensPayload) {
+  console.log('[canvas lens]', payload)
 }
 
 function onDocPointerDown(ev: PointerEvent) {
@@ -162,6 +220,7 @@ onBeforeUnmount(() => {
           type="button"
           class="ff-console-tool"
           :title="t(`canvas.imageConsole.tools.${item.id}`)"
+          :disabled="(item.id === 'inpaint' || item.id === 'crop') && !hasImage"
           @click="onTool(item.id)"
         >
           <span class="ff-tool-icon-wrap">
@@ -234,6 +293,38 @@ onBeforeUnmount(() => {
       <img class="ff-image-fs-img" :src="imageUrl" :alt="config.title || ''" />
     </div>
   </Teleport>
+
+  <ImageCropPanel
+    :open="cropOpen"
+    :node-id="node.id"
+    :image-url="imageUrl"
+    @close="cropOpen = false"
+    @apply="onCropApply"
+  />
+  <ImageInpaintPanel
+    :open="inpaintOpen"
+    :node-id="node.id"
+    :node-kind="nodeKind"
+    :image-url="imageUrl"
+    :initial-prompt="config.prompt"
+    :initial-model="config.model"
+    @close="inpaintOpen = false"
+    @generate="onInpaintGenerate"
+  />
+  <ImageLightingPanel
+    :open="lightingOpen"
+    :node-id="node.id"
+    :image-url="imageUrl"
+    @close="lightingOpen = false"
+    @generate="onLightingGenerate"
+  />
+  <ImageLensPanel
+    :open="lensOpen"
+    :node-id="node.id"
+    :image-url="imageUrl"
+    @close="lensOpen = false"
+    @generate="onLensGenerate"
+  />
 </template>
 
 <style scoped>
@@ -293,10 +384,17 @@ onBeforeUnmount(() => {
 :root[data-theme='dark'] .ff-console-tool {
   color: #e4e4e7;
 }
-.ff-console-tool:hover {
+.ff-console-tool:hover:not(:disabled) {
   background: #f4f4f5;
 }
-:root[data-theme='dark'] .ff-console-tool:hover {
+.ff-console-tool:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ff-console-tool:disabled:hover {
+  background: transparent;
+}
+:root[data-theme='dark'] .ff-console-tool:hover:not(:disabled) {
   background: #2a3140;
 }
 .ff-tool-icon-wrap {

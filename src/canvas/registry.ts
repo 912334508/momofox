@@ -18,6 +18,8 @@ import { markRaw, type Component } from 'vue'
 import MediaNode from '@/components/canvas/MediaNode.vue'
 import TextNode from '@/components/canvas/TextNode.vue'
 import ImageNode from '@/components/canvas/ImageNode.vue'
+import AssetGroupNode from '@/components/canvas/AssetGroupNode.vue'
+import AssetCategoryNode from '@/components/canvas/AssetCategoryNode.vue'
 import TextEditPanel from '@/components/canvas/edit/TextEditPanel.vue'
 import ImageEditPanel from '@/components/canvas/edit/ImageEditPanel.vue'
 import ImageTopConsole from '@/components/canvas/ImageTopConsole.vue'
@@ -26,10 +28,18 @@ import CharacterTopConsole from '@/components/canvas/CharacterTopConsole.vue'
 import SceneEditPanel from '@/components/canvas/edit/SceneEditPanel.vue'
 import SceneTopConsole from '@/components/canvas/SceneTopConsole.vue'
 import PromptEditPanel from '@/components/canvas/edit/PromptEditPanel.vue'
-import type { CanvasModelOption, CanvasNodeKind } from '@/types/canvas'
+import VideoEditPanel from '@/components/canvas/edit/VideoEditPanel.vue'
+import type { CanvasModelOption, CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
 import { CANVAS_DEFAULT_MODELS } from '@/types/canvas'
 
 export type CanvasPortSide = 'ref' | 'out'
+
+export interface CanvasPortActionItem {
+  id: string
+  labelKey: string
+  icon: string
+  disabled?: boolean
+}
 
 export interface CanvasQuickAddMeta {
   /** NavIcon name */
@@ -62,11 +72,19 @@ export interface CanvasNodeDefinition {
   canGenerate: boolean
   refMenu: readonly CanvasNodeKind[]
   outMenu: readonly CanvasNodeKind[]
+  /** 数据驱动节点可按自身 payload 动态提供标准节点菜单 */
+  resolveRefMenu?: (data: CanvasNodeData) => readonly CanvasNodeKind[]
+  resolveOutMenu?: (data: CanvasNodeData) => readonly CanvasNodeKind[]
+  /** 非“新建某 kind”的端口动作，同样接入点击 + 与拖线到空白菜单 */
+  refActions?: readonly CanvasPortActionItem[]
+  outActions?: readonly CanvasPortActionItem[]
 }
 
 const media = markRaw(MediaNode)
 const text = markRaw(TextNode)
 const image = markRaw(ImageNode)
+const assetGroup = markRaw(AssetGroupNode)
+const assetCategory = markRaw(AssetCategoryNode)
 /** 编辑栏 / 操作栏不进 Vue Flow 响应式节点，勿 markRaw 成「空壳」以免 <component :is> 解析失败 */
 const textEdit = TextEditPanel
 const imageEdit = ImageEditPanel
@@ -76,6 +94,7 @@ const characterTop = CharacterTopConsole
 const sceneEdit = SceneEditPanel
 const sceneTop = SceneTopConsole
 const promptEdit = PromptEditPanel
+const videoEdit = VideoEditPanel
 
 /**
  * 单一真相源：Vue Flow nodeTypes、空态 QuickAdd、添加面板、端口菜单、编辑栏均由此派生。
@@ -92,8 +111,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.character,
     canGenerate: true,
-    refMenu: ['text', 'image', 'character'],
-    outMenu: ['image', 'video', 'audio', 'character'],
+    refMenu: ['text', 'image', 'prop', 'character', 'script'],
+    outMenu: ['image', 'prop', 'video', 'audio', 'character'],
   },
   {
     kind: 'scene',
@@ -105,8 +124,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.scene,
     canGenerate: true,
-    refMenu: ['text', 'image', 'scene'],
-    outMenu: ['image', 'video', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'scene', 'script'],
+    outMenu: ['image', 'prop', 'video', 'scene'],
   },
   {
     kind: 'director3d',
@@ -123,13 +142,13 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'video',
     component: media,
-    editPanel: promptEdit,
+    editPanel: videoEdit,
     topConsole: null,
     quickAdd: { icon: 'videoPlay', order: 40, enabled: true },
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.video,
     canGenerate: true,
-    refMenu: ['text', 'image', 'video', 'audio', 'character', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
     outMenu: ['video'],
   },
   {
@@ -142,8 +161,21 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.image,
     canGenerate: true,
-    refMenu: ['text', 'image', 'character', 'scene'],
-    outMenu: ['image', 'video', 'audio', 'character', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'character', 'scene'],
+    outMenu: ['image', 'prop', 'video', 'audio', 'character', 'scene'],
+  },
+  {
+    kind: 'prop',
+    component: image,
+    editPanel: imageEdit,
+    topConsole: imageTop,
+    fullscreenMaskClass: 'ff-image-fs-mask',
+    quickAdd: { icon: 'star', order: 52, enabled: true },
+    inAddPanel: true,
+    models: CANVAS_DEFAULT_MODELS.prop,
+    canGenerate: true,
+    refMenu: ['text', 'image', 'prop', 'character', 'scene', 'script'],
+    outMenu: ['image', 'prop', 'video', 'audio', 'character', 'scene'],
   },
   {
     kind: 'text',
@@ -155,8 +187,70 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.text,
     canGenerate: true,
-    refMenu: ['text', 'image'],
-    outMenu: ['text', 'image', 'video', 'audio', 'character', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'script'],
+    outMenu: ['text', 'script', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
+  },
+  {
+    kind: 'script',
+    component: text,
+    editPanel: textEdit,
+    topConsole: null,
+    fullscreenMaskClass: 'ff-text-fs-mask',
+    quickAdd: { icon: 'script', order: 55, enabled: true },
+    inAddPanel: true,
+    models: CANVAS_DEFAULT_MODELS.script,
+    canGenerate: true,
+    refMenu: ['text'],
+    outMenu: [],
+    outActions: [
+      {
+        id: 'scriptAiDecompose',
+        labelKey: 'canvas.scriptAssets.aiDecompose',
+        icon: 'sparkle',
+      },
+      {
+        id: 'scriptAssetGroup',
+        labelKey: 'canvas.scriptAssets.assetGroup',
+        icon: 'layers',
+      },
+      {
+        id: 'scriptStoryboard',
+        labelKey: 'canvas.scriptAssets.storyboard',
+        icon: 'storyboard',
+        disabled: true,
+      },
+    ],
+  },
+  {
+    kind: 'assetGroup',
+    component: assetGroup,
+    editPanel: null,
+    topConsole: null,
+    quickAdd: { icon: 'layers', order: 56, enabled: false },
+    inAddPanel: false,
+    models: CANVAS_DEFAULT_MODELS.assetGroup,
+    canGenerate: false,
+    refMenu: ['script'],
+    outMenu: [],
+  },
+  {
+    kind: 'assetCategory',
+    component: assetCategory,
+    editPanel: null,
+    topConsole: null,
+    quickAdd: { icon: 'layers', order: 57, enabled: false },
+    inAddPanel: false,
+    models: CANVAS_DEFAULT_MODELS.assetCategory,
+    canGenerate: false,
+    refMenu: ['script'],
+    outMenu: [],
+    resolveOutMenu: (data) => {
+      const category = data.assetCategory
+      if (!category) return []
+      return category.outputNodeKinds?.length
+        ? category.outputNodeKinds
+        : [category.defaultNodeKind]
+    },
   },
   {
     kind: 'audio',
@@ -167,7 +261,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.audio,
     canGenerate: true,
-    refMenu: ['text', 'image', 'audio', 'character'],
+    refMenu: ['text', 'image', 'prop', 'audio', 'character'],
     outMenu: ['audio', 'video'],
   },
 ] as const
@@ -215,16 +309,40 @@ export function canGenerateKind(kind: CanvasNodeKind): boolean {
 export function getPortMenu(
   kind: CanvasNodeKind,
   side: CanvasPortSide,
+  data?: CanvasNodeData,
 ): readonly CanvasNodeKind[] {
   const def = getNodeDefinition(kind)
   if (!def) return []
-  return side === 'ref' ? def.refMenu : def.outMenu
+  const base = side === 'ref' ? def.refMenu : def.outMenu
+  const resolver = side === 'ref' ? def.resolveRefMenu : def.resolveOutMenu
+  const dynamic = data && resolver ? resolver(data) : []
+  return dynamic.length ? [...new Set([...base, ...dynamic])] : base
+}
+
+export function getPortActions(
+  kind: CanvasNodeKind,
+  side: CanvasPortSide,
+): readonly CanvasPortActionItem[] {
+  const def = getNodeDefinition(kind)
+  if (!def) return []
+  return side === 'ref' ? (def.refActions ?? []) : (def.outActions ?? [])
 }
 
 export function canConnectKinds(
   sourceKind: CanvasNodeKind,
   targetKind: CanvasNodeKind,
+  sourceData?: CanvasNodeData,
 ): boolean {
+  if (sourceKind === 'assetCategory') {
+    const category = sourceData?.assetCategory
+    if (category) {
+      const allowed = category.outputNodeKinds?.length
+        ? category.outputNodeKinds
+        : [category.defaultNodeKind]
+      return allowed.includes(targetKind)
+    }
+    return ['character', 'scene', 'image', 'prop', 'video', 'audio'].includes(targetKind)
+  }
   return getPortMenu(targetKind, 'ref').includes(sourceKind)
 }
 

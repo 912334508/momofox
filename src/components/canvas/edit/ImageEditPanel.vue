@@ -8,9 +8,9 @@ import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import EditBarShell from '@/components/canvas/edit/EditBarShell.vue'
 import { getNodeDefinition } from '@/canvas/registry'
-import { imageConfigFromData, imageConfigToDataPatch } from '@/canvas/workflow'
+import { imageConfigFromData, imageConfigToDataPatch, propConfigFromData } from '@/canvas/workflow'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
-import type { CanvasFlowNode } from '@/types/canvas'
+import type { CanvasFlowNode, CanvasNodeKind } from '@/types/canvas'
 
 const IMAGE_STYLES = [
   'cyberpunk',
@@ -33,8 +33,15 @@ const props = defineProps<{
 
 const bridge = inject<FfCanvasBridge | null>(FF_CANVAS_KEY, null)
 const { t } = useI18n()
-const models = computed(() => getNodeDefinition('image')?.models ?? [])
-const config = computed(() => imageConfigFromData(props.node.data))
+const nodeKind = computed<CanvasNodeKind>(() =>
+  props.node.type === 'prop' ? 'prop' : 'image',
+)
+const models = computed(() => getNodeDefinition(nodeKind.value)?.models ?? [])
+const config = computed(() =>
+  nodeKind.value === 'prop'
+    ? propConfigFromData(props.node.data)
+    : imageConfigFromData(props.node.data),
+)
 const styleValue = computed(() => config.value.styleLabel || IMAGE_STYLES[0])
 const ratioValue = computed(() => config.value.ratio || '16:9')
 const refUrl = computed(() => config.value.mediaUrl || config.value.thumbUrl || '')
@@ -62,10 +69,10 @@ function onGenerate() {
 <template>
   <EditBarShell
     :node-id="node.id"
-    kind="image"
+    :kind="nodeKind"
     :enabled="true"
     frame-class="is-image"
-    :hide-when-masks="['.ff-text-fs-mask', '.ff-image-fs-mask']"
+    :hide-when-masks="['.ff-text-fs-mask', '.ff-image-fs-mask', '.ff-crop-mask', '.ff-inpaint-mask']"
   >
     <template #default="{ promptHeight }">
       <div class="ff-edit-top">

@@ -44,9 +44,17 @@ export function dataToConfig(type: CanvasNodeKind, data: CanvasNodeData): Workfl
     cardColor: data.cardColor,
     ratio: data.ratio,
     duration: data.duration,
+    resolution: data.resolution,
+    refMode: data.refMode,
+    seed: data.seed,
     styleLabel: data.styleLabel,
     mediaUrl: data.mediaUrl,
     thumbUrl: data.thumbUrl,
+    categories: data.assetCategories,
+    entities: data.assetEntities,
+    activeCategoryId: data.activeAssetCategoryId,
+    assetStatus: data.scriptAssetStatus,
+    category: data.assetCategory,
   })
 }
 
@@ -74,7 +82,25 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         textStyle: config.textStyle,
         cardColor: config.cardColor,
       }
+    case 'script':
+      return {
+        ...shared,
+        prompt: config.prompt,
+        bodyText: config.bodyText,
+        textStyle: config.textStyle,
+        cardColor: config.cardColor,
+        scriptAssetStatus: config.assetStatus,
+      }
     case 'image':
+      return {
+        ...shared,
+        prompt: config.prompt,
+        ratio: config.ratio,
+        styleLabel: config.styleLabel,
+        mediaUrl: config.mediaUrl,
+        thumbUrl: config.thumbUrl,
+      }
+    case 'prop':
       return {
         ...shared,
         prompt: config.prompt,
@@ -89,6 +115,10 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         prompt: config.prompt,
         ratio: config.ratio,
         duration: config.duration,
+        resolution: config.resolution,
+        refMode: config.refMode,
+        seed: config.seed,
+        styleLabel: config.styleLabel,
         mediaUrl: config.mediaUrl,
         thumbUrl: config.thumbUrl,
       }
@@ -97,6 +127,18 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         ...shared,
         prompt: config.prompt,
         mediaUrl: config.mediaUrl,
+      }
+    case 'assetGroup':
+      return {
+        ...shared,
+        assetCategories: config.categories,
+        assetEntities: config.entities,
+        activeAssetCategoryId: config.activeCategoryId,
+      }
+    case 'assetCategory':
+      return {
+        ...shared,
+        assetCategory: config.category,
       }
     default:
       return {

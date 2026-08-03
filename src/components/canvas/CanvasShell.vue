@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted } from 'vue'
 import CanvasTopBar from '@/components/canvas/CanvasTopBar.vue'
 import CanvasLeftRail from '@/components/canvas/CanvasLeftRail.vue'
 import CanvasBottomBar from '@/components/canvas/CanvasBottomBar.vue'
@@ -18,6 +19,25 @@ function onAssets() {
 function onHelp() {
   /* stub: 帮助中心 */
 }
+
+function preventPageWheelZoom(event: WheelEvent) {
+  if (event.ctrlKey || event.metaKey) event.preventDefault()
+}
+
+function preventPageKeyboardZoom(event: KeyboardEvent) {
+  if (!(event.ctrlKey || event.metaKey)) return
+  if (['+', '=', '-', '_', '0'].includes(event.key)) event.preventDefault()
+}
+
+onMounted(() => {
+  window.addEventListener('wheel', preventPageWheelZoom, { passive: false, capture: true })
+  window.addEventListener('keydown', preventPageKeyboardZoom)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('wheel', preventPageWheelZoom, true)
+  window.removeEventListener('keydown', preventPageKeyboardZoom)
+})
 </script>
 
 <template>

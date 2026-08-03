@@ -1,4 +1,4 @@
-import type { ImageNodeConfig } from '@/canvas/workflow/types'
+import type { ImageNodeConfig, PropNodeConfig } from '@/canvas/workflow/types'
 import type { EngineRunContext, EngineRunResult, NodeExecutor } from '@/canvas/engine/types'
 
 function delay(ms: number) {
@@ -6,14 +6,14 @@ function delay(ms: number) {
 }
 
 /**
- * ImageExecutor（mock）：读 ImageNodeConfig + 上游 refs，返回假图 URL。
+ * ImageExecutor（mock）：读 Image/Prop config + 上游 refs，返回假图 URL。
  * 真实模型 Adapter 后续再换，不改 runNode 主流程。
  */
 export const executeImage: NodeExecutor = async (
   ctx: EngineRunContext,
 ): Promise<EngineRunResult> => {
   await delay(900)
-  const config = ctx.config as ImageNodeConfig
+  const config = ctx.config as ImageNodeConfig | PropNodeConfig
   const refHint = ctx.incoming
     .map((r) => r.mediaUrl || r.prompt || r.title)
     .filter(Boolean)

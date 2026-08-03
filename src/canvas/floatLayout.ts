@@ -12,12 +12,14 @@ export const EDIT_BAR_DEFAULT_W = 480
 export const EDIT_BAR_DEFAULT_H = 88
 export const EDIT_BAR_MIN_W = 300
 export const EDIT_BAR_MIN_H = 56
-export const EDIT_BAR_MAX_W = 800
+export const EDIT_BAR_MAX_W = 960
 export const EDIT_BAR_MAX_H = 360
 
 /** 按 kind 覆盖默认编辑栏尺寸（图片栏更宽更高，对齐参考图） */
 const EDIT_BAR_KIND_DEFAULTS: Record<string, { width: number; height: number }> = {
   image: { width: 580, height: 120 },
+  prop: { width: 580, height: 120 },
+  video: { width: 880, height: 128 },
   character: { width: 760, height: 112 },
   scene: { width: 760, height: 112 },
 }
