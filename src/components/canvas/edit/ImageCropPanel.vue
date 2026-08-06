@@ -340,6 +340,7 @@ onBeforeUnmount(() => {
                 v-for="item in IMAGE_CROP_RATIOS"
                 :key="item"
                 type="button"
+                class="ff-action-chip"
                 :class="{ active: ratio === item }"
                 @click="applyRatio(item)"
               >
@@ -359,7 +360,7 @@ onBeforeUnmount(() => {
                 :disabled="applying || !imageUrl"
                 @click="onApply"
               >
-                <NavIcon v-if="!applying" name="check" />
+                <NavIcon v-if="!applying" name="sendUp" />
                 {{ applying ? t('canvas.crop.applying') : t('canvas.crop.apply') }}
               </button>
             </div>
@@ -584,22 +585,11 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
-.ff-ratio-grid button {
+.ff-ratio-grid .ff-action-chip {
+  width: 100%;
   height: 42px;
-  border: 1px solid #e1e4ea;
   border-radius: 11px;
-  background: #fff;
-  color: #667085;
   font-size: 13px;
-  cursor: pointer;
-}
-.ff-ratio-grid button:hover {
-  background: #f5f5f7;
-}
-.ff-ratio-grid button.active {
-  border-color: #18181b;
-  background: #18181b;
-  color: #fff;
 }
 .ff-crop-help {
   margin: 14px 2px 0;
@@ -641,18 +631,26 @@ onBeforeUnmount(() => {
   background: #f4f4f5;
 }
 .ff-crop-apply {
-  min-width: 86px;
-  padding: 0 14px;
+  min-width: 110px;
+  padding: 0 16px;
   border: 0;
-  background: #18181b;
+  border-radius: 999px;
+  background: var(--ff-action-bg);
   color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 20px var(--ff-action-shadow);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 .ff-crop-apply:hover:not(:disabled) {
-  background: #27272a;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
 }
 .ff-crop-apply:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  filter: none;
 }
 .ff-crop-head :deep(.icon),
 .ff-crop-reset :deep(.icon),
@@ -671,6 +669,10 @@ onBeforeUnmount(() => {
   stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.ff-crop-apply :deep(svg) {
+  stroke: #fff;
+  stroke-width: 2.1;
 }
 :root[data-theme='dark'] .ff-crop-panel {
   border-color: #4b5568;
@@ -692,25 +694,26 @@ onBeforeUnmount(() => {
   border-color: #3f4654;
   background: #1e2330;
 }
-:root[data-theme='dark'] .ff-ratio-grid button {
+:root[data-theme='dark'] .ff-ratio-grid .ff-action-chip {
   border-color: #4b5568;
   background: #252b38;
   color: #d4d4d8;
 }
-:root[data-theme='dark'] .ff-ratio-grid button:hover {
+:root[data-theme='dark'] .ff-ratio-grid .ff-action-chip:hover:not(.active) {
   background: #343b4d;
+  color: #e4e4e7;
 }
-:root[data-theme='dark'] .ff-ratio-grid button.active {
-  border-color: #f4f4f5;
-  background: #f4f4f5;
-  color: #18181b;
+:root[data-theme='dark'] .ff-ratio-grid .ff-action-chip.active {
+  border-color: transparent;
+  background: var(--ff-action-bg);
+  color: #fff;
 }
 :root[data-theme='dark'] .ff-crop-reset {
   color: #d4d4d8;
 }
 :root[data-theme='dark'] .ff-crop-apply {
-  background: #f4f4f5;
-  color: #18181b;
+  background: var(--ff-action-bg);
+  color: #fff;
 }
 @media (max-width: 720px) {
   .ff-crop-body {

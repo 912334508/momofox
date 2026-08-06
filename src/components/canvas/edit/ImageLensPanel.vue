@@ -345,11 +345,14 @@ function onGenerate() {
             <NavIcon name="rotate" />
             {{ t('canvas.lens.reset') }}
           </button>
-          <div>
-            <span class="ff-lens-cost">✦ {{ LENS_CREDIT_COST }}</span>
+          <div class="ff-lens-actions">
+            <span class="ff-action-credit" :title="t('canvas.imageConsole.creditHint')">
+              <i class="ff-action-credit-gem" aria-hidden="true" />
+              {{ LENS_CREDIT_COST }}
+            </span>
             <button
               type="button"
-              class="ff-lens-send"
+              class="ff-action-send"
               :disabled="!imageUrl"
               :title="t('canvas.generate')"
               @click="onGenerate"
@@ -423,15 +426,13 @@ function onGenerate() {
   background: #f4f4f5;
 }
 .ff-lens-close :deep(.icon),
-.ff-lens-reset :deep(.icon),
-.ff-lens-send :deep(.icon) {
+.ff-lens-reset :deep(.icon) {
   width: 16px;
   height: 16px;
   display: inline-flex;
 }
 .ff-lens-close :deep(svg),
-.ff-lens-reset :deep(svg),
-.ff-lens-send :deep(svg) {
+.ff-lens-reset :deep(svg) {
   width: 100%;
   height: 100%;
   fill: none;
@@ -635,7 +636,7 @@ function onGenerate() {
   top: 9px;
   height: 7px;
   border-radius: 999px;
-  background: #b9a0f5;
+  background: var(--ff-action-bg);
 }
 .ff-range-wrap input {
   position: absolute;
@@ -651,17 +652,18 @@ function onGenerate() {
   width: 18px;
   height: 18px;
   appearance: none;
-  border: none;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #09090b;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+  background: var(--nav-active-solid, #8b5cf6);
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-range-wrap input::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  border: none;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #09090b;
+  background: var(--nav-active-solid, #8b5cf6);
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-shot-segments {
   flex: 1;
@@ -675,9 +677,11 @@ function onGenerate() {
   border-radius: 999px;
   background: #f0f0f2;
   cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 .ff-shot-segments button.active {
-  background: #09090b;
+  background: var(--ff-action-bg);
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-lens-prompt > div {
   display: flex;
@@ -695,7 +699,8 @@ function onGenerate() {
   cursor: pointer;
 }
 .ff-lens-switch.on {
-  background: #7c3aed;
+  background: var(--ff-action-bg);
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-lens-switch i {
   position: absolute;
@@ -726,6 +731,10 @@ function onGenerate() {
   opacity: 0.45;
 }
 .ff-lens-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   padding: 10px 22px 17px;
 }
 .ff-lens-reset {
@@ -736,30 +745,10 @@ function onGenerate() {
   padding: 0 10px;
   border-radius: 9px;
 }
-.ff-lens-foot > div {
+.ff-lens-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-.ff-lens-cost {
-  color: #7c3aed;
-  font-size: 13px;
-  font-weight: 600;
-}
-.ff-lens-send {
-  width: 48px;
-  height: 44px;
-  border: none;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: #09090b;
-  color: #fff;
-  cursor: pointer;
-}
-.ff-lens-send:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  gap: 10px;
 }
 :root[data-theme='dark'] .ff-lens-close,
 :root[data-theme='dark'] .ff-lens-reset,
@@ -773,10 +762,10 @@ function onGenerate() {
 :root[data-theme='dark'] .ff-shot-segments button {
   background: #343b4d;
 }
-:root[data-theme='dark'] .ff-shot-segments button.active,
-:root[data-theme='dark'] .ff-lens-send {
-  background: #f4f4f5;
-  color: #18181b;
+:root[data-theme='dark'] .ff-shot-segments button.active {
+  background: var(--ff-action-bg);
+  color: #fff;
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 :root[data-theme='dark'] .ff-lens-prompt textarea {
   border-color: #4b5568;

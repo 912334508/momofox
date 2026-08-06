@@ -32,10 +32,11 @@ import {
   type CanvasPortSide,
 } from '@/canvas/registry'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
-import type {
-  CanvasIncomingRef,
-  CanvasNodeData,
-  CanvasNodeKind,
+import {
+  defaultSizeFor,
+  type CanvasIncomingRef,
+  type CanvasNodeData,
+  type CanvasNodeKind,
 } from '@/types/canvas'
 
 const FLOW_ID = 'filmflow-canvas'
@@ -350,11 +351,12 @@ provide(FF_CANVAS_KEY, {
     side: CanvasPortSide,
     kind: CanvasNodeKind,
     at?: { x: number; y: number },
+    dataPatch?: Partial<CanvasNodeData>,
   ) {
     const node =
       side === 'ref'
-        ? canvas.addParamUpstream(nodeId, kind, at)
-        : canvas.addParamDownstream(nodeId, kind, at)
+        ? canvas.addParamUpstream(nodeId, kind, at, dataPatch)
+        : canvas.addParamDownstream(nodeId, kind, at, dataPatch)
     if (node) {
       queueMicrotask(() => canvas.selectNode(node.id))
     }
@@ -669,8 +671,23 @@ onNodeDragStop((payload: NodeDragEvent) => {
   void canvas.persist({ flush: true })
 })
 
+/** 新建节点落在当前视口中心，避免平移后从原点落点导致“加了找不到” */
+function viewportCenterFlowPos(kind: CanvasNodeKind) {
+  const vp = viewport.value
+  const board = boardRef.value
+  if (!board || !vp) return undefined
+  const rect = board.getBoundingClientRect()
+  const center = clientToFlowPos(rect.left + rect.width / 2, rect.top + rect.height / 2)
+  const size = defaultSizeFor(kind)
+  // 轻微抖动，连续添加时不至于完全重叠
+  return {
+    x: center.x - size.width / 2 + (Math.random() - 0.5) * 48,
+    y: center.y - size.height / 2 + (Math.random() - 0.5) * 48,
+  }
+}
+
 function onAdd(kind: CanvasNodeKind) {
-  canvas.addNode(kind)
+  canvas.addNode(kind, viewportCenterFlowPos(kind))
   void canvas.persist()
 }
 

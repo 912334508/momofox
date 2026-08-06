@@ -45,6 +45,11 @@ async function onTitleBlur() {
 function onStyleClick() {
   /* stub: 风格库面板后续接入 */
 }
+
+function outputCanvasJson() {
+  const json = canvas.exportWorkflowJson()
+  console.log('[FilmFlow Canvas JSON]\n' + json)
+}
 </script>
 
 <template>
@@ -69,6 +74,15 @@ function onStyleClick() {
       </div>
     </div>
     <div class="ff-top-right">
+      <button
+        type="button"
+        class="ff-chip ff-output-json"
+        :title="t('canvas.outputJson')"
+        @click="outputCanvasJson"
+      >
+        <NavIcon name="fileText" />
+        <span>{{ t('canvas.outputJson') }}</span>
+      </button>
       <button type="button" class="ff-chip" @click="onStyleClick">
         <NavIcon name="style" />
         <span>{{ t('canvas.styleLibrary') }}</span>
@@ -190,6 +204,10 @@ function onStyleClick() {
 }
 .ff-chip:hover {
   background: var(--card);
+}
+.ff-output-json {
+  border-color: color-mix(in srgb, var(--nav-active-solid, #6366f1) 38%, var(--border));
+  color: var(--nav-active-solid, #6366f1);
 }
 .ff-chip :deep(.icon) {
   width: 14px;

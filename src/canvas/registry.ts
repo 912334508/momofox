@@ -29,6 +29,7 @@ import SceneEditPanel from '@/components/canvas/edit/SceneEditPanel.vue'
 import SceneTopConsole from '@/components/canvas/SceneTopConsole.vue'
 import PromptEditPanel from '@/components/canvas/edit/PromptEditPanel.vue'
 import VideoEditPanel from '@/components/canvas/edit/VideoEditPanel.vue'
+import VideoTopConsole from '@/components/canvas/VideoTopConsole.vue'
 import type { CanvasModelOption, CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
 import { CANVAS_DEFAULT_MODELS } from '@/types/canvas'
 
@@ -95,6 +96,7 @@ const sceneEdit = SceneEditPanel
 const sceneTop = SceneTopConsole
 const promptEdit = PromptEditPanel
 const videoEdit = VideoEditPanel
+const videoTop = VideoTopConsole
 
 /**
  * 单一真相源：Vue Flow nodeTypes、空态 QuickAdd、添加面板、端口菜单、编辑栏均由此派生。
@@ -112,7 +114,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     models: CANVAS_DEFAULT_MODELS.character,
     canGenerate: true,
     refMenu: ['text', 'image', 'prop', 'character', 'script'],
-    outMenu: ['image', 'prop', 'video', 'audio', 'character'],
+    outMenu: ['text', 'image', 'prop', 'video', 'audio', 'character'],
   },
   {
     kind: 'scene',
@@ -125,7 +127,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     models: CANVAS_DEFAULT_MODELS.scene,
     canGenerate: true,
     refMenu: ['text', 'image', 'prop', 'scene', 'script'],
-    outMenu: ['image', 'prop', 'video', 'scene'],
+    outMenu: ['text', 'image', 'prop', 'video', 'scene'],
   },
   {
     kind: 'director3d',
@@ -143,13 +145,14 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     kind: 'video',
     component: media,
     editPanel: videoEdit,
-    topConsole: null,
+    topConsole: videoTop,
+    fullscreenMaskClass: 'ff-video-fs-mask',
     quickAdd: { icon: 'videoPlay', order: 40, enabled: true },
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.video,
     canGenerate: true,
     refMenu: ['text', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
-    outMenu: ['video'],
+    outMenu: ['video', 'image', 'audio', 'text'],
   },
   {
     kind: 'image',
@@ -161,8 +164,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.image,
     canGenerate: true,
-    refMenu: ['text', 'image', 'prop', 'character', 'scene'],
-    outMenu: ['image', 'prop', 'video', 'audio', 'character', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'character', 'scene', 'video'],
+    outMenu: ['text', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
   },
   {
     kind: 'prop',
@@ -174,8 +177,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.prop,
     canGenerate: true,
-    refMenu: ['text', 'image', 'prop', 'character', 'scene', 'script'],
-    outMenu: ['image', 'prop', 'video', 'audio', 'character', 'scene'],
+    refMenu: ['text', 'image', 'prop', 'character', 'scene', 'script', 'video'],
+    outMenu: ['text', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
   },
   {
     kind: 'text',
@@ -187,7 +190,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.text,
     canGenerate: true,
-    refMenu: ['text', 'image', 'prop', 'script'],
+    /** 含 character / scene：解析结果可连到文本节点 */
+    refMenu: ['text', 'image', 'prop', 'character', 'scene', 'script', 'video'],
     outMenu: ['text', 'script', 'image', 'prop', 'video', 'audio', 'character', 'scene'],
   },
   {
@@ -261,7 +265,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     inAddPanel: true,
     models: CANVAS_DEFAULT_MODELS.audio,
     canGenerate: true,
-    refMenu: ['text', 'image', 'prop', 'audio', 'character'],
+    refMenu: ['text', 'image', 'prop', 'audio', 'character', 'video'],
     outMenu: ['audio', 'video'],
   },
 ] as const

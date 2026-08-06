@@ -47,6 +47,7 @@
     "savedLocal": "已保存到本地",
     "openChat": "对话模式",
     "addNode": "添加节点",
+    "outputJson": "输出 JSON",
     "mainNodes": "主节点",
     "fitView": "回到节点",
     "emptyHint": "当前视窗没有节点，可添加后开始创作",
@@ -122,6 +123,15 @@
       "director3d": "多视角导演控制台",
       "assetGroup": "角色、场景、道具与自定义资产",
       "assetCategory": "后台数据驱动的资产分类"
+    },
+    "sourceAction": {
+      "extractFrame": "抽帧",
+      "videoHd": "高清",
+      "videoClip": "截取",
+      "audioSplit": "音频分离",
+      "videoAnalyze": "视频解析",
+      "videoReshoot": "片段重拍",
+      "generate": "生成"
     },
     "scriptAssets": {
       "aiDecompose": "AI拆解资产",
@@ -201,6 +211,13 @@
       "presets": "预设",
       "enhance": "增强",
       "creditHint": "预计消耗积分",
+      "panoramaDialog": {
+        "title": "生成720°全景图",
+        "currentImage": "当前参考图",
+        "referenceImage": "参考图片",
+        "confirmPrompt": "确认引用当前图片生成全景图",
+        "generate": "生成全景图"
+      },
       "tools": {
         "panorama": "全景图",
         "lighting": "打光",
@@ -210,6 +227,11 @@
         "crop": "裁剪",
         "rotate": "旋转",
         "more": "更多"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "抠图",
+        "outpaint": "扩图"
       },
       "utils": {
         "edit": "编辑",
@@ -224,6 +246,127 @@
         "watercolor": "水彩手绘",
         "cinematic": "电影质感"
       }
+    },
+    "upscale": {
+      "title": "超分",
+      "subtitle": "提升当前图片清晰度",
+      "start": "开始超分"
+    },
+    "extractFrame": {
+      "title": "抽帧",
+      "subtitle": "截取视频帧并生成图片分支",
+      "frameSelect": "帧选择",
+      "submit": "发送",
+      "promptFrom": "从视频{mode}",
+      "play": "播放",
+      "pause": "暂停",
+      "scrub": "拖动进度选取帧",
+      "playerHint": "拖动进度条或播放后暂停，再选「截当前帧」发送",
+      "modes": {
+        "first": "截首帧",
+        "last": "截尾帧",
+        "current": "截当前帧"
+      }
+    },
+    "videoHd": {
+      "title": "高清",
+      "subtitle": "提升视频清晰度",
+      "version": "版本",
+      "resolution": "分辨率",
+      "submit": "发送",
+      "promptFrom": "高清 · {version} · {resolution}",
+      "versions": {
+        "fast": "快速版",
+        "standard": "标准版",
+        "cinema": "影院版"
+      },
+      "resolutions": {
+        "720p": "720p",
+        "1080p": "1080p",
+        "2k": "2k",
+        "4k": "4k"
+      }
+    },
+    "videoClip": {
+      "title": "截取",
+      "subtitle": "选择片段起止时间，发送后提交服务端剪辑",
+      "submit": "发送",
+      "play": "播放",
+      "pause": "暂停",
+      "playhead": "当前位置",
+      "hint": "拖动两侧把手调整选区，中间拖动整体平移；可试播选区",
+      "startHandle": "调整起点",
+      "endHandle": "调整终点",
+      "loadingStrip": "正在加载时间轴…",
+      "stripFallback": "时间轴预览不可用，仍可选择时间范围",
+      "promptFrom": "截取 {range}（{duration}）"
+    },
+    "audioSplit": {
+      "title": "音频分离",
+      "subtitle": "提取当前视频的音频",
+      "submit": "发送",
+      "resultTitle": "{name} · 音频",
+      "promptFrom": "自「{name}」分离的音频"
+    },
+    "videoAnalyze": {
+      "title": "视频解析",
+      "subtitle": "解析当前视频的创作文案",
+      "submit": "发送",
+      "resultTitle": "视频解析"
+    },
+    "videoReshoot": {
+      "title": "片段重拍",
+      "subtitle": "选择片段阶段并重写提示词，发送生成新视频",
+      "submit": "发送",
+      "play": "播放选区",
+      "pause": "暂停",
+      "rangeBadge": "选中区间",
+      "segmentHint": "拖动两端选择重拍区间，点击画面可试播",
+      "startHandle": "调整起点",
+      "endHandle": "调整终点",
+      "loadingStrip": "正在加载时间轴…",
+      "stripFallback": "时间轴预览不可用，仍可选择区间",
+      "promptPlaceholder": "描述你想要生成的短片内容，{'@'}引用素材",
+      "promptFrom": "片段重拍 {range}",
+      "style": "风格",
+      "cameras": {
+        "pushIn": "推进",
+        "pushInHint": "缓慢推进镜头",
+        "orbit": "环绕",
+        "orbitHint": "镜头轻微环绕",
+        "pullOut": "拉远",
+        "pullOutHint": "镜头缓慢拉远",
+        "pan": "横移",
+        "panHint": "平缓横移运镜",
+        "static": "固定",
+        "staticHint": "固定机位"
+      }
+    },
+    "analyze": {
+      "title": "图片解析",
+      "subtitle": "解析当前图片的创作文案",
+      "start": "开始解析"
+    },
+    "panoramaViewer": {
+      "title": "720° 全景",
+      "hint": "拖拽旋转视角 · 滚轮缩放",
+      "dblclickHint": "双击查看全景"
+    },
+    "cutout": {
+      "title": "抠图",
+      "subtitle": "提取当前图片主体",
+      "free": "限免",
+      "freeHint": "限时免费",
+      "start": "开始抠图"
+    },
+    "outpaint": {
+      "title": "扩图",
+      "originalRatio": "原比例",
+      "afterSize": "扩后 {w} × {h}",
+      "sourceSize": "原图 {w} × {h}",
+      "limitTip": "已达 {max}px 上限，无法继续扩图",
+      "resize": "拖动调整扩图画幅",
+      "generate": "生成扩图"
     },
     "lighting": {
       "title": "打光效果",
@@ -305,6 +448,24 @@
       "applying": "处理中...",
       "failed": "图片裁剪失败，请检查图片来源后重试"
     },
+    "rotate": {
+      "title": "旋转图片",
+      "subtitle": "左侧预览效果，右侧选择旋转或翻转方式",
+      "angle": "旋转角度",
+      "help": "确认后会生成新节点；正式环境将上传旋转后的图片到服务器保存。",
+      "noImage": "暂无图片",
+      "reset": "重置",
+      "apply": "确认旋转",
+      "applying": "处理中...",
+      "failed": "图片旋转失败，请检查图片来源后重试",
+      "actions": {
+        "left90": "向左90°",
+        "right90": "向右90°",
+        "rotate180": "旋转180°",
+        "flipHorizontal": "左右翻转",
+        "flipVertical": "上下翻转"
+      }
+    },
     "characterConsole": {
       "comingSoon": "功能即将上线",
       "promptPlaceholder": "描述角色外貌、服装、姿态与气质，{'@'}引用素材",
@@ -319,7 +480,6 @@
         "closeup": "角色特写图",
         "expressionGrid": "表情九宫格",
         "makeup": "妆容调节",
-        "expression": "表情调节",
         "portrait": "人像质感",
         "upscale": "超分",
         "crop": "裁剪",
@@ -343,6 +503,95 @@
         "cinematic": "电影质感"
       }
     },
+    "characterTools": {
+      "noImage": "暂无图片",
+      "modelSelect": "选择模型",
+      "threeView": {
+        "title": "生成角色三视图",
+        "generate": "生成三视图",
+        "resultTitle": "角色三视图"
+      },
+      "closeup": {
+        "title": "生成角色特写图",
+        "generate": "生成特写图",
+        "resultTitle": "角色特写图"
+      },
+      "expressionGrid": {
+        "title": "生成表情九宫格",
+        "generate": "生成九宫格",
+        "resultTitle": "表情九宫格"
+      }
+    },
+    "characterMakeup": {
+      "title": "妆容调节",
+      "current": "当前选择",
+      "custom": "自定义妆容",
+      "none": "未选择",
+      "modelSelect": "选择模型",
+      "generate": "生成图片 {n} 积分",
+      "resultTitle": "妆容调节",
+      "categories": {
+        "modern": "现代",
+        "costume": "古装",
+        "story": "剧情"
+      },
+      "styles": {
+        "commuteNude": "通勤裸妆",
+        "urbanElite": "都市精英",
+        "coolFashion": "冷感时尚",
+        "brightGlam": "明艳浓妆",
+        "hkRetro": "港风复古",
+        "freshBoy": "清爽少年",
+        "abstinentCeo": "禁欲总裁",
+        "tangLight": "唐风淡妆",
+        "hanElegant": "汉服雅韵",
+        "palaceCold": "宫廷冷艳",
+        "wuxiaHero": "武侠英气",
+        "campusCrush": "校园暗恋",
+        "rainyNight": "雨夜情绪",
+        "redCarpet": "红毯高光",
+        "cyberNeon": "赛博霓虹",
+        "custom": "自定义妆容"
+      }
+    },
+    "characterPortrait": {
+      "title": "人像质感",
+      "subtitle": "调整皮肤与成片质感，保持角色身份和画面内容不变",
+      "intensity": "调节强度",
+      "generate": "生成人像质感 {n} 积分",
+      "resultTitle": "人像质感",
+      "intensities": {
+        "light": "轻",
+        "standard": "标准",
+        "strong": "强"
+      },
+      "presets": {
+        "natural": {
+          "title": "自然真实",
+          "desc": "保留毛孔，减弱塑料感"
+        },
+        "clear": {
+          "title": "清透细腻",
+          "desc": "轻净瑕疵，保留自然纹理"
+        },
+        "matte": {
+          "title": "高级哑光",
+          "desc": "降低油光，保持立体层次"
+        },
+        "cream": {
+          "title": "柔润奶油",
+          "desc": "柔化高光，保留五官清晰"
+        },
+        "grain": {
+          "title": "电影颗粒",
+          "desc": "减弱数码锐感，增加细微颗粒"
+        },
+        "gritty": {
+          "title": "纪实粗粝",
+          "desc": "强化微纹理与真实细节"
+        }
+      }
+    },
     "sceneConsole": {
       "comingSoon": "功能即将上线",
       "promptPlaceholder": "描述你想要生成的场景画面，{'@'}引用素材",
@@ -353,7 +602,7 @@
       "enhance": "增强提示词",
       "creditHint": "预计消耗积分",
       "tools": {
-        "panorama720": "720°全景图",
+        "panorama": "720°全景图",
         "upscale": "超分",
         "crop": "裁剪",
         "rotate": "旋转",
@@ -378,6 +627,8 @@
     },
     "videoConsole": {
       "comingSoon": "功能即将上线",
+      "play": "播放",
+      "playerTitle": "视频播放",
       "promptPlaceholder": "描述你想要生成的短片内容，{'@'}引用素材",
       "upload": "添加素材",
       "mention": "引用素材",
@@ -434,7 +685,25 @@
         "subject": "参考主体",
         "frames": "首尾帧"
       },
+      "tools": {
+        "extractFrame": "抽帧",
+        "hd": "高清",
+        "clip": "截取",
+        "audioSplit": "音频分离",
+        "analyze": "解析",
+        "reshoot": "片段重拍",
+        "more": "更多"
+      },
+      "menu": {
+        "capcut": "去剪映编辑",
+        "removeSubtitle": "去字幕",
+        "extend": "向后延长",
+        "reverse": "倒放",
+        "speed": "倍速"
+      },
       "utils": {
+        "saveAsset": "存入项目",
+        "download": "下载",
         "expand": "展开"
       }
     }

@@ -173,13 +173,13 @@ function onGenerate() {
           >
             <NavIcon name="sparkle" />
           </button>
-          <span class="ff-cost" :title="t('canvas.imageConsole.creditHint')">
-            <i class="ff-cost-gem" aria-hidden="true" />
+          <span class="ff-action-credit" :title="t('canvas.imageConsole.creditHint')">
+            <i class="ff-action-credit-gem" aria-hidden="true" />
             + {{ creditCost }}
           </span>
           <button
             type="button"
-            class="ff-send"
+            class="ff-action-send"
             :disabled="generating"
             :title="t('canvas.generate')"
             @click="onGenerate"
@@ -357,54 +357,16 @@ function onGenerate() {
   gap: 4px;
   margin-left: auto;
 }
-.ff-cost {
-  font-size: 12px;
-  font-weight: 600;
-  color: #52525b;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 4px;
-}
-.ff-cost-gem {
-  width: 10px;
-  height: 10px;
-  background: linear-gradient(135deg, #a78bfa, #7c3aed);
-  transform: rotate(45deg);
-  border-radius: 1.5px;
-  display: inline-block;
-}
-.ff-send {
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 999px;
-  background: #71717a;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.ff-send:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.ff-send:not(:disabled):hover {
-  background: #52525b;
-}
 .ff-ico :deep(.icon),
 .ff-pill :deep(.icon),
-.ff-expand-hint :deep(.icon),
-.ff-send :deep(.icon) {
+.ff-expand-hint :deep(.icon) {
   width: 15px;
   height: 15px;
   display: inline-flex;
 }
 .ff-ico :deep(.icon svg),
 .ff-pill :deep(.icon svg),
-.ff-expand-hint :deep(.icon svg),
-.ff-send :deep(.icon svg) {
+.ff-expand-hint :deep(.icon svg) {
   width: 100%;
   height: 100%;
   fill: none;

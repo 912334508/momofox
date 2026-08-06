@@ -3,6 +3,8 @@ import { computed, inject, onBeforeUnmount, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import PanoramaFullscreen from '@/components/canvas/edit/PanoramaFullscreen.vue'
+import { isPanoramaMedia } from '@/canvas/panorama'
 import {
   imageConfigFromData,
   propConfigFromData,
@@ -44,22 +46,47 @@ const config = computed(() =>
 )
 const imageUrl = computed(() => config.value.mediaUrl || config.value.thumbUrl || '')
 const hasImage = computed(() => !!imageUrl.value)
+const isPanorama = computed(() => isPanoramaMedia(props.data))
 const nodeWidth = computed(() => props.data.width ?? DEFAULT_SIZE.value.width)
 const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.value.height)
 const kindIcon = computed(() => (nodeKind.value === 'prop' ? 'star' : 'imageFrame'))
 const kindLabel = computed(() => t(`canvas.kind.${nodeKind.value}`))
 
+/** 底部说明：优先来源功能，其次节点标题 */
+const footCaption = computed(() => {
+  const action = props.data.sourceAction
+  if (action) {
+    const key = `canvas.sourceAction.${action}`
+    const translated = t(key)
+    return translated === key ? action : translated
+  }
+  if (hasImage.value && config.value.title) return config.value.title
+  return ''
+})
+const showCaption = computed(() => !!footCaption.value)
+
 const fullscreen = ref(false)
+const panoramaOpen = ref(false)
 
 function openFullscreen() {
   if (!hasImage.value) return
-  fullscreen.value = true
+  if (isPanorama.value) {
+    panoramaOpen.value = true
+  } else {
+    fullscreen.value = true
+  }
   document.body.style.overflow = 'hidden'
 }
 
 function closeFullscreen() {
   fullscreen.value = false
+  panoramaOpen.value = false
   document.body.style.removeProperty('overflow')
+}
+
+function onBodyDblClick() {
+  if (!hasImage.value) return
+  openFullscreen()
 }
 
 onBeforeUnmount(() => {
@@ -82,6 +109,7 @@ onBeforeUnmount(() => {
       <div class="ff-image-label">
         <NavIcon :name="kindIcon" />
         <span>{{ kindLabel }}</span>
+        <span v-if="isPanorama" class="ff-image-pano-tag">{{ t('canvas.panoramaViewer.title') }}</span>
         <span v-if="config.status === 'running'" class="ff-image-status">
           {{ t('canvas.generating') }}
         </span>
@@ -99,7 +127,8 @@ onBeforeUnmount(() => {
     <template #body>
       <div
         class="ff-image-body"
-        :class="{ 'has-caption': hasImage && config.title }"
+        :class="{ 'has-caption': showCaption, panorama: isPanorama }"
+        @dblclick.stop="onBodyDblClick"
       >
         <img v-if="hasImage" :src="imageUrl" :alt="config.title || ''" />
         <div v-else class="ff-image-empty" aria-hidden="true">
@@ -114,13 +143,16 @@ onBeforeUnmount(() => {
         >
           <NavIcon name="sendUp" />
         </button>
+        <span v-if="isPanorama && hasImage" class="ff-image-pano-hint">
+          {{ t('canvas.panoramaViewer.dblclickHint') }}
+        </span>
       </div>
 
-      <p v-if="hasImage && config.title" class="ff-image-caption">{{ config.title }}</p>
+      <p v-if="showCaption" class="ff-image-caption">{{ footCaption }}</p>
 
       <Teleport to="body">
         <div
-          v-if="fullscreen && hasImage"
+          v-if="fullscreen && hasImage && !isPanorama"
           class="ff-image-fs-mask"
           role="presentation"
           @click.self="closeFullscreen"
@@ -136,6 +168,13 @@ onBeforeUnmount(() => {
           <img class="ff-image-fs-img" :src="imageUrl" :alt="config.title || ''" />
         </div>
       </Teleport>
+
+      <PanoramaFullscreen
+        :open="panoramaOpen && hasImage"
+        :image-url="imageUrl"
+        :title="config.title"
+        @close="closeFullscreen"
+      />
     </template>
   </CanvasNodeShell>
 </template>
@@ -190,18 +229,28 @@ onBeforeUnmount(() => {
   width: 14px;
   height: 14px;
   display: inline-flex;
+  flex-shrink: 0;
 }
-.ff-image-label :deep(.icon svg) {
+.ff-image-label :deep(svg) {
   width: 100%;
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.85;
+  stroke-width: 1.8;
+}
+.ff-image-pano-tag {
+  margin-left: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 14%, transparent);
+  color: var(--nav-active-solid, #6366f1);
+  font-size: 10px;
+  font-weight: 700;
 }
 .ff-image-status {
-  margin-left: 4px;
-  color: #c88a5e;
+  margin-left: auto;
   font-size: 11px;
+  color: #c88a5e;
 }
 .ff-image-delete {
   margin-left: auto;
@@ -212,116 +261,96 @@ onBeforeUnmount(() => {
   background: transparent;
   color: #a1a1aa;
   cursor: pointer;
-  opacity: 0;
   line-height: 1;
   font-size: 16px;
-  padding: 0;
-}
-.ff-image-node:hover .ff-image-delete,
-.ff-image-node.selected .ff-image-delete {
-  opacity: 1;
 }
 .ff-image-delete:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: #f4f4f5;
+  color: #18181b;
+}
+:root[data-theme='dark'] .ff-image-delete:hover {
+  background: #2a3140;
+  color: #f4f4f5;
 }
 .ff-image-body {
   position: relative;
-  margin: 0 12px 12px;
   flex: 1;
   min-height: 0;
+  margin: 0 10px 10px;
   border-radius: 14px;
   overflow: hidden;
-  background: #ededed;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: grab;
-}
-.ff-image-body:active {
-  cursor: grabbing;
+  background: #ececef;
 }
 .ff-image-body.has-caption {
-  margin-bottom: 0;
+  margin-bottom: 4px;
 }
-:root[data-theme='dark'] .ff-image-body {
-  background: #2a3140;
+.ff-image-body.panorama {
+  cursor: zoom-in;
 }
 .ff-image-body img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  content-visibility: auto;
 }
 .ff-image-empty {
-  color: #c4c4c8;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-}
-:root[data-theme='dark'] .ff-image-empty {
-  color: #6b7280;
-}
-.ff-image-empty :deep(.icon) {
-  width: 40px;
-  height: 40px;
-  display: inline-flex;
-}
-.ff-image-empty :deep(.icon svg) {
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  color: #a1a1aa;
+}
+.ff-image-empty :deep(.icon) {
+  width: 36px;
+  height: 36px;
+  opacity: 0.45;
 }
 .ff-image-corner {
   position: absolute;
-  top: 8px;
   right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid #e4e4e7;
-  background: #ffffff;
-  color: #18181b;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #27272a;
   display: grid;
   place-items: center;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.ff-image-node:hover .ff-image-corner,
-.ff-image-node.selected .ff-image-corner {
-  opacity: 1;
-}
-:root[data-theme='dark'] .ff-image-corner {
-  border-color: #4b5568;
-  background: #2a3140;
-  color: #f4f4f5;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
 }
 .ff-image-corner :deep(.icon) {
-  width: 14px;
-  height: 14px;
-  display: inline-flex;
+  width: 15px;
+  height: 15px;
 }
-.ff-image-corner :deep(.icon svg) {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.85;
+.ff-image-pano-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 52px);
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(15, 18, 26, 0.62);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.3;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
 }
 .ff-image-caption {
-  margin: 6px 12px 10px;
-  font-size: 11px;
-  color: #a1a1aa;
+  margin: 0 12px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #52525b;
+  text-align: left;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 0;
-  pointer-events: none;
+}
+:root[data-theme='dark'] .ff-image-caption {
+  color: #a1a1aa;
 }
 </style>
 

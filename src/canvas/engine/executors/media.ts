@@ -1,5 +1,6 @@
 import type { AudioNodeConfig, VideoNodeConfig } from '@/canvas/workflow/types'
 import type { EngineRunContext, EngineRunResult, NodeExecutor } from '@/canvas/engine/types'
+import { randomCanvasTestVideo } from '@/data/mock/canvas-test-videos'
 
 function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
@@ -9,14 +10,19 @@ export const executeVideo: NodeExecutor = async (
   ctx: EngineRunContext,
 ): Promise<EngineRunResult> => {
   await delay(900)
-  void (ctx.config as VideoNodeConfig)
+  const config = ctx.config as VideoNodeConfig
   const first = ctx.incoming.find((r) => r.handle === 'firstFrame')?.mediaUrl
+  const sample = randomCanvasTestVideo(config.mediaUrl)
   return {
     patch: {
-      thumbUrl: first,
-      mediaUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      title: config.title || sample.title,
+      thumbUrl: first || sample.poster || undefined,
+      mediaUrl: sample.url,
+      duration: sample.durationSec ?? config.duration,
       status: 'ready',
       errorMessage: undefined,
+      /** 无既有来源时标记为「生成」 */
+      sourceAction: (ctx.node.data as { sourceAction?: string }).sourceAction || 'generate',
     },
   }
 }

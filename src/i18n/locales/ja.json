@@ -47,6 +47,7 @@
     "savedLocal": "ローカルに保存済み",
     "openChat": "チャットモード",
     "addNode": "ノードを追加",
+    "outputJson": "JSONを出力",
     "mainNodes": "メインノード",
     "fitView": "ノードに合わせる",
     "emptyHint": "表示中のノードがありません。追加して開始",
@@ -122,6 +123,15 @@
       "director3d": "多視点の監督コンソール",
       "assetGroup": "キャラ・シーン・小道具とカスタム資産",
       "assetCategory": "バックエンド駆動のアセット分類"
+    },
+    "sourceAction": {
+      "extractFrame": "フレーム抽出",
+      "videoHd": "高画質",
+      "videoClip": "切り取り",
+      "audioSplit": "音声分離",
+      "videoAnalyze": "動画解析",
+      "videoReshoot": "部分再撮影",
+      "generate": "生成"
     },
     "scriptAssets": {
       "aiDecompose": "AIアセット分解",
@@ -201,6 +211,13 @@
       "presets": "プリセット",
       "enhance": "強化",
       "creditHint": "推定クレジット消費",
+      "panoramaDialog": {
+        "title": "720°パノラマを生成",
+        "currentImage": "現在の参照画像",
+        "referenceImage": "参照画像",
+        "confirmPrompt": "現在の画像を参照してパノラマを生成しますか？",
+        "generate": "パノラマを生成"
+      },
       "tools": {
         "panorama": "パノラマ",
         "lighting": "ライティング",
@@ -210,6 +227,11 @@
         "crop": "切り抜き",
         "rotate": "回転",
         "more": "その他"
+      },
+      "menu": {
+        "analyze": "解析",
+        "cutout": "背景切り抜き",
+        "outpaint": "画像拡張"
       },
       "utils": {
         "edit": "編集",
@@ -224,6 +246,127 @@
         "watercolor": "水彩",
         "cinematic": "シネマティック"
       }
+    },
+    "upscale": {
+      "title": "超解像",
+      "subtitle": "現在の画像の鮮明さを向上します",
+      "start": "超解像を開始"
+    },
+    "extractFrame": {
+      "title": "フレーム抽出",
+      "subtitle": "動画フレームを切り出し、画像ブランチを生成",
+      "frameSelect": "フレーム選択",
+      "submit": "送信",
+      "promptFrom": "動画から{mode}",
+      "play": "再生",
+      "pause": "一時停止",
+      "scrub": "シークしてフレームを選ぶ",
+      "playerHint": "シークまたは一時停止後、「現在フレーム」を選んで送信",
+      "modes": {
+        "first": "先頭フレーム",
+        "last": "末尾フレーム",
+        "current": "現在フレーム"
+      }
+    },
+    "videoHd": {
+      "title": "高画質",
+      "subtitle": "動画の鮮明さを向上",
+      "version": "バージョン",
+      "resolution": "解像度",
+      "submit": "送信",
+      "promptFrom": "高画質 · {version} · {resolution}",
+      "versions": {
+        "fast": "高速",
+        "standard": "標準",
+        "cinema": "シネマ"
+      },
+      "resolutions": {
+        "720p": "720p",
+        "1080p": "1080p",
+        "2k": "2k",
+        "4k": "4k"
+      }
+    },
+    "videoClip": {
+      "title": "切り取り",
+      "subtitle": "開始・終了を選び、サーバー側で切り抜きます",
+      "submit": "送信",
+      "play": "再生",
+      "pause": "一時停止",
+      "playhead": "再生位置",
+      "hint": "両端ハンドルで範囲調整、中央で移動。選択範囲のみ試聴できます",
+      "startHandle": "開始を調整",
+      "endHandle": "終了を調整",
+      "loadingStrip": "タイムライン読込中…",
+      "stripFallback": "タイムラインを表示できない場合でも時間範囲は選択できます",
+      "promptFrom": "切り取り {range}（{duration}）"
+    },
+    "audioSplit": {
+      "title": "音声分離",
+      "subtitle": "現在の動画から音声を抽出します",
+      "submit": "送信",
+      "resultTitle": "{name} · 音声",
+      "promptFrom": "「{name}」から分離した音声"
+    },
+    "videoAnalyze": {
+      "title": "動画解析",
+      "subtitle": "現在の動画の創作文案を解析します",
+      "submit": "送信",
+      "resultTitle": "動画解析"
+    },
+    "videoReshoot": {
+      "title": "部分再撮影",
+      "subtitle": "区間を選びプロンプトを書き直し、新しい動画を生成",
+      "submit": "送信",
+      "play": "区間を再生",
+      "pause": "一時停止",
+      "rangeBadge": "選択区間",
+      "segmentHint": "両端をドラッグして区間を選択。プレビューをクリックして再生",
+      "startHandle": "開始を調整",
+      "endHandle": "終了を調整",
+      "loadingStrip": "タイムライン読込中…",
+      "stripFallback": "タイムラインを表示できない場合でも区間は選択できます",
+      "promptPlaceholder": "生成したい短編映像を説明し、{'@'}で素材を参照",
+      "promptFrom": "部分再撮影 {range}",
+      "style": "スタイル",
+      "cameras": {
+        "pushIn": "プッシュイン",
+        "pushInHint": "ゆっくりプッシュイン",
+        "orbit": "オービット",
+        "orbitHint": "軽いオービット",
+        "pullOut": "プルアウト",
+        "pullOutHint": "ゆっくり引く",
+        "pan": "パン",
+        "panHint": "滑らかなパン",
+        "static": "固定",
+        "staticHint": "固定カメラ"
+      }
+    },
+    "analyze": {
+      "title": "画像解析",
+      "subtitle": "現在の画像から創作文案を解析します",
+      "start": "解析を開始"
+    },
+    "panoramaViewer": {
+      "title": "720° パノラマ",
+      "hint": "ドラッグで視点移動 · ホイールでズーム",
+      "dblclickHint": "ダブルクリックで全景を見る"
+    },
+    "cutout": {
+      "title": "背景切り抜き",
+      "subtitle": "現在の画像から主体を抽出します",
+      "free": "期間限定無料",
+      "freeHint": "期間限定で無料",
+      "start": "切り抜きを開始"
+    },
+    "outpaint": {
+      "title": "画像拡張",
+      "originalRatio": "元の比率",
+      "afterSize": "拡張後 {w} × {h}",
+      "sourceSize": "元画像 {w} × {h}",
+      "limitTip": "{max}px 上限に達したため、これ以上拡張できません",
+      "resize": "ドラッグして拡張枠を調整",
+      "generate": "拡張を生成"
     },
     "lighting": {
       "title": "ライティング効果",
@@ -305,6 +448,24 @@
       "applying": "処理中...",
       "failed": "画像を切り抜けませんでした。画像ソースを確認して再試行してください。"
     },
+    "rotate": {
+      "title": "画像を回転",
+      "subtitle": "左でプレビュー、右で回転または反転を選択",
+      "angle": "回転角度",
+      "help": "確定すると新しいノードが作成されます。本番では回転後の画像をサーバーにアップロードして保存します。",
+      "noImage": "画像なし",
+      "reset": "リセット",
+      "apply": "回転を確定",
+      "applying": "処理中...",
+      "failed": "画像を回転できませんでした。画像ソースを確認して再試行してください。",
+      "actions": {
+        "left90": "左に90°",
+        "right90": "右に90°",
+        "rotate180": "180°回転",
+        "flipHorizontal": "左右反転",
+        "flipVertical": "上下反転"
+      }
+    },
     "characterConsole": {
       "comingSoon": "近日公開予定",
       "promptPlaceholder": "キャラクターの外見、衣装、ポーズ、雰囲気を説明し、{'@'}で素材を参照",
@@ -319,7 +480,6 @@
         "closeup": "キャラアップ",
         "expressionGrid": "表情グリッド",
         "makeup": "メイク調整",
-        "expression": "表情調整",
         "portrait": "人物質感",
         "upscale": "高解像度化",
         "crop": "切り抜き",
@@ -343,6 +503,95 @@
         "cinematic": "映画的"
       }
     },
+    "characterTools": {
+      "noImage": "画像なし",
+      "modelSelect": "モデルを選択",
+      "threeView": {
+        "title": "キャラクター三面図を生成",
+        "generate": "三面図を生成",
+        "resultTitle": "キャラクター三面図"
+      },
+      "closeup": {
+        "title": "キャラクターアップを生成",
+        "generate": "アップを生成",
+        "resultTitle": "キャラクターアップ"
+      },
+      "expressionGrid": {
+        "title": "表情グリッドを生成",
+        "generate": "グリッドを生成",
+        "resultTitle": "表情グリッド"
+      }
+    },
+    "characterMakeup": {
+      "title": "メイク調整",
+      "current": "現在の選択",
+      "custom": "カスタムメイク",
+      "none": "未選択",
+      "modelSelect": "モデルを選択",
+      "generate": "画像生成 {n} クレジット",
+      "resultTitle": "メイク調整",
+      "categories": {
+        "modern": "現代",
+        "costume": "時代劇",
+        "story": "ストーリー"
+      },
+      "styles": {
+        "commuteNude": "通勤ナチュラル",
+        "urbanElite": "都会エリート",
+        "coolFashion": "クールファッション",
+        "brightGlam": "鮮やか濃いめ",
+        "hkRetro": "香港レトロ",
+        "freshBoy": "爽やか少年",
+        "abstinentCeo": "禁欲社長",
+        "tangLight": "唐風薄化粧",
+        "hanElegant": "漢服エレガント",
+        "palaceCold": "宮廷クール",
+        "wuxiaHero": "武侠ヒーロー",
+        "campusCrush": "学園恋心",
+        "rainyNight": "雨夜ムード",
+        "redCarpet": "レッドカーペット",
+        "cyberNeon": "サイバーネオン",
+        "custom": "カスタムメイク"
+      }
+    },
+    "characterPortrait": {
+      "title": "人物質感",
+      "subtitle": "肌と仕上がり質感を調整し、人物の同一性と画面内容は維持します",
+      "intensity": "調整強度",
+      "generate": "人物質感を生成 {n} クレジット",
+      "resultTitle": "人物質感",
+      "intensities": {
+        "light": "弱",
+        "standard": "標準",
+        "strong": "強"
+      },
+      "presets": {
+        "natural": {
+          "title": "自然リアル",
+          "desc": "毛穴を残し、プラスチック感を抑える"
+        },
+        "clear": {
+          "title": "清透で繊細",
+          "desc": "軽く瑕を整え、自然な質感を残す"
+        },
+        "matte": {
+          "title": "高級マット",
+          "desc": "テカリを抑え、立体感を保つ"
+        },
+        "cream": {
+          "title": "柔らかクリーム",
+          "desc": "ハイライトを柔らげ、顔立ちははっきり"
+        },
+        "grain": {
+          "title": "シネマ粒",
+          "desc": "デジタル鋭さを弱め、微粒子を加える"
+        },
+        "gritty": {
+          "title": "ドキュメンタリー粗",
+          "desc": "微テクスチャと実在感を強調"
+        }
+      }
+    },
     "sceneConsole": {
       "comingSoon": "近日公開予定",
       "promptPlaceholder": "生成したいシーンを説明し、{'@'}で素材を参照",
@@ -353,7 +602,7 @@
       "enhance": "プロンプトを強化",
       "creditHint": "推定クレジット消費",
       "tools": {
-        "panorama720": "720°パノラマ",
+        "panorama": "720°パノラマ",
         "upscale": "高解像度化",
         "crop": "切り抜き",
         "rotate": "回転",
@@ -378,6 +627,8 @@
     },
     "videoConsole": {
       "comingSoon": "近日公開予定",
+      "play": "再生",
+      "playerTitle": "動画プレイヤー",
       "promptPlaceholder": "生成したい短編映像を説明し、{'@'}で素材を参照",
       "upload": "素材を追加",
       "mention": "素材を参照",
@@ -434,7 +685,25 @@
         "subject": "被写体参照",
         "frames": "先頭・末尾フレーム"
       },
+      "tools": {
+        "extractFrame": "フレーム抽出",
+        "hd": "高画質",
+        "clip": "切り取り",
+        "audioSplit": "音声分離",
+        "analyze": "解析",
+        "reshoot": "部分再撮影",
+        "more": "その他"
+      },
+      "menu": {
+        "capcut": "CapCutで編集",
+        "removeSubtitle": "字幕削除",
+        "extend": "後方延長",
+        "reverse": "逆再生",
+        "speed": "再生速度"
+      },
       "utils": {
+        "saveAsset": "プロジェクトに保存",
+        "download": "ダウンロード",
         "expand": "拡大"
       }
     }

@@ -17,6 +17,11 @@
   --nav-active-solid: #6366f1;
   --nav-item-active: linear-gradient(145deg, #ff5eab, #8b5cf6);
   --nav-item-shadow: rgba(255, 94, 171, 0.4);
+  /* 发送按钮 / 积分：与左侧 + 同款粉→紫渐变 */
+  --ff-action-bg: var(--nav-item-active);
+  --ff-action-shadow: var(--nav-item-shadow);
+  --ff-credit-fg: #d946ef;
+  --ff-credit-gem: var(--nav-item-active);
   --card: rgba(255, 255, 255, 0.03);
   --border: rgba(255, 255, 255, 0.08);
   --accent: #10b981;
@@ -41,6 +46,11 @@
   --nav-active-solid: #8b5cf6;
   --nav-item-active: linear-gradient(145deg, #ff5eab, #7c3aed);
   --nav-item-shadow: rgba(255, 94, 171, 0.3);
+  /* 发送按钮 / 积分：与左侧 + 同款粉→紫渐变 */
+  --ff-action-bg: var(--nav-item-active);
+  --ff-action-shadow: var(--nav-item-shadow);
+  --ff-credit-fg: #c026d3;
+  --ff-credit-gem: var(--nav-item-active);
   --card: rgba(255, 255, 255, 0.42);
   --border: rgba(15, 23, 42, 0.08);
   --accent: #059669;

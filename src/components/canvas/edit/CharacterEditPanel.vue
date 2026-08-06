@@ -108,12 +108,12 @@ function generate() {
           <button type="button" class="ff-character-ico" :title="t('canvas.characterConsole.enhance')" @click="soon">
             <NavIcon name="sparkle" />
           </button>
-          <span class="ff-character-cost" :title="t('canvas.characterConsole.creditHint')">
-            <i aria-hidden="true" /> + {{ creditCost }}
+          <span class="ff-action-credit" :title="t('canvas.characterConsole.creditHint')">
+            <i class="ff-action-credit-gem" aria-hidden="true" /> + {{ creditCost }}
           </span>
           <button
             type="button"
-            class="ff-character-send"
+            class="ff-action-send"
             :disabled="generating"
             :title="t('canvas.generate')"
             @click="generate"
@@ -234,50 +234,16 @@ function generate() {
   align-items: center;
   gap: 4px;
 }
-.ff-character-cost {
-  padding: 0 5px;
-  color: #52525b;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.ff-character-cost i {
-  width: 9px;
-  height: 9px;
-  border-radius: 1px;
-  background: #8b5cf6;
-  transform: rotate(45deg);
-}
-.ff-character-send {
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #09090b;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.ff-character-send:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .ff-character-ico :deep(.icon),
 .ff-character-expand :deep(.icon),
-.ff-character-pill :deep(.icon),
-.ff-character-send :deep(.icon) {
+.ff-character-pill :deep(.icon) {
   width: 16px;
   height: 16px;
   display: inline-flex;
 }
 .ff-character-ico :deep(svg),
 .ff-character-expand :deep(svg),
-.ff-character-pill :deep(svg),
-.ff-character-send :deep(svg) {
+.ff-character-pill :deep(svg) {
   width: 100%;
   height: 100%;
   fill: none;
@@ -295,9 +261,5 @@ function generate() {
 :root[data-theme='dark'] .ff-character-expand:hover,
 :root[data-theme='dark'] .ff-character-pill:hover {
   background: #2a3140;
-}
-:root[data-theme='dark'] .ff-character-send {
-  background: #f4f4f5;
-  color: #18181b;
 }
 </style>

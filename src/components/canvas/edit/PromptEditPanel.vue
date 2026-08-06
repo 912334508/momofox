@@ -2,6 +2,7 @@
 /** 通用提示编辑栏（视频 / 音频等）— 自包含，经 ffCanvas 写回 */
 import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
+import NavIcon from '@/components/shared/NavIcon.vue'
 import EditBarShell from '@/components/canvas/edit/EditBarShell.vue'
 import { getNodeDefinition } from '@/canvas/registry'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
@@ -70,14 +71,18 @@ function onGenerate() {
         <span v-if="kind === 'video'" class="ff-meta">
           {{ node.data.ratio }} · {{ node.data.duration }}s
         </span>
-        <span class="ff-cost">{{ costHint }}</span>
+        <span class="ff-action-credit">
+          <i class="ff-action-credit-gem" aria-hidden="true" />
+          {{ costHint }}
+        </span>
         <button
           type="button"
-          class="ff-gen-btn"
+          class="ff-action-send"
           :disabled="generating"
+          :title="generating ? t('canvas.generating') : t('canvas.generate')"
           @click="onGenerate"
         >
-          {{ generating ? t('canvas.generating') : t('canvas.generate') }}
+          <NavIcon name="sendUp" />
         </button>
       </div>
     </template>
@@ -120,26 +125,11 @@ function onGenerate() {
   padding: 6px 8px;
   font-size: 12px;
 }
-.ff-meta,
-.ff-cost {
+.ff-meta {
   font-size: 12px;
   color: var(--text2);
 }
-.ff-cost {
+.ff-edit-foot .ff-action-credit {
   margin-left: auto;
-}
-.ff-gen-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  cursor: pointer;
-  color: #fff;
-  background: var(--nav-item-active);
-  box-shadow: 0 6px 16px var(--nav-item-shadow);
-  font-size: 13px;
-}
-.ff-gen-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 </style>

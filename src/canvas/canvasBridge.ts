@@ -26,6 +26,7 @@ export interface FfCanvasBridge {
     side: CanvasPortSide,
     kind: CanvasNodeKind,
     at?: { x: number; y: number },
+    dataPatch?: Partial<CanvasNodeData>,
   ) => void
   onExpand?: (nodeId: string, side: 'left' | 'right') => void
   onPortDragStart?: (

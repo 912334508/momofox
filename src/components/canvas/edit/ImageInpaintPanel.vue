@@ -484,13 +484,13 @@ onBeforeUnmount(() => {
                   <NavIcon name="chevronDown" />
                 </label>
                 <div class="ff-composer-actions">
-                  <span class="ff-inpaint-cost" :title="t('canvas.imageConsole.creditHint')">
-                    <i aria-hidden="true" />
+                  <span class="ff-action-credit" :title="t('canvas.imageConsole.creditHint')">
+                    <i class="ff-action-credit-gem" aria-hidden="true" />
                     + {{ creditCost }}
                   </span>
                   <button
                     type="button"
-                    class="ff-inpaint-send"
+                    class="ff-action-send"
                     :disabled="!canGenerate"
                     :title="t('canvas.generate')"
                     @click="onGenerate"
@@ -842,39 +842,6 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
 }
-.ff-inpaint-cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #52525b;
-  font-size: 12px;
-  font-weight: 600;
-}
-.ff-inpaint-cost i {
-  width: 9px;
-  height: 9px;
-  border-radius: 1.5px;
-  background: linear-gradient(135deg, #a78bfa, #7c3aed);
-  transform: rotate(45deg);
-}
-.ff-inpaint-send {
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: #27272a;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.ff-inpaint-send:hover:not(:disabled) {
-  background: #18181b;
-}
-.ff-inpaint-send:disabled {
-  opacity: 0.32;
-  cursor: not-allowed;
-}
 .ff-reference-input {
   display: none;
 }
@@ -882,8 +849,7 @@ onBeforeUnmount(() => {
 .ff-tool-button :deep(.icon),
 .ff-tool-icon :deep(.icon),
 .ff-composer-icon :deep(.icon),
-.ff-composer-pill :deep(.icon),
-.ff-inpaint-send :deep(.icon) {
+.ff-composer-pill :deep(.icon) {
   width: 16px;
   height: 16px;
   display: inline-flex;
@@ -892,8 +858,7 @@ onBeforeUnmount(() => {
 .ff-tool-button :deep(svg),
 .ff-tool-icon :deep(svg),
 .ff-composer-icon :deep(svg),
-.ff-composer-pill :deep(svg),
-.ff-inpaint-send :deep(svg) {
+.ff-composer-pill :deep(svg) {
   width: 100%;
   height: 100%;
   fill: none;
@@ -946,13 +911,6 @@ onBeforeUnmount(() => {
 }
 :root[data-theme='dark'] .ff-composer-icon {
   color: #e4e4e7;
-}
-:root[data-theme='dark'] .ff-inpaint-cost {
-  color: #d4d4d8;
-}
-:root[data-theme='dark'] .ff-inpaint-send {
-  background: #f4f4f5;
-  color: #18181b;
 }
 @media (max-width: 820px) {
   .ff-inpaint-body {

@@ -1,4 +1,5 @@
 /** 自由创作画布 — 独立于 Pipeline 的节点文档模型 */
+import { randomCanvasTestVideo } from '@/data/mock/canvas-test-videos'
 
 export type CanvasNodeKind =
   | 'character'
@@ -105,6 +106,8 @@ export interface CanvasNodeData {
   mediaUrl?: string
   thumbUrl?: string
   bodyText?: string
+  /** 是否为 720°/等距柱状全景，展开时用球面查看器 */
+  isPanorama?: boolean
   /** 文本节点块级样式 */
   textStyle?: CanvasTextStyle
   /** 文本模块窗口底色（hex，如 #1a1d26）；缺省用主题默认 */
@@ -114,6 +117,15 @@ export interface CanvasNodeData {
   height?: number
   /** 图片/视频风格标签（操作台展示用） */
   styleLabel?: string
+  /**
+   * 由哪项工具/功能生成（如 extractFrame / videoHd）。
+   * 节点底部文案走 i18n `canvas.sourceAction.*`
+   */
+  sourceAction?: string
+  /** 视频截取起点（秒），供服务端剪辑 */
+  clipStart?: number
+  /** 视频截取终点（秒） */
+  clipEnd?: number
   errorMessage?: string
   /** 资产组：分类列表 */
   assetCategories?: CanvasAssetCategoryDef[]
@@ -184,7 +196,11 @@ export interface CanvasModelOption {
 }
 
 export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> = {
-  character: [{ id: 'char_default', label: 'PicCut AI Character' }],
+  character: [
+    { id: 'char_default', label: 'PicCut AI Character' },
+    { id: 'seedream', label: 'Seedream 5.0 Pro' },
+    { id: 'anycook', label: 'AnyCook' },
+  ],
   scene: [{ id: 'anycook_scene', label: '小云雀 AnyCook' }],
   director3d: [{ id: 'director3d_default', label: '3D Director' }],
   text: [
@@ -246,11 +262,13 @@ export function defaultModelFor(kind: CanvasNodeKind): string {
 
 export function createEmptyNodeData(kind: CanvasNodeKind, title: string): CanvasNodeData {
   const size = defaultSizeFor(kind)
+  /** 新建视频节点自动挂随机测试素材，便于预览与上栏联调 */
+  const testVideo = kind === 'video' ? randomCanvasTestVideo() : null
   return {
-    title,
+    title: testVideo && (title === kind || !title) ? testVideo.title : title,
     prompt: '',
     model: defaultModelFor(kind),
-    status: 'idle',
+    status: testVideo ? 'ready' : 'idle',
     ratio:
       kind === 'video' || kind === 'image' || kind === 'prop'
         ? '16:9'
@@ -259,10 +277,12 @@ export function createEmptyNodeData(kind: CanvasNodeKind, title: string): Canvas
           : kind === 'scene'
             ? '16:9'
           : undefined,
-    duration: kind === 'video' ? 10 : undefined,
+    duration: testVideo?.durationSec ?? (kind === 'video' ? 10 : undefined),
     resolution: kind === 'video' ? '720P' : undefined,
     refMode: kind === 'video' ? 'full' : undefined,
     styleLabel: kind === 'video' ? 'cyberpunk' : undefined,
+    mediaUrl: testVideo?.url,
+    thumbUrl: testVideo?.poster,
     bodyText: kind === 'text' || kind === 'script' ? '' : undefined,
     textStyle: kind === 'text' || kind === 'script' ? 'paragraph' : undefined,
     assetCategories: kind === 'assetGroup' ? createDefaultAssetCategories() : undefined,

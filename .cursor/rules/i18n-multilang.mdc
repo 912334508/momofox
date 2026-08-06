@@ -1,0 +1,53 @@
+---
+description: filmflow-client 多语言（i18n）强制约定
+alwaysApply: true
+---
+
+# 多语言（i18n）
+
+仅对本仓库 `filmflow-client` 生效。
+
+## 支持语言
+
+| 语言 | locale | 说明 |
+|------|--------|------|
+| 中文 | `zh` | **默认语言** |
+| 英语 | `en` | |
+| 日语 | `ja` | |
+| 韩语 | `ko` | |
+| 印地语 | `hi` | 印度 |
+
+## 实施顺序
+
+1. **先做已有功能**：把现有 UI 文案、提示、空状态、按钮、表单校验等迁到 i18n，禁止继续堆硬编码字符串。
+2. **以后所有新增功能**：必须同步提供上述全部语言文案；合并前不可只交中文。
+
+## 技术栈（已搭建）
+
+- 库：**vue-i18n**（Vue 官方生态成熟方案，Composition API，`legacy: false`）
+- 词条：`src/i18n/locales/{zh,en,ja,ko,hi}.json`（UTF-8 JSON）
+- 入口：`src/i18n/index.ts`；切换：`useLocale()` / `LocaleSwitcher`；存储：`ai-film-locale`
+- 在组件中：`const { t } = useI18n()` 或 `useLocale()`
+- 词条文件必须 UTF-8 保存；编辑器勿用系统默认 ANSI
+
+## 开发约定
+
+- 面向用户的字符串一律走 i18n（`t('key')`），禁止在 Vue / TS 里写死中文或英文展示文案。
+- 新增 key 时五种语言文件同步补齐；缺任一语言视为未完成。
+- 默认 locale 为 `zh`；语言切换需持久化，刷新后保持。
+- `alert` / `prompt` / `confirm`、`placeholder`、`title`、toast、错误信息也算用户文案，必须进词条。
+- 日期、数字、排序的 `localeCompare` 等按当前语言 locale 处理，不要写死 `'zh'`。
+- 技术标识、API 字段名、日志可不翻译。
+- 若界面出现 `????`，优先检查词条 JSON 是否被非 UTF-8 编码损坏。
+
+## 反例 / 正例
+
+```vue
+<!-- ❌ BAD -->
+<button>新建项目</button>
+alert('请先多选要删除的项目')
+
+<!-- ✅ GOOD -->
+<button>{{ t('project.create') }}</button>
+alert(t('project.selectBeforeDelete'))
+```

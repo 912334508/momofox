@@ -102,14 +102,18 @@ function onGenerate() {
         >
           <option v-for="m in models" :key="m.id" :value="m.id">{{ m.label }}</option>
         </select>
-        <span class="ff-cost">1</span>
+        <span class="ff-action-credit">
+          <i class="ff-action-credit-gem" aria-hidden="true" />
+          1
+        </span>
         <button
           type="button"
-          class="ff-gen-btn"
+          class="ff-action-send"
           :disabled="generating"
+          :title="generating ? t('canvas.generating') : t('canvas.generate')"
           @click="onGenerate"
         >
-          {{ generating ? t('canvas.generating') : t('canvas.generate') }}
+          <NavIcon name="sendUp" />
         </button>
       </div>
     </template>
@@ -228,23 +232,7 @@ function onGenerate() {
   padding: 6px 8px;
   font-size: 12px;
 }
-.ff-cost {
-  font-size: 12px;
-  color: var(--text2);
+.ff-edit-foot .ff-action-credit {
   margin-left: auto;
-}
-.ff-gen-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  cursor: pointer;
-  color: #fff;
-  background: var(--nav-item-active);
-  box-shadow: 0 6px 16px var(--nav-item-shadow);
-  font-size: 13px;
-}
-.ff-gen-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 </style>

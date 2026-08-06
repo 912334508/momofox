@@ -87,6 +87,10 @@ export const ICONS: Record<string, string> = {
   imageFrame: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-4-8 7"/></svg>`,
   textLines: `<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h10"/></svg>`,
   videoPlay: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9z"/></svg>`,
+  /** 纯播放三角（节点/按钮） */
+  play: `<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>`,
+  /** 暂停 */
+  pause: `<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>`,
   chevronDown: `<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`,
   close: `<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
   info: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg>`,
@@ -97,4 +101,26 @@ export const ICONS: Record<string, string> = {
   chevronRight: `<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`,
   sendUp: `<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
   camera: `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  /** 视频·抽帧 */
+  extractFrame: `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><path d="M12 10v6M9 13h6"/></svg>`,
+  /** 视频·高清 */
+  hd: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M7 12h3a1.5 1.5 0 0 0 0-3H7zM14 9v6M14 9h2.5a1.5 1.5 0 0 1 0 3H14M16.5 12A1.5 1.5 0 0 1 16.5 15H14"/></svg>`,
+  /** 视频·截取 */
+  clip: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.8"/><circle cx="8" cy="15" r="1.8"/><path d="m18 6-6.5 6.5M14 13.5 18 18"/></svg>`,
+  /** 视频·音频分离 */
+  audioSplit: `<svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 7a7 7 0 0 1 0 10"/></svg>`,
+  /** 视频·解析 */
+  videoAnalyze: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 12l5 3-5 3v-6z"/></svg>`,
+  /** 视频·片段重拍 */
+  reshoot: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9h20M2 15h20M7 5v14M17 5v14"/><path d="m10.5 11 4 2.5-4 2.5V11z"/></svg>`,
+  /** 导出到外部编辑器 */
+  externalLink: `<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>`,
+  /** 去字幕 */
+  subtitle: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 14h4M12 14h6M6 17h8"/></svg>`,
+  /** 向后延长 */
+  extend: `<svg viewBox="0 0 24 24"><path d="m8 8 6 4-6 4V8z"/><path d="M16 8v8M19 10v4"/></svg>`,
+  /** 倒放 */
+  reverse: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="m14 10-4 2.5 4 2.5V10z"/></svg>`,
+  /** 倍速 */
+  speed: `<svg viewBox="0 0 24 24"><path d="M5.5 18a9 9 0 1 1 13 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/></svg>`,
 }

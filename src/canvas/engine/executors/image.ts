@@ -1,5 +1,6 @@
 import type { ImageNodeConfig, PropNodeConfig } from '@/canvas/workflow/types'
 import type { EngineRunContext, EngineRunResult, NodeExecutor } from '@/canvas/engine/types'
+import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
 
 function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
@@ -23,7 +24,10 @@ export const executeImage: NodeExecutor = async (
     48,
   )
   const seed = encodeURIComponent(seedSrc || 'filmflow')
-  const url = `https://picsum.photos/seed/${seed}/960/960`
+  const url =
+    config.kind === 'image'
+      ? randomCanvasTestImage(undefined, config.mediaUrl).url
+      : `https://picsum.photos/seed/${seed}/960/960`
   return {
     patch: {
       mediaUrl: url,

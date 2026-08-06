@@ -1,39 +1,90 @@
 <script setup lang="ts">
 /** 角色节点 · 顶部操作栏（按 kind 独立） */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import CharacterToolDialog from '@/components/canvas/edit/CharacterToolDialog.vue'
+import CharacterMakeupPanel from '@/components/canvas/edit/CharacterMakeupPanel.vue'
+import CharacterPortraitPanel from '@/components/canvas/edit/CharacterPortraitPanel.vue'
+import SharedImageToolPanels from '@/components/canvas/edit/SharedImageToolPanels.vue'
 import { CANVAS_FLOAT_GAP } from '@/canvas/floatLayout'
 import { useNodeFloatAnchor } from '@/canvas/useNodeFloatAnchor'
+import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
+import {
+  SHARED_IMAGE_MORE_ITEMS,
+  SHARED_IMAGE_TOOL_MASKS,
+  isSharedImageTool,
+} from '@/canvas/sharedImageTools'
+import { useSharedImageTools } from '@/canvas/useSharedImageTools'
+import {
+  CHARACTER_TOOL_RATIO,
+  randomCharacterToolImage,
+  type CharacterToolId,
+} from '@/data/mock/character-tool-images'
+import {
+  randomMakeupResultImage,
+  type MakeupGeneratePayload,
+} from '@/data/mock/character-makeup'
+import {
+  randomPortraitResultImage,
+  type PortraitGeneratePayload,
+} from '@/data/mock/character-portrait'
 import type { CanvasFlowNode } from '@/types/canvas'
 
+const DIALOG_TOOLS: readonly CharacterToolId[] = ['threeView', 'closeup', 'expressionGrid']
+
 const props = defineProps<{ node: CanvasFlowNode }>()
+const bridge = inject<FfCanvasBridge | null>(FF_CANVAS_KEY, null)
 const { t } = useI18n()
 
 const moreOpen = ref(false)
 const moreRoot = ref<HTMLElement | null>(null)
 const fullscreen = ref(false)
+const activeTool = ref<CharacterToolId | null>(null)
+const makeupOpen = ref(false)
+const portraitOpen = ref(false)
 const mediaUrl = computed(() => props.node.data.mediaUrl || props.node.data.thumbUrl || '')
 const hasMedia = computed(() => !!mediaUrl.value)
 const nodeId = computed(() => props.node.id)
+const toolDialogOpen = computed(() => activeTool.value !== null)
+const fallbackRatio = computed(() => props.node.data.ratio || '9:16')
+
+const {
+  panoramaOpen,
+  upscaleOpen,
+  cropOpen,
+  rotateOpen,
+  analyzeOpen,
+  cutoutOpen,
+  outpaintOpen,
+  tryOpenSharedTool,
+  onPanoramaGenerate,
+  onUpscaleGenerate,
+  onCropApply,
+  onRotateApply,
+  onAnalyzeGenerate,
+  onCutoutGenerate,
+  onOutpaintGenerate,
+} = useSharedImageTools({
+  nodeId,
+  imageUrl: mediaUrl,
+  hasImage: hasMedia,
+  resultKind: 'character',
+  fallbackRatio,
+})
 
 const tools = [
   { id: 'threeView', icon: 'threeView' },
   { id: 'closeup', icon: 'closeup' },
   { id: 'expressionGrid', icon: 'grid9' },
   { id: 'makeup', icon: 'wand' },
-  { id: 'expression', icon: 'closeup' },
   { id: 'portrait', icon: 'user' },
   { id: 'upscale', icon: 'sparkle', badge: true },
   { id: 'crop', icon: 'crop' },
   { id: 'rotate', icon: 'rotate' },
 ] as const
 
-const menuItems = [
-  { id: 'analyze', icon: 'fileText' },
-  { id: 'cutout', icon: 'scissors' },
-  { id: 'outpaint', icon: 'expand' },
-] as const
+const menuItems = SHARED_IMAGE_MORE_ITEMS
 
 const utils = [
   { id: 'edit', icon: 'pencil' },
@@ -45,12 +96,108 @@ const { anchor } = useNodeFloatAnchor({
   nodeId,
   enabled: computed(() => true),
   side: 'above',
-  hideWhenMasks: ['.ff-character-fs-mask'],
+  hideWhenMasks: [
+    '.ff-character-fs-mask',
+    '.ff-char-tool-mask',
+    '.ff-makeup-mask',
+    '.ff-portrait-mask',
+    ...SHARED_IMAGE_TOOL_MASKS,
+  ],
   extraDeps: hasMedia,
 })
 
+function isDialogTool(id: string): id is CharacterToolId {
+  return (DIALOG_TOOLS as readonly string[]).includes(id)
+}
+
+function needsMedia(id: string) {
+  return (
+    isDialogTool(id) ||
+    id === 'makeup' ||
+    id === 'portrait' ||
+    isSharedImageTool(id)
+  )
+}
+
 function soon() {
   window.alert(t('canvas.characterConsole.comingSoon'))
+}
+
+function onTool(id: string) {
+  if (isDialogTool(id)) {
+    if (!hasMedia.value) return
+    activeTool.value = id
+    return
+  }
+  if (id === 'makeup') {
+    if (!hasMedia.value) return
+    makeupOpen.value = true
+    return
+  }
+  if (id === 'portrait') {
+    if (!hasMedia.value) return
+    portraitOpen.value = true
+    return
+  }
+  if (tryOpenSharedTool(id)) return
+  soon()
+}
+
+function onMenu(id: string) {
+  moreOpen.value = false
+  if (tryOpenSharedTool(id)) return
+  soon()
+}
+
+function onToolGenerate(payload: { model: string }) {
+  const tool = activeTool.value
+  if (!tool || !hasMedia.value) return
+  const url = randomCharacterToolImage(tool, mediaUrl.value)
+  bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
+    title: t(`canvas.characterTools.${tool}.resultTitle`),
+    mediaUrl: url,
+    thumbUrl: url,
+    ratio: CHARACTER_TOOL_RATIO[tool],
+    model: payload.model,
+    status: 'ready',
+  })
+  activeTool.value = null
+}
+
+function onMakeupGenerate(payload: MakeupGeneratePayload) {
+  if (!hasMedia.value) return
+  console.log('[canvas makeup]', payload)
+  const url = randomMakeupResultImage(mediaUrl.value)
+  const styleTitle =
+    payload.custom
+      ? t('canvas.characterMakeup.custom')
+      : t(`canvas.characterMakeup.styles.${payload.styleNameKey}`)
+  bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
+    title: `${t('canvas.characterMakeup.resultTitle')} · ${styleTitle}`,
+    mediaUrl: url,
+    thumbUrl: url,
+    ratio: '9:16',
+    model: payload.model,
+    resolution: payload.resolution,
+    status: 'ready',
+  })
+  makeupOpen.value = false
+}
+
+function onPortraitGenerate(payload: PortraitGeneratePayload) {
+  if (!hasMedia.value) return
+  console.log('[canvas portrait]', payload)
+  const url = randomPortraitResultImage(mediaUrl.value)
+  const presetTitle = t(`canvas.characterPortrait.presets.${payload.presetId}.title`)
+  bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
+    title: `${t('canvas.characterPortrait.resultTitle')} · ${presetTitle}`,
+    mediaUrl: url,
+    thumbUrl: url,
+    ratio: '9:16',
+    resolution: payload.resolution,
+    status: 'ready',
+  })
+  portraitOpen.value = false
 }
 
 function onDownload() {
@@ -73,11 +220,6 @@ function onUtil(id: string) {
   soon()
 }
 
-function onMenu() {
-  moreOpen.value = false
-  soon()
-}
-
 function closeFullscreen() {
   fullscreen.value = false
   document.body.style.removeProperty('overflow')
@@ -92,7 +234,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown, true)
   document.body.style.removeProperty('overflow')
 })
-
 </script>
 
 <template>
@@ -114,7 +255,8 @@ onBeforeUnmount(() => {
         type="button"
         class="ff-character-tool"
         :title="t(`canvas.characterConsole.tools.${item.id}`)"
-        @click="soon"
+        :disabled="needsMedia(item.id) && !hasMedia"
+        @click="onTool(item.id)"
       >
         <span class="ff-character-icon">
           <NavIcon :name="item.icon" />
@@ -134,7 +276,14 @@ onBeforeUnmount(() => {
           <NavIcon name="moreHoriz" />
         </button>
         <div v-if="moreOpen" class="ff-character-menu" role="menu">
-          <button v-for="item in menuItems" :key="item.id" type="button" role="menuitem" @click="onMenu">
+          <button
+            v-for="item in menuItems"
+            :key="item.id"
+            type="button"
+            role="menuitem"
+            :disabled="!hasMedia"
+            @click="onMenu(item.id)"
+          >
             <NavIcon :name="item.icon" />
             {{ t(`canvas.characterConsole.menu.${item.id}`) }}
           </button>
@@ -168,6 +317,53 @@ onBeforeUnmount(() => {
       <img :src="mediaUrl" :alt="node.data.title || ''" />
     </div>
   </Teleport>
+
+  <SharedImageToolPanels
+    :node-id="node.id"
+    :image-url="mediaUrl"
+    :panorama-open="panoramaOpen"
+    :upscale-open="upscaleOpen"
+    :crop-open="cropOpen"
+    :rotate-open="rotateOpen"
+    :analyze-open="analyzeOpen"
+    :cutout-open="cutoutOpen"
+    :outpaint-open="outpaintOpen"
+    @update:panorama-open="panoramaOpen = $event"
+    @update:upscale-open="upscaleOpen = $event"
+    @update:crop-open="cropOpen = $event"
+    @update:rotate-open="rotateOpen = $event"
+    @update:analyze-open="analyzeOpen = $event"
+    @update:cutout-open="cutoutOpen = $event"
+    @update:outpaint-open="outpaintOpen = $event"
+    @panorama-generate="onPanoramaGenerate"
+    @upscale-generate="onUpscaleGenerate"
+    @crop-apply="onCropApply"
+    @rotate-apply="onRotateApply"
+    @analyze-generate="onAnalyzeGenerate"
+    @cutout-generate="onCutoutGenerate"
+    @outpaint-generate="onOutpaintGenerate"
+  />
+  <CharacterToolDialog
+    :open="toolDialogOpen"
+    :image-url="mediaUrl"
+    :title="activeTool ? t(`canvas.characterTools.${activeTool}.title`) : ''"
+    :generate-label="activeTool ? t(`canvas.characterTools.${activeTool}.generate`) : ''"
+    :initial-model="node.data.model"
+    @close="activeTool = null"
+    @generate="onToolGenerate"
+  />
+  <CharacterMakeupPanel
+    :open="makeupOpen"
+    :image-url="mediaUrl"
+    :initial-model="node.data.model"
+    @close="makeupOpen = false"
+    @generate="onMakeupGenerate"
+  />
+  <CharacterPortraitPanel
+    :open="portraitOpen"
+    @close="portraitOpen = false"
+    @generate="onPortraitGenerate"
+  />
 </template>
 
 <style scoped>
@@ -204,6 +400,10 @@ onBeforeUnmount(() => {
 .ff-character-icon-button:hover:not(:disabled) {
   background: #f4f4f5;
 }
+.ff-character-tool:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 .ff-character-icon {
   position: relative;
   width: 17px;
@@ -218,7 +418,7 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 1px;
-  background: #8b5cf6;
+  background: var(--ff-credit-gem, #8b5cf6);
   transform: rotate(45deg);
   box-shadow: 0 0 0 1.5px #fff;
 }
@@ -276,6 +476,10 @@ onBeforeUnmount(() => {
 .ff-character-menu button:hover {
   background: #f4f4f5;
 }
+.ff-character-menu button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 .ff-character-tool :deep(.icon),
 .ff-character-icon-button :deep(.icon),
 .ff-character-menu :deep(.icon) {
@@ -306,6 +510,9 @@ onBeforeUnmount(() => {
 :root[data-theme='dark'] .ff-character-icon-button:hover:not(:disabled),
 :root[data-theme='dark'] .ff-character-menu button:hover {
   background: #2a3140;
+}
+:root[data-theme='dark'] .ff-character-gem {
+  box-shadow: 0 0 0 1.5px #1e2330;
 }
 </style>
 

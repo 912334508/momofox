@@ -1,10 +1,20 @@
 <script setup lang="ts">
-/** 场景节点 · 顶部操作栏（按 kind 独立） */
+/** 场景节点 · 顶部操作栏（共用媒体工具 + 场景本地工具） */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import SharedImageToolPanels from '@/components/canvas/edit/SharedImageToolPanels.vue'
+import PanoramaFullscreen from '@/components/canvas/edit/PanoramaFullscreen.vue'
 import { CANVAS_FLOAT_GAP } from '@/canvas/floatLayout'
 import { useNodeFloatAnchor } from '@/canvas/useNodeFloatAnchor'
+import {
+  SHARED_IMAGE_MORE_ITEMS,
+  SHARED_IMAGE_TOOL_MASKS,
+  SHARED_SCENE_TOOLBAR_ITEMS,
+  isSharedImageTool,
+} from '@/canvas/sharedImageTools'
+import { useSharedImageTools } from '@/canvas/useSharedImageTools'
+import { isPanoramaMedia } from '@/canvas/panorama'
 import type { CanvasFlowNode } from '@/types/canvas'
 
 const props = defineProps<{ node: CanvasFlowNode }>()
@@ -15,20 +25,36 @@ const moreRoot = ref<HTMLElement | null>(null)
 const fullscreen = ref(false)
 const mediaUrl = computed(() => props.node.data.mediaUrl || props.node.data.thumbUrl || '')
 const hasMedia = computed(() => !!mediaUrl.value)
+const isPanorama = computed(() => isPanoramaMedia(props.node.data))
 const nodeId = computed(() => props.node.id)
+const fallbackRatio = computed(() => props.node.data.ratio || '16:9')
 
-const tools = [
-  { id: 'panorama720', icon: 'panorama', badge: true },
-  { id: 'upscale', icon: 'sparkle', badge: true },
-  { id: 'crop', icon: 'crop' },
-  { id: 'rotate', icon: 'rotate' },
-] as const
+const {
+  panoramaOpen,
+  upscaleOpen,
+  cropOpen,
+  rotateOpen,
+  analyzeOpen,
+  cutoutOpen,
+  outpaintOpen,
+  tryOpenSharedTool,
+  onPanoramaGenerate,
+  onUpscaleGenerate,
+  onCropApply,
+  onRotateApply,
+  onAnalyzeGenerate,
+  onCutoutGenerate,
+  onOutpaintGenerate,
+} = useSharedImageTools({
+  nodeId,
+  imageUrl: mediaUrl,
+  hasImage: hasMedia,
+  resultKind: 'scene',
+  fallbackRatio,
+})
 
-const menuItems = [
-  { id: 'analyze', icon: 'fileText' },
-  { id: 'cutout', icon: 'scissors' },
-  { id: 'outpaint', icon: 'expand' },
-] as const
+const tools = SHARED_SCENE_TOOLBAR_ITEMS
+const menuItems = SHARED_IMAGE_MORE_ITEMS
 
 const utils = [
   { id: 'edit', icon: 'pencil' },
@@ -40,12 +66,23 @@ const { anchor } = useNodeFloatAnchor({
   nodeId,
   enabled: computed(() => true),
   side: 'above',
-  hideWhenMasks: ['.ff-scene-fs-mask'],
+  hideWhenMasks: ['.ff-scene-fs-mask', '.ff-pano-fs-mask', ...SHARED_IMAGE_TOOL_MASKS],
   extraDeps: hasMedia,
 })
 
 function soon() {
   window.alert(t('canvas.sceneConsole.comingSoon'))
+}
+
+function onTool(id: string) {
+  if (tryOpenSharedTool(id)) return
+  soon()
+}
+
+function onMenu(id: string) {
+  moreOpen.value = false
+  if (tryOpenSharedTool(id)) return
+  soon()
 }
 
 function download() {
@@ -65,11 +102,6 @@ function onUtil(id: string) {
     document.body.style.overflow = 'hidden'
     return
   }
-  soon()
-}
-
-function onMenu() {
-  moreOpen.value = false
   soon()
 }
 
@@ -108,7 +140,8 @@ onBeforeUnmount(() => {
         type="button"
         class="ff-scene-tool"
         :title="t(`canvas.sceneConsole.tools.${item.id}`)"
-        @click="soon"
+        :disabled="isSharedImageTool(item.id) && !hasMedia"
+        @click="onTool(item.id)"
       >
         <span class="ff-scene-tool-icon">
           <NavIcon :name="item.icon" />
@@ -128,7 +161,14 @@ onBeforeUnmount(() => {
           <NavIcon name="moreHoriz" />
         </button>
         <div v-if="moreOpen" class="ff-scene-menu" role="menu">
-          <button v-for="item in menuItems" :key="item.id" type="button" role="menuitem" @click="onMenu">
+          <button
+            v-for="item in menuItems"
+            :key="item.id"
+            type="button"
+            role="menuitem"
+            :disabled="!hasMedia"
+            @click="onMenu(item.id)"
+          >
             <NavIcon :name="item.icon" />
             {{ t(`canvas.sceneConsole.menu.${item.id}`) }}
           </button>
@@ -150,13 +190,50 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <div v-if="fullscreen && hasMedia" class="ff-scene-fs-mask" @click.self="closeFullscreen">
+    <div
+      v-if="fullscreen && hasMedia && !isPanorama"
+      class="ff-scene-fs-mask"
+      @click.self="closeFullscreen"
+    >
       <button type="button" class="ff-scene-fs-close" :title="t('common.close')" @click="closeFullscreen">
         <NavIcon name="close" />
       </button>
       <img :src="mediaUrl" :alt="node.data.title || ''" />
     </div>
   </Teleport>
+
+  <PanoramaFullscreen
+    :open="fullscreen && hasMedia && isPanorama"
+    :image-url="mediaUrl"
+    :title="node.data.title"
+    @close="closeFullscreen"
+  />
+
+  <SharedImageToolPanels
+    :node-id="node.id"
+    :image-url="mediaUrl"
+    :panorama-open="panoramaOpen"
+    :upscale-open="upscaleOpen"
+    :crop-open="cropOpen"
+    :rotate-open="rotateOpen"
+    :analyze-open="analyzeOpen"
+    :cutout-open="cutoutOpen"
+    :outpaint-open="outpaintOpen"
+    @update:panorama-open="panoramaOpen = $event"
+    @update:upscale-open="upscaleOpen = $event"
+    @update:crop-open="cropOpen = $event"
+    @update:rotate-open="rotateOpen = $event"
+    @update:analyze-open="analyzeOpen = $event"
+    @update:cutout-open="cutoutOpen = $event"
+    @update:outpaint-open="outpaintOpen = $event"
+    @panorama-generate="onPanoramaGenerate"
+    @upscale-generate="onUpscaleGenerate"
+    @crop-apply="onCropApply"
+    @rotate-apply="onRotateApply"
+    @analyze-generate="onAnalyzeGenerate"
+    @cutout-generate="onCutoutGenerate"
+    @outpaint-generate="onOutpaintGenerate"
+  />
 </template>
 
 <style scoped>
@@ -192,6 +269,10 @@ onBeforeUnmount(() => {
 .ff-scene-tool:hover,
 .ff-scene-icon-button:hover:not(:disabled) {
   background: #f4f4f5;
+}
+.ff-scene-tool:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 .ff-scene-tool-icon {
   position: relative;
@@ -264,6 +345,10 @@ onBeforeUnmount(() => {
 }
 .ff-scene-menu button:hover {
   background: #f4f4f5;
+}
+.ff-scene-menu button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 .ff-scene-tool :deep(.icon),
 .ff-scene-icon-button :deep(.icon),

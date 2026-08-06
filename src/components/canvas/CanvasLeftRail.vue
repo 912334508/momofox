@@ -67,14 +67,14 @@ const { t } = useI18n()
   display: grid;
   place-items: center;
   color: #fff;
-  background: var(--nav-item-active);
-  box-shadow: 0 6px 18px var(--nav-item-shadow);
+  background: var(--ff-action-bg);
+  box-shadow: 0 6px 18px var(--ff-action-shadow);
   transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
 }
 .ff-add-main:hover {
   filter: brightness(1.08);
   transform: scale(1.04);
-  box-shadow: 0 8px 22px var(--nav-item-shadow);
+  box-shadow: 0 8px 22px var(--ff-action-shadow);
 }
 .ff-add-main:active {
   transform: scale(0.96);

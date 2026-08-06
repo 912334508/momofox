@@ -494,7 +494,7 @@ function onMaskClick(ev: MouseEvent) {
                   v-for="id in AZIMUTH_IDS"
                   :key="id"
                   type="button"
-                  class="ff-chip"
+                  class="ff-action-chip"
                   :class="{ active: params.azimuth === id }"
                   @click="applyAzimuth(id)"
                 >
@@ -512,12 +512,13 @@ function onMaskClick(ev: MouseEvent) {
             <span>{{ t('canvas.lighting.reset') }}</span>
           </button>
           <div class="ff-foot-right">
-            <span class="ff-cost" :title="t('canvas.imageConsole.creditHint')">
-              + {{ LIGHTING_CREDIT_COST }}
+            <span class="ff-action-credit" :title="t('canvas.imageConsole.creditHint')">
+              <i class="ff-action-credit-gem" aria-hidden="true" />
+              {{ LIGHTING_CREDIT_COST }}
             </span>
             <button
               type="button"
-              class="ff-send"
+              class="ff-action-send"
               :title="t('canvas.generate')"
               :disabled="!imageUrl"
               @click="onGenerate"
@@ -949,37 +950,6 @@ function onMaskClick(ev: MouseEvent) {
   flex-wrap: wrap;
   gap: 6px;
 }
-.ff-chip {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid #e4e4e7;
-  background: #fff;
-  color: #3f3f46;
-  font-size: 12px;
-  cursor: pointer;
-}
-.ff-chip:hover {
-  background: #f4f4f5;
-}
-.ff-chip.active {
-  background: #18181b;
-  border-color: #18181b;
-  color: #fff;
-}
-:root[data-theme='dark'] .ff-chip {
-  border-color: #4b5568;
-  background: #2a3140;
-  color: #e4e4e7;
-}
-:root[data-theme='dark'] .ff-chip:hover {
-  background: #343b4d;
-}
-:root[data-theme='dark'] .ff-chip.active {
-  background: #f4f4f5;
-  border-color: #f4f4f5;
-  color: #18181b;
-}
 .ff-seg-wrap {
   display: flex;
   align-items: center;
@@ -1021,10 +991,11 @@ function onMaskClick(ev: MouseEvent) {
   min-width: 0;
 }
 .ff-seg-btn.active {
-  background: #18181b;
+  background: var(--ff-action-bg);
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 :root[data-theme='dark'] .ff-seg-btn.active {
-  background: #f4f4f5;
+  background: var(--ff-action-bg);
 }
 .ff-seg-value {
   flex-shrink: 0;
@@ -1148,51 +1119,6 @@ function onMaskClick(ev: MouseEvent) {
   align-items: center;
   gap: 10px;
 }
-.ff-cost {
-  font-size: 13px;
-  font-weight: 600;
-  color: #71717a;
-}
-:root[data-theme='dark'] .ff-cost {
-  color: #a1a1aa;
-}
-.ff-send {
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: #18181b;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.ff-send:hover:not(:disabled) {
-  background: #27272a;
-}
-.ff-send:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-:root[data-theme='dark'] .ff-send {
-  background: #f4f4f5;
-  color: #18181b;
-}
-:root[data-theme='dark'] .ff-send:hover:not(:disabled) {
-  background: #e4e4e7;
-}
-.ff-send :deep(.icon) {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-}
-.ff-send :deep(.icon svg) {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-}
 
 /* TapNow 风格：深色摄影灯位控制台 */
 .ff-lighting-mask {
@@ -1256,8 +1182,9 @@ function onMaskClick(ev: MouseEvent) {
   cursor: pointer;
 }
 .ff-view-tabs button.active {
-  background: #535358;
+  background: var(--ff-action-bg);
   color: #fff;
+  box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-sphere {
   --ff-light-rgb: 245, 247, 255;
@@ -1496,26 +1423,12 @@ function onMaskClick(ev: MouseEvent) {
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
-.ff-chip,
-:root[data-theme='dark'] .ff-chip {
+.ff-azimuth .ff-action-chip {
+  width: 100%;
   height: 28px;
   padding: 0 6px;
-  border: 1px solid transparent;
   border-radius: 7px;
-  background: #343438;
-  color: #929299;
   font-size: 11px;
-}
-.ff-chip:hover,
-:root[data-theme='dark'] .ff-chip:hover {
-  background: #414146;
-  color: #e4e4e7;
-}
-.ff-chip.active,
-:root[data-theme='dark'] .ff-chip.active {
-  border-color: #696970;
-  background: #5a5a60;
-  color: #fff;
 }
 .ff-switch {
   width: 34px;
@@ -1547,17 +1460,6 @@ function onMaskClick(ev: MouseEvent) {
 .ff-reset:hover,
 :root[data-theme='dark'] .ff-reset:hover {
   background: #38383c;
-}
-.ff-send,
-:root[data-theme='dark'] .ff-send {
-  width: 38px;
-  height: 38px;
-  background: #f4f4f5;
-  color: #202023;
-}
-.ff-send:hover:not(:disabled),
-:root[data-theme='dark'] .ff-send:hover:not(:disabled) {
-  background: #fff;
 }
 /* 弹窗跟随全局主题；灯光球自身始终保持深色摄影背景。 */
 .ff-lighting-panel {
@@ -1604,19 +1506,6 @@ function onMaskClick(ev: MouseEvent) {
   background: #f4f4f5;
   color: #3f3f46;
 }
-.ff-chip {
-  background: #f4f4f5;
-  color: #71717a;
-}
-.ff-chip:hover {
-  background: #e4e4e7;
-  color: #27272a;
-}
-.ff-chip.active {
-  border-color: #52525b;
-  background: #52525b;
-  color: #fff;
-}
 .ff-lighting-foot {
   border-color: #e4e4e7;
 }
@@ -1625,13 +1514,6 @@ function onMaskClick(ev: MouseEvent) {
 }
 .ff-reset:hover {
   background: #f4f4f5;
-}
-.ff-send {
-  background: #27272a;
-  color: #fff;
-}
-.ff-send:hover:not(:disabled) {
-  background: #18181b;
 }
 :root[data-theme='dark'] .ff-lighting-sphere-col {
   background: #1e2330;

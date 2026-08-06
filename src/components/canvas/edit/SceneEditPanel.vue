@@ -103,12 +103,12 @@ function generate() {
           <button type="button" class="ff-scene-ico" :title="t('canvas.sceneConsole.enhance')" @click="soon">
             <NavIcon name="sparkle" />
           </button>
-          <span class="ff-scene-cost" :title="t('canvas.sceneConsole.creditHint')">
-            <i aria-hidden="true" /> + {{ creditCost }}
+          <span class="ff-action-credit" :title="t('canvas.sceneConsole.creditHint')">
+            <i class="ff-action-credit-gem" aria-hidden="true" /> + {{ creditCost }}
           </span>
           <button
             type="button"
-            class="ff-scene-send"
+            class="ff-action-send"
             :disabled="generating"
             :title="t('canvas.generate')"
             @click="generate"
@@ -229,50 +229,16 @@ function generate() {
   align-items: center;
   gap: 4px;
 }
-.ff-scene-cost {
-  padding: 0 5px;
-  color: #52525b;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.ff-scene-cost i {
-  width: 9px;
-  height: 9px;
-  border-radius: 1px;
-  background: #8b5cf6;
-  transform: rotate(45deg);
-}
-.ff-scene-send {
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #09090b;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.ff-scene-send:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .ff-scene-ico :deep(.icon),
 .ff-scene-expand :deep(.icon),
-.ff-scene-pill :deep(.icon),
-.ff-scene-send :deep(.icon) {
+.ff-scene-pill :deep(.icon) {
   width: 16px;
   height: 16px;
   display: inline-flex;
 }
 .ff-scene-ico :deep(svg),
 .ff-scene-expand :deep(svg),
-.ff-scene-pill :deep(svg),
-.ff-scene-send :deep(svg) {
+.ff-scene-pill :deep(svg) {
   width: 100%;
   height: 100%;
   fill: none;
@@ -290,9 +256,5 @@ function generate() {
 :root[data-theme='dark'] .ff-scene-expand:hover,
 :root[data-theme='dark'] .ff-scene-pill:hover {
   background: #2a3140;
-}
-:root[data-theme='dark'] .ff-scene-send {
-  background: #f4f4f5;
-  color: #18181b;
 }
 </style>

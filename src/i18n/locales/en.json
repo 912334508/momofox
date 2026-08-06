@@ -47,6 +47,7 @@
     "savedLocal": "Saved locally",
     "openChat": "Chat mode",
     "addNode": "Add node",
+    "outputJson": "Output JSON",
     "mainNodes": "Main nodes",
     "fitView": "Fit nodes",
     "emptyHint": "No nodes in view — add one to start",
@@ -122,6 +123,15 @@
       "director3d": "Multi-angle director console",
       "assetGroup": "Characters, scenes, props, and custom assets",
       "assetCategory": "Backend-driven asset category"
+    },
+    "sourceAction": {
+      "extractFrame": "Extract frame",
+      "videoHd": "HD",
+      "videoClip": "Clip",
+      "audioSplit": "Split audio",
+      "videoAnalyze": "Video analysis",
+      "videoReshoot": "Reshoot segment",
+      "generate": "Generate"
     },
     "scriptAssets": {
       "aiDecompose": "AI asset breakdown",
@@ -201,6 +211,13 @@
       "presets": "Presets",
       "enhance": "Enhance",
       "creditHint": "Estimated credit cost",
+      "panoramaDialog": {
+        "title": "Generate 720° panorama",
+        "currentImage": "Current reference",
+        "referenceImage": "Reference image",
+        "confirmPrompt": "Use the current image to generate a panorama?",
+        "generate": "Generate panorama"
+      },
       "tools": {
         "panorama": "Panorama",
         "lighting": "Lighting",
@@ -210,6 +227,11 @@
         "crop": "Crop",
         "rotate": "Rotate",
         "more": "More"
+      },
+      "menu": {
+        "analyze": "Analyze",
+        "cutout": "Cutout",
+        "outpaint": "Outpaint"
       },
       "utils": {
         "edit": "Edit",
@@ -224,6 +246,127 @@
         "watercolor": "Watercolor",
         "cinematic": "Cinematic"
       }
+    },
+    "upscale": {
+      "title": "Upscale",
+      "subtitle": "Improve the clarity of the current image",
+      "start": "Start upscale"
+    },
+    "extractFrame": {
+      "title": "Extract frame",
+      "subtitle": "Capture a video frame and create an image branch",
+      "frameSelect": "Frame selection",
+      "submit": "Send",
+      "promptFrom": "From video · {mode}",
+      "play": "Play",
+      "pause": "Pause",
+      "scrub": "Scrub to pick a frame",
+      "playerHint": "Scrub or pause playback, then choose Current frame and send",
+      "modes": {
+        "first": "First frame",
+        "last": "Last frame",
+        "current": "Current frame"
+      }
+    },
+    "videoHd": {
+      "title": "HD",
+      "subtitle": "Enhance video clarity",
+      "version": "Version",
+      "resolution": "Resolution",
+      "submit": "Send",
+      "promptFrom": "HD · {version} · {resolution}",
+      "versions": {
+        "fast": "Fast",
+        "standard": "Standard",
+        "cinema": "Cinema"
+      },
+      "resolutions": {
+        "720p": "720p",
+        "1080p": "1080p",
+        "2k": "2k",
+        "4k": "4k"
+      }
+    },
+    "videoClip": {
+      "title": "Clip",
+      "subtitle": "Set the start and end for server-side trimming",
+      "submit": "Send",
+      "play": "Play",
+      "pause": "Pause",
+      "playhead": "Playhead",
+      "hint": "Drag handles to trim; drag the range to move; preview plays within the selection",
+      "startHandle": "Adjust start",
+      "endHandle": "Adjust end",
+      "loadingStrip": "Loading timeline…",
+      "stripFallback": "Timeline preview unavailable; you can still pick a range",
+      "promptFrom": "Clip {range} ({duration})"
+    },
+    "audioSplit": {
+      "title": "Split audio",
+      "subtitle": "Extract audio from the current video",
+      "submit": "Send",
+      "resultTitle": "{name} · Audio",
+      "promptFrom": "Audio split from “{name}”"
+    },
+    "videoAnalyze": {
+      "title": "Video analysis",
+      "subtitle": "Parse creative copy from the current video",
+      "submit": "Send",
+      "resultTitle": "Video analysis"
+    },
+    "videoReshoot": {
+      "title": "Reshoot segment",
+      "subtitle": "Pick a segment, rewrite the prompt, and generate a new video",
+      "submit": "Send",
+      "play": "Play selection",
+      "pause": "Pause",
+      "rangeBadge": "Selected range",
+      "segmentHint": "Drag handles to set range; click preview to play selection",
+      "startHandle": "Adjust start",
+      "endHandle": "Adjust end",
+      "loadingStrip": "Loading timeline…",
+      "stripFallback": "Timeline preview unavailable; you can still pick a range",
+      "promptPlaceholder": "Describe the short video to generate; use {'@'} to reference assets",
+      "promptFrom": "Reshoot {range}",
+      "style": "Style",
+      "cameras": {
+        "pushIn": "Push-in",
+        "pushInHint": "Slow push-in",
+        "orbit": "Orbit",
+        "orbitHint": "Gentle orbit",
+        "pullOut": "Pull-out",
+        "pullOutHint": "Slow pull-out",
+        "pan": "Pan",
+        "panHint": "Gentle pan",
+        "static": "Static",
+        "staticHint": "Locked-off camera"
+      }
+    },
+    "analyze": {
+      "title": "Image analysis",
+      "subtitle": "Extract creative copy from the current image",
+      "start": "Start analysis"
+    },
+    "panoramaViewer": {
+      "title": "720° panorama",
+      "hint": "Drag to look around · scroll to zoom",
+      "dblclickHint": "Double-click to view panorama"
+    },
+    "cutout": {
+      "title": "Cutout",
+      "subtitle": "Extract the subject from the current image",
+      "free": "Free",
+      "freeHint": "Limited-time free",
+      "start": "Start cutout"
+    },
+    "outpaint": {
+      "title": "Outpaint",
+      "originalRatio": "Original",
+      "afterSize": "Result {w} × {h}",
+      "sourceSize": "Source {w} × {h}",
+      "limitTip": "Reached the {max}px limit; cannot expand further",
+      "resize": "Drag to resize the outpaint frame",
+      "generate": "Generate outpaint"
     },
     "lighting": {
       "title": "Lighting effect",
@@ -305,6 +448,24 @@
       "applying": "Processing...",
       "failed": "Unable to crop this image. Check the image source and try again."
     },
+    "rotate": {
+      "title": "Rotate image",
+      "subtitle": "Preview on the left, choose rotation or flip on the right",
+      "angle": "Rotation",
+      "help": "Confirming creates a new node. Production will upload the rotated image to the server.",
+      "noImage": "No image",
+      "reset": "Reset",
+      "apply": "Confirm rotate",
+      "applying": "Processing...",
+      "failed": "Unable to rotate this image. Check the image source and try again.",
+      "actions": {
+        "left90": "Left 90°",
+        "right90": "Right 90°",
+        "rotate180": "Rotate 180°",
+        "flipHorizontal": "Flip horizontal",
+        "flipVertical": "Flip vertical"
+      }
+    },
     "characterConsole": {
       "comingSoon": "Coming soon",
       "promptPlaceholder": "Describe the character's appearance, outfit, pose and mood; use {'@'} to reference assets",
@@ -319,7 +480,6 @@
         "closeup": "Character close-up",
         "expressionGrid": "Expression grid",
         "makeup": "Makeup",
-        "expression": "Expression",
         "portrait": "Portrait finish",
         "upscale": "Upscale",
         "crop": "Crop",
@@ -343,6 +503,95 @@
         "cinematic": "Cinematic"
       }
     },
+    "characterTools": {
+      "noImage": "No image",
+      "modelSelect": "Select model",
+      "threeView": {
+        "title": "Generate character three-view",
+        "generate": "Generate three-view",
+        "resultTitle": "Character three-view"
+      },
+      "closeup": {
+        "title": "Generate character close-up",
+        "generate": "Generate close-up",
+        "resultTitle": "Character close-up"
+      },
+      "expressionGrid": {
+        "title": "Generate expression grid",
+        "generate": "Generate grid",
+        "resultTitle": "Expression grid"
+      }
+    },
+    "characterMakeup": {
+      "title": "Makeup",
+      "current": "Current selection",
+      "custom": "Custom makeup",
+      "none": "None selected",
+      "modelSelect": "Select model",
+      "generate": "Generate image · {n} credits",
+      "resultTitle": "Makeup",
+      "categories": {
+        "modern": "Modern",
+        "costume": "Period",
+        "story": "Story"
+      },
+      "styles": {
+        "commuteNude": "Office nude",
+        "urbanElite": "Urban elite",
+        "coolFashion": "Cool fashion",
+        "brightGlam": "Bold glam",
+        "hkRetro": "HK retro",
+        "freshBoy": "Fresh boy",
+        "abstinentCeo": "Cold CEO",
+        "tangLight": "Tang light",
+        "hanElegant": "Han elegance",
+        "palaceCold": "Palace cool",
+        "wuxiaHero": "Wuxia hero",
+        "campusCrush": "Campus crush",
+        "rainyNight": "Rainy night",
+        "redCarpet": "Red carpet",
+        "cyberNeon": "Cyber neon",
+        "custom": "Custom makeup"
+      }
+    },
+    "characterPortrait": {
+      "title": "Portrait finish",
+      "subtitle": "Adjust skin and final look while keeping identity and content unchanged",
+      "intensity": "Intensity",
+      "generate": "Generate portrait finish · {n} credits",
+      "resultTitle": "Portrait finish",
+      "intensities": {
+        "light": "Light",
+        "standard": "Standard",
+        "strong": "Strong"
+      },
+      "presets": {
+        "natural": {
+          "title": "Natural & real",
+          "desc": "Keep pores, reduce plastic look"
+        },
+        "clear": {
+          "title": "Clear & delicate",
+          "desc": "Lightly clear blemishes, keep natural texture"
+        },
+        "matte": {
+          "title": "Premium matte",
+          "desc": "Reduce oiliness, keep dimensional depth"
+        },
+        "cream": {
+          "title": "Soft cream",
+          "desc": "Soften highlights, keep features sharp"
+        },
+        "grain": {
+          "title": "Film grain",
+          "desc": "Reduce digital sharpness, add fine grain"
+        },
+        "gritty": {
+          "title": "Documentary grit",
+          "desc": "Enhance micro-texture and real detail"
+        }
+      }
+    },
     "sceneConsole": {
       "comingSoon": "Coming soon",
       "promptPlaceholder": "Describe the scene you want to generate; use {'@'} to reference assets",
@@ -353,7 +602,7 @@
       "enhance": "Enhance prompt",
       "creditHint": "Estimated credit cost",
       "tools": {
-        "panorama720": "720° panorama",
+        "panorama": "720° panorama",
         "upscale": "Upscale",
         "crop": "Crop",
         "rotate": "Rotate",
@@ -378,6 +627,8 @@
     },
     "videoConsole": {
       "comingSoon": "Coming soon",
+      "play": "Play",
+      "playerTitle": "Video player",
       "promptPlaceholder": "Describe the short video you want to generate; use {'@'} to reference assets",
       "upload": "Add asset",
       "mention": "Mention asset",
@@ -434,7 +685,25 @@
         "subject": "Subject reference",
         "frames": "First & last frame"
       },
+      "tools": {
+        "extractFrame": "Extract frame",
+        "hd": "HD",
+        "clip": "Clip",
+        "audioSplit": "Split audio",
+        "analyze": "Analyze",
+        "reshoot": "Reshoot",
+        "more": "More"
+      },
+      "menu": {
+        "capcut": "Edit in CapCut",
+        "removeSubtitle": "Remove subtitles",
+        "extend": "Extend",
+        "reverse": "Reverse",
+        "speed": "Speed"
+      },
       "utils": {
+        "saveAsset": "Save to project",
+        "download": "Download",
         "expand": "Expand"
       }
     }

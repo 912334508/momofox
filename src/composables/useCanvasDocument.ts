@@ -15,6 +15,7 @@ import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry
 import { runNode } from '@/canvas/engine'
 import { canvasService } from '@/api/services/canvasService'
 import { canvasAssetService } from '@/api/services/canvasAssetService'
+import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -92,6 +93,14 @@ export function useCanvasDocument() {
   ) {
     if (!doc.value) return
     const i = nodes.value.length
+    const data = { ...createEmptyNodeData(kind, dataPatch?.title || kind), ...dataPatch }
+    if ((kind === 'image' || kind === 'character' || kind === 'scene' || kind === 'prop') && !data.mediaUrl && !data.thumbUrl) {
+      const category =
+        kind === 'character' ? 'character' : kind === 'scene' ? 'scene' : kind === 'prop' ? 'prop' : undefined
+      const { url } = randomCanvasTestImage(category)
+      data.mediaUrl = url
+      data.thumbUrl = url
+    }
     const node: CanvasFlowNode = {
       id: uid(kind),
       type: kind,
@@ -99,7 +108,7 @@ export function useCanvasDocument() {
         x: 140 + (i % 4) * 480 + Math.random() * 40,
         y: 120 + Math.floor(i / 4) * 240 + Math.random() * 30,
       },
-      data: { ...createEmptyNodeData(kind, dataPatch?.title || kind), ...dataPatch },
+      data,
     }
     nodes.value = [...nodes.value, node]
     selectedNodeId.value = node.id
@@ -203,6 +212,7 @@ export function useCanvasDocument() {
     targetId: string,
     kind: CanvasNodeKind,
     at?: { x: number; y: number },
+    dataPatch?: Partial<CanvasNodeData>,
   ) {
     const target = nodes.value.find((n) => n.id === targetId)
     if (!target) return
@@ -215,7 +225,7 @@ export function useCanvasDocument() {
           x: target.position.x - besideOffsetX(kind, target.data?.width),
           y: target.position.y + incoming.length * 190,
         }
-    const node = addNode(kind, position)
+    const node = addNode(kind, position, dataPatch)
     if (!node) return
     connect(node.id, target.id, 'out', 'ref')
     return node
@@ -226,6 +236,7 @@ export function useCanvasDocument() {
     sourceId: string,
     kind: CanvasNodeKind,
     at?: { x: number; y: number },
+    dataPatch?: Partial<CanvasNodeData>,
   ) {
     const source = nodes.value.find((n) => n.id === sourceId)
     if (!source) return
@@ -238,7 +249,7 @@ export function useCanvasDocument() {
           x: source.position.x + besideOffsetX(source.type, source.data?.width),
           y: source.position.y + outgoing.length * 190,
         }
-    const node = addNode(kind, position)
+    const node = addNode(kind, position, dataPatch)
     if (!node) return
     const targetHandle: CanvasTargetHandle =
       kind === 'video' && (source.type === 'image' || source.type === 'prop')

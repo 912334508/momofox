@@ -1,24 +1,29 @@
 <script setup lang="ts">
 /**
- * 图片节点 · 操作栏（仅本 kind）
- * 自包含：上传 / 下载 / 全屏 / 工具占位，经 ffCanvas 写回文档。
- * Board / Host 不得出现图片专用分支。
+ * 图片 / 道具节点 · 共用顶部操作栏
+ * 工具与弹窗走 useMediaConsoleTools + SharedImageToolPanels，结果节点与源 kind 一致。
  */
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
-import ImageCropPanel from '@/components/canvas/edit/ImageCropPanel.vue'
 import ImageInpaintPanel from '@/components/canvas/edit/ImageInpaintPanel.vue'
 import ImageLightingPanel from '@/components/canvas/edit/ImageLightingPanel.vue'
 import ImageLensPanel from '@/components/canvas/edit/ImageLensPanel.vue'
+import SharedImageToolPanels from '@/components/canvas/edit/SharedImageToolPanels.vue'
+import PanoramaFullscreen from '@/components/canvas/edit/PanoramaFullscreen.vue'
 import { CANVAS_FLOAT_GAP } from '@/canvas/floatLayout'
 import { useNodeFloatAnchor } from '@/canvas/useNodeFloatAnchor'
+import {
+  SHARED_MEDIA_MORE_ITEMS,
+  SHARED_MEDIA_TOOL_MASKS,
+  SHARED_MEDIA_TOOLBAR_ITEMS,
+  SHARED_MEDIA_UTIL_ITEMS,
+  mediaToolNeedsImage,
+} from '@/canvas/sharedImageTools'
+import { useMediaConsoleTools } from '@/canvas/useMediaConsoleTools'
+import { isPanoramaMedia } from '@/canvas/panorama'
 import { imageConfigFromData, imageConfigToDataPatch, propConfigFromData } from '@/canvas/workflow'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
-import type { ImageCropPayload } from '@/canvas/crop'
-import type { ImageInpaintPayload } from '@/canvas/inpaint'
-import type { ImageLightingPayload } from '@/canvas/lighting'
-import type { ImageLensPayload } from '@/canvas/lens'
 import type { CanvasFlowNode, CanvasNodeKind } from '@/types/canvas'
 
 const props = defineProps<{
@@ -32,32 +37,13 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const moreOpen = ref(false)
 const moreRoot = ref<HTMLElement | null>(null)
 const fullscreen = ref(false)
-const cropOpen = ref(false)
-const inpaintOpen = ref(false)
-const lightingOpen = ref(false)
-const lensOpen = ref(false)
 let objectUrl: string | null = null
 
-type ToolItem = { id: string; icon: string; badge?: boolean }
+const toolItems = SHARED_MEDIA_TOOLBAR_ITEMS
+const moreMenuItems = SHARED_MEDIA_MORE_ITEMS
+const utilItems = SHARED_MEDIA_UTIL_ITEMS
 
-const toolItems: ToolItem[] = [
-  { id: 'panorama', icon: 'panorama', badge: true },
-  { id: 'lighting', icon: 'lamp' },
-  { id: 'lens', icon: 'cameraLens' },
-  { id: 'upscale', icon: 'sparkle', badge: true },
-  { id: 'inpaint', icon: 'inpaint' },
-  { id: 'crop', icon: 'crop' },
-  { id: 'rotate', icon: 'rotate' },
-]
-
-const utilItems = [
-  { id: 'edit', icon: 'pencil' },
-  { id: 'saveAsset', icon: 'folderPlus' },
-  { id: 'download', icon: 'download' },
-  { id: 'expand', icon: 'expand' },
-] as const
-
-const nodeKind = computed<CanvasNodeKind>(() =>
+const nodeKind = computed<Extract<CanvasNodeKind, 'image' | 'prop'>>(() =>
   props.node.type === 'prop' ? 'prop' : 'image',
 )
 const config = computed(() =>
@@ -67,13 +53,47 @@ const config = computed(() =>
 )
 const imageUrl = computed(() => config.value.mediaUrl || config.value.thumbUrl || '')
 const hasImage = computed(() => !!imageUrl.value)
+const isPanorama = computed(() => isPanoramaMedia(props.node.data))
 const nodeId = computed(() => props.node.id)
+const fallbackRatio = computed(() => config.value.ratio || '16:9')
+const prompt = computed(() => config.value.prompt)
+
+const {
+  panoramaOpen,
+  upscaleOpen,
+  cropOpen,
+  rotateOpen,
+  analyzeOpen,
+  cutoutOpen,
+  outpaintOpen,
+  inpaintOpen,
+  lightingOpen,
+  lensOpen,
+  tryOpenMediaTool,
+  onPanoramaGenerate,
+  onUpscaleGenerate,
+  onCropApply,
+  onRotateApply,
+  onAnalyzeGenerate,
+  onCutoutGenerate,
+  onOutpaintGenerate,
+  onInpaintGenerate,
+  onLightingGenerate,
+  onLensGenerate,
+} = useMediaConsoleTools({
+  nodeId,
+  imageUrl,
+  hasImage,
+  resultKind: nodeKind,
+  fallbackRatio,
+  prompt,
+})
 
 const { anchor } = useNodeFloatAnchor({
   nodeId,
   enabled: computed(() => true),
   side: 'above',
-  hideWhenMasks: ['.ff-image-fs-mask', '.ff-crop-mask', '.ff-inpaint-mask', '.ff-lighting-mask', '.ff-lens-mask'],
+  hideWhenMasks: [...SHARED_MEDIA_TOOL_MASKS],
   extraDeps: hasImage,
 })
 
@@ -89,6 +109,20 @@ function pickUpload() {
 function onAssetLib() {
   moreOpen.value = false
   window.alert(t('canvas.imageConsole.assetLibSoon'))
+}
+
+function onMoreMenu(id: string) {
+  moreOpen.value = false
+  if (id === 'upload') {
+    pickUpload()
+    return
+  }
+  if (id === 'assetLib') {
+    onAssetLib()
+    return
+  }
+  if (tryOpenMediaTool(id)) return
+  window.alert(t('canvas.imageConsole.comingSoon'))
 }
 
 function onFileChange(ev: Event) {
@@ -111,7 +145,7 @@ function onDownload() {
   if (!url) return
   const a = document.createElement('a')
   a.href = url
-  a.download = `${config.value.title || 'image'}.png`
+  a.download = `${config.value.title || nodeKind.value}.png`
   a.target = '_blank'
   a.rel = 'noopener'
   document.body.appendChild(a)
@@ -143,46 +177,8 @@ function onUtil(id: string) {
 }
 
 function onTool(id: string) {
-  if (id === 'crop') {
-    if (!hasImage.value) return
-    cropOpen.value = true
-    return
-  }
-  if (id === 'inpaint') {
-    if (!hasImage.value) return
-    inpaintOpen.value = true
-    return
-  }
-  if (id === 'lighting') {
-    lightingOpen.value = true
-    return
-  }
-  if (id === 'lens') {
-    lensOpen.value = true
-    return
-  }
+  if (tryOpenMediaTool(id)) return
   window.alert(t('canvas.imageConsole.comingSoon'))
-}
-
-function onCropApply(payload: ImageCropPayload) {
-  patch({
-    mediaUrl: payload.croppedImageUrl,
-    thumbUrl: payload.croppedImageUrl,
-    ratio: payload.ratio === 'free' ? config.value.ratio : payload.ratio,
-    status: 'ready',
-  })
-}
-
-function onInpaintGenerate(payload: ImageInpaintPayload) {
-  console.log('[canvas inpaint]', payload)
-}
-
-function onLightingGenerate(payload: ImageLightingPayload) {
-  console.log('[canvas lighting]', payload)
-}
-
-function onLensGenerate(payload: ImageLensPayload) {
-  console.log('[canvas lens]', payload)
 }
 
 function onDocPointerDown(ev: PointerEvent) {
@@ -197,6 +193,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocPointerDown, true)
   document.body.style.removeProperty('overflow')
+  if (objectUrl) URL.revokeObjectURL(objectUrl)
 })
 </script>
 
@@ -220,12 +217,12 @@ onBeforeUnmount(() => {
           type="button"
           class="ff-console-tool"
           :title="t(`canvas.imageConsole.tools.${item.id}`)"
-          :disabled="(item.id === 'inpaint' || item.id === 'crop') && !hasImage"
+          :disabled="mediaToolNeedsImage(item.id) && !hasImage"
           @click="onTool(item.id)"
         >
           <span class="ff-tool-icon-wrap">
             <NavIcon :name="item.icon" />
-            <i v-if="item.badge" class="ff-diamond" aria-hidden="true" />
+            <i v-if="'badge' in item && item.badge" class="ff-diamond" aria-hidden="true" />
           </span>
           <span class="ff-tool-label">{{ t(`canvas.imageConsole.tools.${item.id}`) }}</span>
         </button>
@@ -241,11 +238,20 @@ onBeforeUnmount(() => {
             <NavIcon name="more" />
           </button>
           <div v-if="moreOpen" class="ff-more-menu" role="menu">
-            <button type="button" role="menuitem" @click="pickUpload">
-              {{ t('canvas.imageConsole.upload') }}
-            </button>
-            <button type="button" role="menuitem" @click="onAssetLib">
-              {{ t('canvas.imageConsole.assetLib') }}
+            <button
+              v-for="item in moreMenuItems"
+              :key="item.id"
+              type="button"
+              role="menuitem"
+              :disabled="mediaToolNeedsImage(item.id) && !hasImage"
+              @click="onMoreMenu(item.id)"
+            >
+              <NavIcon :name="item.icon" />
+              {{
+                item.id === 'upload' || item.id === 'assetLib'
+                  ? t(`canvas.imageConsole.${item.id}`)
+                  : t(`canvas.imageConsole.menu.${item.id}`)
+              }}
             </button>
           </div>
         </div>
@@ -277,7 +283,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="fullscreen && hasImage"
+      v-if="fullscreen && hasImage && !isPanorama"
       class="ff-image-fs-mask"
       role="presentation"
       @click.self="closeFullscreen"
@@ -294,12 +300,37 @@ onBeforeUnmount(() => {
     </div>
   </Teleport>
 
-  <ImageCropPanel
-    :open="cropOpen"
+  <PanoramaFullscreen
+    :open="fullscreen && hasImage && isPanorama"
+    :image-url="imageUrl"
+    :title="config.title"
+    @close="closeFullscreen"
+  />
+
+  <SharedImageToolPanels
     :node-id="node.id"
     :image-url="imageUrl"
-    @close="cropOpen = false"
-    @apply="onCropApply"
+    :panorama-open="panoramaOpen"
+    :upscale-open="upscaleOpen"
+    :crop-open="cropOpen"
+    :rotate-open="rotateOpen"
+    :analyze-open="analyzeOpen"
+    :cutout-open="cutoutOpen"
+    :outpaint-open="outpaintOpen"
+    @update:panorama-open="panoramaOpen = $event"
+    @update:upscale-open="upscaleOpen = $event"
+    @update:crop-open="cropOpen = $event"
+    @update:rotate-open="rotateOpen = $event"
+    @update:analyze-open="analyzeOpen = $event"
+    @update:cutout-open="cutoutOpen = $event"
+    @update:outpaint-open="outpaintOpen = $event"
+    @panorama-generate="onPanoramaGenerate"
+    @upscale-generate="onUpscaleGenerate"
+    @crop-apply="onCropApply"
+    @rotate-apply="onRotateApply"
+    @analyze-generate="onAnalyzeGenerate"
+    @cutout-generate="onCutoutGenerate"
+    @outpaint-generate="onOutpaintGenerate"
   />
   <ImageInpaintPanel
     :open="inpaintOpen"
@@ -474,9 +505,9 @@ onBeforeUnmount(() => {
   top: calc(100% + 6px);
   right: 0;
   z-index: 2;
-  min-width: 148px;
-  padding: 6px;
-  border-radius: 12px;
+  min-width: 150px;
+  padding: 8px;
+  border-radius: 16px;
   border: 1px solid #e8e8ec;
   background: #fff;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
@@ -489,12 +520,17 @@ onBeforeUnmount(() => {
   background: #1e2330;
 }
 .ff-more-menu button {
+  width: 100%;
+  height: 40px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
-  padding: 8px 10px;
-  font-size: 12px;
+  padding: 0 10px;
+  font-size: 13px;
   color: #3f3f46;
   cursor: pointer;
 }
@@ -504,8 +540,27 @@ onBeforeUnmount(() => {
 .ff-more-menu button:hover {
   background: #f4f4f5;
 }
+.ff-more-menu button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 :root[data-theme='dark'] .ff-more-menu button:hover {
   background: #2a3140;
+}
+.ff-more-menu :deep(.icon) {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.ff-more-menu :deep(svg) {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .ff-file {
   display: none;

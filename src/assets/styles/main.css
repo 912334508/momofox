@@ -1,5 +1,149 @@
 ﻿@import './variables.css';
 
+/* ===== 全局操作控件：发送按钮 / 积分（统一引用） ===== */
+.ff-action-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: var(--ff-credit-fg);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ff-action-credit-gem {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--ff-credit-gem);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ff-credit-fg) 40%, transparent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ff-action-send {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ff-action-bg);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px var(--ff-action-shadow);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ff-action-send:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px var(--ff-action-shadow);
+}
+
+.ff-action-send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ff-action-send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+.ff-action-send > .icon,
+.ff-action-send .icon {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px;
+  min-height: 18px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #fff !important;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.ff-action-send .icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block;
+  fill: none !important;
+  stroke: #fff !important;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ff-action-send .icon svg path,
+.ff-action-send .icon svg circle,
+.ff-action-send .icon svg line,
+.ff-action-send .icon svg polyline {
+  fill: none !important;
+  stroke: #fff !important;
+}
+
+/* 可选中按钮高亮：与发送按钮同款粉→紫渐变 */
+.ff-action-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #71717a;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ff-action-chip:hover:not(.active):not(:disabled) {
+  background: #e4e4e7;
+  color: #27272a;
+}
+
+.ff-action-chip.active,
+.ff-action-chip.is-active {
+  border-color: transparent;
+  background: var(--ff-action-bg);
+  color: #fff;
+  box-shadow: 0 4px 14px var(--ff-action-shadow);
+}
+
+.ff-action-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:root[data-theme='dark'] .ff-action-chip {
+  border-color: #4b5568;
+  background: #2a3140;
+  color: #a1a1aa;
+}
+
+:root[data-theme='dark'] .ff-action-chip:hover:not(.active):not(:disabled) {
+  background: #343b4d;
+  color: #e4e4e7;
+}
+
+:root[data-theme='dark'] .ff-action-chip.active,
+:root[data-theme='dark'] .ff-action-chip.is-active {
+  border-color: transparent;
+  background: var(--ff-action-bg);
+  color: #fff;
+  box-shadow: 0 4px 14px var(--ff-action-shadow);
+}
+
 /* ===== 全局重置与基础 ===== */
 * {
   margin: 0;
