@@ -795,7 +795,22 @@
     "defaultScene": "シーン未設定",
     "defaultShot": "分鏡1",
     "listAria": "ストーリーボード・クリップ一覧",
-    "editorPlaceholder": "分鏡の説明を入力し、キャラ / 素材 / シーンを引用…"
+    "editorPlaceholder": "分鏡の説明を入力し、キャラ / 素材 / シーンを引用…",
+    "modePickTitle": "分鏡の作り方を選ぶ",
+    "modePickDesc": "Agent に自動分割させるか、空白から自由に組む",
+    "modeAgent": "Agent 分鏡",
+    "modeAgentDesc": "模擬データでクリップを生成し、編集・動画生成できます",
+    "modeFree": "自由分鏡",
+    "modeFreeDesc": "空の状態から、ショットを自分で追加・編集",
+    "loading": "分鏡を読み込み中…",
+    "agentGenerating": "Agent が分鏡を拆解中…",
+    "loadFailed": "分鏡の読み込みに失敗しました",
+    "retry": "再試行",
+    "backToModePick": "選択に戻る",
+    "editorHint": "{'@'} で尺やアセットを素早く指定",
+    "selectSegment": "左のクリップを選択してください",
+    "generating": "生成を送信中…",
+    "generated": "生成完了。右のプレビューで再生できます"
   },
   "episodeAssets": {
     "tabCharacter": "キャラクター",

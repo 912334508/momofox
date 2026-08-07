@@ -795,7 +795,22 @@
     "defaultScene": "Scene not set",
     "defaultShot": "Shot 1",
     "listAria": "Storyboard segment list",
-    "editorPlaceholder": "Enter shot description, mention characters / assets / scenes…"
+    "editorPlaceholder": "Enter shot description, mention characters / assets / scenes…",
+    "modePickTitle": "Choose storyboard mode",
+    "modePickDesc": "Let Agent draft shots, or start blank and build freely",
+    "modeAgent": "Agent storyboard",
+    "modeAgentDesc": "Load mock segments you can edit and generate video from",
+    "modeFree": "Free storyboard",
+    "modeFreeDesc": "Start empty and add or edit every shot yourself",
+    "loading": "Loading storyboard…",
+    "agentGenerating": "Agent is drafting storyboard…",
+    "loadFailed": "Failed to load storyboard",
+    "retry": "Retry",
+    "backToModePick": "Back to modes",
+    "editorHint": "Type {'@'} to adjust duration or cite assets",
+    "selectSegment": "Select a segment on the left",
+    "generating": "Submitting generation…",
+    "generated": "Ready — play it in the preview panel"
   },
   "episodeAssets": {
     "tabCharacter": "Characters",

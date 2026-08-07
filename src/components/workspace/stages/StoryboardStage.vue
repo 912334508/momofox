@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { episodeAssetService, storyboardService } from '@/api'
+import { useRoute } from 'vue-router'
+import { episodeAssetService } from '@/api'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
 import type { ProjectTreeNode, StoryboardAssetRef, StoryboardSegment } from '@/types'
 import { otherAssetToStoryboardRef } from '@/utils/episodeReferences'
 import mentionDefaults from '@/data/mock/mention-defaults.json'
+import storyboardMock from '@/data/mock/storyboard-segments.json'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import StoryboardDocEditor from '@/components/workspace/stages/StoryboardDocEditor.vue'
 import StoryboardGenPanel from '@/components/workspace/stages/StoryboardGenPanel.vue'
 import StoryboardPreviewPanel from '@/components/workspace/stages/StoryboardPreviewPanel.vue'
 
-/** 分镜制作 — 左侧片段列表 + 中间编辑 + 右侧视频预览 */
+/** 分镜制作 — 进入先选 Agent / 自由，再编辑片段 */
+type StoryboardMode = 'agent' | 'free'
+
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
@@ -19,6 +23,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const route = useRoute()
 
 const DEMO_VIDEO =
   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
@@ -29,7 +34,8 @@ const {
   mergeReferencesFromSegments,
 } = useEpisodeAssets()
 
-const loading = ref(false)
+/** null = 尚未选择入口模式，居中展示选项 */
+const storyboardMode = ref<StoryboardMode | null>(null)
 const errorMsg = ref('')
 const segments = ref<StoryboardSegment[]>([])
 const activeId = ref<string | null>(null)
@@ -37,6 +43,21 @@ const generating = ref(false)
 const statusMsg = ref('')
 const previewCollapsed = ref(false)
 const previewAsset = ref<StoryboardAssetRef | null>(null)
+
+const modeOptions = [
+  {
+    id: 'agent' as const,
+    icon: 'sparkle',
+    titleKey: 'storyboard.modeAgent',
+    descKey: 'storyboard.modeAgentDesc',
+  },
+  {
+    id: 'free' as const,
+    icon: 'pencil',
+    titleKey: 'storyboard.modeFree',
+    descKey: 'storyboard.modeFreeDesc',
+  },
+]
 
 const active = computed(
   () => segments.value.find((s) => s.id === activeId.value) ?? null,
@@ -171,43 +192,90 @@ const allMentionReferences = computed(() => localMentionReferences.value)
 
 const padIndex = (n: number) => String(n).padStart(2, '0')
 
-watch(
-  () => props.episode.id,
-  () => {
-    void loadSegments()
-  },
-  { immediate: true },
-)
-
-async function ensureAssets() {
-  if (getPack(props.episode.id)) return
-  try {
-    const pack = await episodeAssetService.parseFromScript(props.episode.id)
-    setPack(pack)
-  } catch {
-    /* 使用默认 mention 列表 */
-  }
+/** 同步克隆 mock 分镜（不走异步、不挡 UI） */
+function buildAgentSegments(episodeId: string): StoryboardSegment[] {
+  const raw = storyboardMock as { segments?: StoryboardSegment[] }
+  const source = Array.isArray(raw.segments) ? raw.segments : []
+  return source.map((s) => ({
+    ...s,
+    id: `${episodeId}_${s.id}`,
+    thumb: s.thumb ?? null,
+    videoUrl: s.videoUrl ?? null,
+    assets: (s.assets ?? []).map((a) => ({
+      ...a,
+      thumb: a.thumb ?? null,
+      role: a.role ?? ('asset' as const),
+      mediaType: a.mediaType ?? ('image' as const),
+    })),
+    shots: (s.shots ?? []).map((sh) => ({
+      ...sh,
+      content: (sh.content ?? []).map((c) => ({ ...c })),
+    })),
+  }))
 }
 
-async function loadSegments() {
-  loading.value = true
+function resetToModePick() {
+  storyboardMode.value = null
   errorMsg.value = ''
   statusMsg.value = ''
-  try {
-    const list = await storyboardService.listSegments(props.episode.id)
-    segments.value = list
-    activeId.value = list[0]?.id ?? null
-    await ensureAssets()
-    const leftover = list.flatMap((s) => s.assets.filter((a) => a.role === 'reference'))
-    if (leftover.length) mergeReferencesFromSegments(props.episode.id, leftover)
-  } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : '加载分镜失败'
+  segments.value = []
+  activeId.value = null
+  generating.value = false
+  previewCollapsed.value = false
+  previewAsset.value = null
+}
+
+function ensureAssetsBackground() {
+  if (getPack(props.episode.id)) return
+  void episodeAssetService
+    .parseFromScript(props.episode.id)
+    .then((pack) => setPack(pack))
+    .catch(() => {
+      /* 使用默认 mention 列表 */
+    })
+}
+
+function applySegments(list: StoryboardSegment[]) {
+  segments.value = list
+  activeId.value = list[0]?.id ?? null
+  const leftover = list.flatMap((s) => s.assets.filter((a) => a.role === 'reference'))
+  if (leftover.length) mergeReferencesFromSegments(props.episode.id, leftover)
+}
+
+/** 选择入口：Agent 同步灌入 JSON；自由分镜清空 */
+function chooseMode(mode: StoryboardMode) {
+  errorMsg.value = ''
+  statusMsg.value = ''
+  storyboardMode.value = mode
+
+  if (mode === 'agent') {
+    const list = buildAgentSegments(props.episode.id)
+    if (!list.length) {
+      errorMsg.value = t('storyboard.loadFailed')
+      segments.value = []
+      activeId.value = null
+      return
+    }
+    applySegments(list)
+  } else {
     segments.value = []
     activeId.value = null
-  } finally {
-    loading.value = false
   }
+
+  ensureAssetsBackground()
 }
+
+watch(
+  () => props.episode.id,
+  (id, prev) => {
+    if (prev !== undefined && id !== prev) resetToModePick()
+  },
+)
+
+onMounted(() => {
+  const q = route.query.sb
+  if (q === 'agent' || q === 'free') chooseMode(q)
+})
 
 function selectSegment(id: string) {
   activeId.value = id
@@ -261,7 +329,7 @@ function updateSegment(next: StoryboardSegment) {
 function onGenerate() {
   if (!active.value || generating.value) return
   generating.value = true
-  statusMsg.value = '正在提交生成…'
+  statusMsg.value = t('storyboard.generating')
   previewCollapsed.value = false
   const id = active.value.id
   window.setTimeout(() => {
@@ -273,21 +341,43 @@ function onGenerate() {
       }
     }
     generating.value = false
-    statusMsg.value = '已生成，可在右侧预览播放'
+    statusMsg.value = t('storyboard.generated')
   }, 900)
 }
 </script>
 
 <template>
   <div class="ws-stage sb-stage">
-    <div v-if="loading" class="sb-boot">
-      <div class="ep-assets-spinner" />
-      <p>正在加载分镜列表…</p>
+    <div v-if="!storyboardMode" class="sb-mode-pick">
+      <header class="sb-mode-pick-head">
+        <h2>{{ t('storyboard.modePickTitle') }}</h2>
+        <p>{{ t('storyboard.modePickDesc') }}</p>
+      </header>
+      <div class="sb-mode-cards" role="group" :aria-label="t('storyboard.modePickTitle')">
+        <button
+          v-for="opt in modeOptions"
+          :key="opt.id"
+          type="button"
+          class="sb-mode-card"
+          @click="chooseMode(opt.id)"
+        >
+          <span class="sb-mode-icon" :data-mode="opt.id">
+            <NavIcon :name="opt.icon" />
+          </span>
+          <strong>{{ t(opt.titleKey) }}</strong>
+          <span>{{ t(opt.descKey) }}</span>
+        </button>
+      </div>
     </div>
 
     <div v-else-if="errorMsg" class="sb-boot">
       <p class="script-error">{{ errorMsg }}</p>
-      <button type="button" class="asset-btn primary" @click="loadSegments">重试</button>
+      <button type="button" class="asset-btn primary" @click="chooseMode('agent')">
+        {{ t('storyboard.retry') }}
+      </button>
+      <button type="button" class="asset-btn" @click="resetToModePick">
+        {{ t('storyboard.backToModePick') }}
+      </button>
     </div>
 
     <template v-else>
@@ -355,7 +445,7 @@ function onGenerate() {
               <div class="sb-detail-title-row">
                 <h2>{{ active.title }}</h2>
                 <p class="sb-detail-hint">
-                  键入 @ 可快速调整镜头时长、引用资产
+                  {{ t('storyboard.editorHint') }}
                 </p>
               </div>
             </header>
@@ -431,7 +521,7 @@ function onGenerate() {
       </div>
 
       <div v-else class="sb-main-col sb-detail-empty">
-        <p>请选择左侧片段</p>
+        <p>{{ t('storyboard.selectSegment') }}</p>
       </div>
     </template>
 

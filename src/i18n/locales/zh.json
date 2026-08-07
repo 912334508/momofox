@@ -795,7 +795,22 @@
     "defaultScene": "未设定场景",
     "defaultShot": "分镜1",
     "listAria": "分镜片段列表",
-    "editorPlaceholder": "输入分镜描述，引用角色 / 素材 / 场景…"
+    "editorPlaceholder": "输入分镜描述，引用角色 / 素材 / 场景…",
+    "modePickTitle": "选择分镜方式",
+    "modePickDesc": "Agent 自动拆镜，或从空白开始自由编排",
+    "modeAgent": "Agent 分镜",
+    "modeAgentDesc": "用模拟数据生成分镜片段，可继续编辑与生视频",
+    "modeFree": "自由分镜",
+    "modeFreeDesc": "从空镜开始，自行新增与编辑每一个镜头",
+    "loading": "正在加载分镜列表…",
+    "agentGenerating": "Agent 正在拆解分镜…",
+    "loadFailed": "加载分镜失败",
+    "retry": "重试",
+    "backToModePick": "返回选择",
+    "editorHint": "键入 {'@'} 可快速调整镜头时长、引用资产",
+    "selectSegment": "请选择左侧片段",
+    "generating": "正在提交生成…",
+    "generated": "已生成，可在右侧预览播放"
   },
   "episodeAssets": {
     "tabCharacter": "角色",

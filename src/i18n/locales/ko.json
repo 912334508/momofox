@@ -795,7 +795,22 @@
     "defaultScene": "장면 미설정",
     "defaultShot": "분경1",
     "listAria": "스토리보드 클립 목록",
-    "editorPlaceholder": "분경 설명을 입력하고 캐릭터 / 소재 / 장면을 인용…"
+    "editorPlaceholder": "분경 설명을 입력하고 캐릭터 / 소재 / 장면을 인용…",
+    "modePickTitle": "분경 방식 선택",
+    "modePickDesc": "Agent가 자동 분할하거나, 빈 상태에서 자유롭게 구성",
+    "modeAgent": "Agent 분경",
+    "modeAgentDesc": "시뮬레이션 데이터로 클립을 불러와 편집·영상 생성",
+    "modeFree": "자유 분경",
+    "modeFreeDesc": "빈 분경에서 샷을 직접 추가하고 편집",
+    "loading": "분경 불러오는 중…",
+    "agentGenerating": "Agent가 분경을 분해하는 중…",
+    "loadFailed": "분경을 불러오지 못했습니다",
+    "retry": "다시 시도",
+    "backToModePick": "선택으로 돌아가기",
+    "editorHint": "{'@'} 입력으로 길이 조절·에셋 인용",
+    "selectSegment": "왼쪽에서 클립을 선택하세요",
+    "generating": "생성 요청 중…",
+    "generated": "생성 완료 — 오른쪽 미리보기에서 재생"
   },
   "episodeAssets": {
     "tabCharacter": "캐릭터",
