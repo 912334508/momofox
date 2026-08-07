@@ -13,6 +13,7 @@ defineProps<{
   stage: WorkflowStageId
   episode: ProjectTreeNode | null
   projectName: string
+  projectId: string
 }>()
 
 const emit = defineEmits<{
@@ -44,6 +45,7 @@ const STAGE_TITLE: Record<WorkflowStageId, string> = {
     v-else
     :episode="episode"
     :project-name="projectName"
+    :project-id="projectId"
     @imported="emit('scriptImported')"
     @next-step="emit('nextStep')"
   />

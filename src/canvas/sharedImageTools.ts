@@ -43,6 +43,13 @@ export const SHARED_IMAGE_MORE_ITEMS = [
   { id: 'outpaint' as const, icon: 'expand' },
 ]
 
+/** 角色「更多」：裁剪 / 旋转 + 解析 / 抠图 / 扩图 */
+export const SHARED_CHARACTER_MORE_ITEMS = [
+  { id: 'crop' as const, icon: 'crop' },
+  { id: 'rotate' as const, icon: 'rotate' },
+  ...SHARED_IMAGE_MORE_ITEMS,
+]
+
 /** 图片 / 道具「更多」菜单（含上传 / 资产库） */
 export const SHARED_MEDIA_MORE_ITEMS = [
   ...SHARED_IMAGE_MORE_ITEMS,
@@ -94,6 +101,8 @@ const MEDIA_NEEDS_IMAGE = new Set([
   'panorama',
   'upscale',
   'inpaint',
+  'lighting',
+  'lens',
   'crop',
   'rotate',
   'analyze',

@@ -57,7 +57,9 @@ const ratioLabel = computed(() => ratios.find((r) => r.id === ratioId.value)?.la
 const categoryLabel = computed(() => {
   if (props.asset.category === 'scene') return '场景'
   if (props.asset.category === 'prop') return '道具'
-  if (props.asset.category === 'material') return '参考主体'
+  if (props.asset.category === 'image') return '图片'
+  if (props.asset.category === 'audio') return '音频'
+  if (props.asset.category === 'video') return '视频'
   return '角色'
 })
 
@@ -79,7 +81,13 @@ const propTasks: { id: AssetGenTaskId; label: string; icon: string }[] = [
 const genTasks = computed(() => {
   if (props.asset.category === 'scene') return sceneTasks
   if (props.asset.category === 'prop') return propTasks
-  if (props.asset.category === 'material') return []
+  if (
+    props.asset.category === 'image' ||
+    props.asset.category === 'audio' ||
+    props.asset.category === 'video'
+  ) {
+    return []
+  }
   return characterTasks
 })
 
@@ -95,7 +103,9 @@ const thumbRatio = computed(() => {
 const phIcon = computed(() => {
   if (props.asset.category === 'scene') return 'landscape'
   if (props.asset.category === 'prop') return 'star'
-  if (props.asset.category === 'material') return 'upload'
+  if (props.asset.category === 'image') return 'imageFrame'
+  if (props.asset.category === 'audio') return 'waveform'
+  if (props.asset.category === 'video') return 'videoPlay'
   return 'user'
 })
 

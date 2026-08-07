@@ -1,17 +1,28 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { episodeAssetService } from '@/api'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
-import type { EpisodeAssetCategory, EpisodeAssetItem, ProjectTreeNode } from '@/types'
-import { createMaterialFromFile } from '@/utils/episodeReferences'
+import type {
+  EpisodeAssetCategory,
+  EpisodeAssetItem,
+  EpisodeAssetTabId,
+  EpisodeOtherAssetKind,
+  ProjectTreeNode,
+} from '@/types'
+import {
+  createEpisodeAssetNode,
+  ensureEpisodeAssetsDecomposed,
+  episodeCanvasRoute,
+  loadEpisodeAssetPack,
+} from '@/canvas/projectCanvasAdapter'
 import NavIcon from '@/components/shared/NavIcon.vue'
-import AssetDetailModal from '@/components/workspace/stages/AssetDetailModal.vue'
 
-/** 资产阶段 — 角色 / 场景 / 道具 / 参考主体（与分镜编辑双向同步） */
+/** 资产阶段 — 列表投影自剧集画布；其他资产 = 图片/音频/视频 */
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
+  projectId: string
 }>()
 
 const emit = defineEmits<{
@@ -19,14 +30,19 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { getPack, setPack, upsertMaterial } = useEpisodeAssets()
+const router = useRouter()
+const { getPack, setPack } = useEpisodeAssets()
 
 const loading = ref(false)
 const errorMsg = ref('')
-const activeTab = ref<EpisodeAssetCategory>('character')
-const editingAsset = ref<EpisodeAssetItem | null>(null)
-const editorMode = ref<'edit' | 'create'>('edit')
-const materialFileInput = ref<HTMLInputElement | null>(null)
+const activeTab = ref<EpisodeAssetTabId>('character')
+const otherSubTab = ref<EpisodeOtherAssetKind>('image')
+const openingCanvas = ref(false)
+
+const canvasKey = computed(() => ({
+  projectId: props.projectId,
+  episodeId: props.episode.id,
+}))
 
 const pack = computed(() => getPack(props.episode.id))
 
@@ -50,22 +66,51 @@ const TABS = computed(() => [
     createLabel: t('episodeAssets.createProp'),
   },
   {
-    id: 'material' as const,
-    label: t('episodeAssets.tabMaterial'),
-    icon: 'upload',
-    createLabel: t('episodeAssets.createMaterial'),
+    id: 'other' as const,
+    label: t('episodeAssets.tabOther'),
+    icon: 'layers',
+    createLabel: t('episodeAssets.createOther'),
+  },
+])
+
+const OTHER_SUB_TABS = computed(() => [
+  {
+    id: 'image' as const,
+    label: t('episodeAssets.subImage'),
+    icon: 'imageFrame',
+    createLabel: t('episodeAssets.createImage'),
+  },
+  {
+    id: 'audio' as const,
+    label: t('episodeAssets.subAudio'),
+    icon: 'waveform',
+    createLabel: t('episodeAssets.createAudio'),
+  },
+  {
+    id: 'video' as const,
+    label: t('episodeAssets.subVideo'),
+    icon: 'videoPlay',
+    createLabel: t('episodeAssets.createVideo'),
   },
 ])
 
 const tabCounts = computed(() => {
   const p = pack.value
+  const other =
+    (p?.images.length ?? 0) + (p?.audios.length ?? 0) + (p?.videos.length ?? 0)
   return {
     character: p?.characters.length ?? 0,
     scene: p?.scenes.length ?? 0,
     prop: p?.props.length ?? 0,
-    material: p?.materials.length ?? 0,
+    other,
   }
 })
+
+const otherSubCounts = computed(() => ({
+  image: pack.value?.images.length ?? 0,
+  audio: pack.value?.audios.length ?? 0,
+  video: pack.value?.videos.length ?? 0,
+}))
 
 const currentItems = computed<EpisodeAssetItem[]>(() => {
   const p = pack.value
@@ -73,38 +118,60 @@ const currentItems = computed<EpisodeAssetItem[]>(() => {
   if (activeTab.value === 'character') return p.characters
   if (activeTab.value === 'scene') return p.scenes
   if (activeTab.value === 'prop') return p.props
-  return p.materials
+  if (otherSubTab.value === 'audio') return p.audios
+  if (otherSubTab.value === 'video') return p.videos
+  return p.images
 })
 
-const createLabel = computed(
-  () => TABS.value.find((tab) => tab.id === activeTab.value)?.createLabel ?? '',
-)
+const createLabel = computed(() => {
+  if (activeTab.value === 'other') {
+    return (
+      OTHER_SUB_TABS.value.find((tab) => tab.id === otherSubTab.value)?.createLabel ??
+      t('episodeAssets.createOther')
+    )
+  }
+  return TABS.value.find((tab) => tab.id === activeTab.value)?.createLabel ?? ''
+})
 
 const placeholderIcon = computed(() => {
   if (activeTab.value === 'scene') return 'landscape'
   if (activeTab.value === 'prop') return 'star'
-  if (activeTab.value === 'material') return 'upload'
+  if (activeTab.value === 'other') {
+    if (otherSubTab.value === 'video') return 'videoPlay'
+    if (otherSubTab.value === 'audio') return 'waveform'
+    return 'imageFrame'
+  }
   return 'user'
 })
 
 watch(
-  () => props.episode.id,
+  () => [props.episode.id, props.projectId] as const,
   () => {
     activeTab.value = 'character'
-    editingAsset.value = null
+    otherSubTab.value = 'image'
     void ensurePack()
   },
   { immediate: true },
 )
 
 async function ensurePack() {
-  const id = props.episode.id
-  if (getPack(id)) return
   loading.value = true
   errorMsg.value = ''
   try {
-    const result = await episodeAssetService.parseFromScript(id)
-    setPack(result)
+    let next = await loadEpisodeAssetPack(canvasKey.value)
+    const assetCount =
+      next.characters.length +
+      next.scenes.length +
+      next.props.length +
+      next.images.length +
+      next.audios.length +
+      next.videos.length
+    if (assetCount === 0) {
+      next = await ensureEpisodeAssetsDecomposed(canvasKey.value, {
+        title: props.projectName,
+      })
+    }
+    setPack(next)
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : t('episodeAssets.parseFailed')
   } finally {
@@ -113,9 +180,9 @@ async function ensurePack() {
 }
 
 function formatLooks(item: EpisodeAssetItem): string {
-  if (item.category === 'material') {
-    if (item.mediaType === 'video') return t('storyboard.mediaVideo')
-    if (item.mediaType === 'audio') return t('storyboard.mediaAudio')
+  if (item.category === 'image' || item.category === 'audio' || item.category === 'video') {
+    if (item.category === 'video' || item.mediaType === 'video') return t('storyboard.mediaVideo')
+    if (item.category === 'audio' || item.mediaType === 'audio') return t('storyboard.mediaAudio')
     return t('storyboard.mediaImage')
   }
   if (item.lookCount <= 0) return ''
@@ -126,45 +193,42 @@ function formatLooks(item: EpisodeAssetItem): string {
   return `${item.lookCount} ${unit}`
 }
 
-function openAsset(item: EpisodeAssetItem) {
-  editorMode.value = 'edit'
-  editingAsset.value = item
+function createCategory(): EpisodeAssetCategory {
+  if (activeTab.value === 'other') return otherSubTab.value
+  return activeTab.value
 }
 
-function openCreate() {
-  if (activeTab.value === 'material') {
-    materialFileInput.value?.click()
-    return
-  }
-  editorMode.value = 'create'
-  editingAsset.value = {
-    id: `new_${activeTab.value}_${Date.now()}`,
-    name: '',
-    category: activeTab.value,
-    cover: null,
-    lookCount: 0,
-    pendingCount: 1,
+async function openAsset(item: EpisodeAssetItem) {
+  if (openingCanvas.value) return
+  openingCanvas.value = true
+  try {
+    await router.push(
+      episodeCanvasRoute(canvasKey.value, {
+        nodeId: item.id,
+        from: 'assets',
+      }),
+    )
+  } finally {
+    openingCanvas.value = false
   }
 }
 
-function onMaterialFiles(e: Event) {
-  const input = e.target as HTMLInputElement
-  const files = input.files
-  if (!files?.length) return
-  for (const file of Array.from(files)) {
-    upsertMaterial(props.episode.id, createMaterialFromFile(file))
+async function openCreate() {
+  if (openingCanvas.value) return
+  openingCanvas.value = true
+  try {
+    const nodeId = await createEpisodeAssetNode(canvasKey.value, createCategory())
+    await router.push(
+      episodeCanvasRoute(canvasKey.value, {
+        nodeId,
+        from: 'assets',
+      }),
+    )
+  } catch (err) {
+    errorMsg.value = err instanceof Error ? err.message : t('episodeAssets.parseFailed')
+  } finally {
+    openingCanvas.value = false
   }
-  input.value = ''
-}
-
-function onAssetCreated(item: EpisodeAssetItem) {
-  const p = getPack(props.episode.id)
-  if (!p) return
-  if (item.category === 'character') p.characters.push(item)
-  else if (item.category === 'scene') p.scenes.push(item)
-  else if (item.category === 'prop') p.props.push(item)
-  else upsertMaterial(props.episode.id, item)
-  editingAsset.value = null
 }
 
 function goNext() {
@@ -174,15 +238,6 @@ function goNext() {
 
 <template>
   <div class="ws-stage ep-assets-stage">
-    <input
-      ref="materialFileInput"
-      class="sb-ref-file"
-      type="file"
-      accept="image/*,video/*,audio/*"
-      multiple
-      @change="onMaterialFiles"
-    />
-
     <Teleport v-if="pack && !loading" to="#ws-flow-actions">
       <button type="button" class="asset-btn primary script-next-btn" @click="goNext">
         {{ t('episodeAssets.confirmNext') }}
@@ -217,12 +272,32 @@ function goNext() {
         </button>
       </nav>
 
+      <nav
+        v-if="activeTab === 'other'"
+        class="ep-assets-subtabs"
+        :aria-label="t('episodeAssets.otherTabsAria')"
+      >
+        <button
+          v-for="sub in OTHER_SUB_TABS"
+          :key="sub.id"
+          type="button"
+          class="ep-assets-subtab"
+          :class="{ active: otherSubTab === sub.id }"
+          @click="otherSubTab = sub.id"
+        >
+          <NavIcon :name="sub.icon" />
+          <span>{{ sub.label }}</span>
+          <span class="ep-assets-count">{{ otherSubCounts[sub.id] }}</span>
+        </button>
+      </nav>
+
       <div class="ep-assets-grid">
         <button
           v-for="item in currentItems"
           :key="item.id"
           type="button"
           class="ep-asset-card"
+          :disabled="openingCanvas"
           @click="openAsset(item)"
         >
           <div class="ep-asset-thumb">
@@ -231,11 +306,13 @@ function goNext() {
             <div v-else class="ep-asset-ph">
               <NavIcon
                 :name="
-                  item.mediaType === 'video'
-                    ? 'produce'
-                    : item.mediaType === 'audio'
-                      ? 'voice'
-                      : placeholderIcon
+                  item.category === 'video' || item.mediaType === 'video'
+                    ? 'videoPlay'
+                    : item.category === 'audio' || item.mediaType === 'audio'
+                      ? 'waveform'
+                      : item.category === 'image'
+                        ? 'imageFrame'
+                        : placeholderIcon
                 "
               />
             </div>
@@ -254,7 +331,12 @@ function goNext() {
           </div>
         </button>
 
-        <button type="button" class="ep-asset-card ep-asset-create" @click="openCreate">
+        <button
+          type="button"
+          class="ep-asset-card ep-asset-create"
+          :disabled="openingCanvas"
+          @click="openCreate"
+        >
           <div class="ep-asset-thumb ep-asset-thumb-create">
             <span class="ep-asset-plus">
               <NavIcon name="plus" />
@@ -266,14 +348,5 @@ function goNext() {
         </button>
       </div>
     </template>
-
-    <AssetDetailModal
-      v-if="editingAsset"
-      :asset="editingAsset"
-      :episode-name="episode.name"
-      :mode="editorMode"
-      @close="editingAsset = null"
-      @created="onAssetCreated"
-    />
   </div>
 </template>

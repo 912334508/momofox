@@ -21,6 +21,7 @@ import AddPortMenu from '@/components/canvas/AddPortMenu.vue'
 import CanvasEmptyQuickAdd from '@/components/canvas/CanvasEmptyQuickAdd.vue'
 import NodeEditHost from '@/components/canvas/edit/NodeEditHost.vue'
 import NodeTopHost from '@/components/canvas/edit/NodeTopHost.vue'
+import FloatErrorBoundary from '@/components/canvas/edit/FloatErrorBoundary.vue'
 import DisconnectEdge from '@/components/canvas/DisconnectEdge.vue'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import {
@@ -32,6 +33,7 @@ import {
   type CanvasPortSide,
 } from '@/canvas/registry'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
+import { useCanvasMinimap } from '@/canvas/useCanvasMinimap'
 import {
   defaultSizeFor,
   type CanvasIncomingRef,
@@ -42,6 +44,9 @@ import {
 const FLOW_ID = 'filmflow-canvas'
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 2
+/** 画布默认 / 进入 / 重置缩放 50% */
+const DEFAULT_ZOOM = 0.5
+const defaultViewport = { x: 0, y: 0, zoom: DEFAULT_ZOOM } as const
 /** 双指滑动平移灵敏度 */
 const PAN_SPEED = 1.25
 /** 触控板 pinch（pixel delta）缩放灵敏度 — 越大越灵敏 */
@@ -56,7 +61,8 @@ const connectionLineStyle = {
 } as const
 
 const canvas = useCanvasDocument()
-const { onNodeDragStart, onNodeDragStop, viewport, setViewport } = useVueFlow(FLOW_ID)
+const { minimapOpen } = useCanvasMinimap()
+const { onNodeDragStart, onNodeDragStop, viewport, setViewport, fitView } = useVueFlow(FLOW_ID)
 const boardRef = ref<HTMLElement | null>(null)
 
 /** 注册表一次构建，避免每次渲染重建 nodeTypes */
@@ -64,8 +70,10 @@ const nodeTypes = getCanvasNodeTypes()
 const edgeTypes = { disconnect: markRaw(DisconnectEdge) }
 
 const isEmpty = computed(() => canvas.nodes.value.length === 0)
+/** 仅在用户点开定位时显示；节点过多时仍隐藏以免卡顿 */
 const showMiniMap = computed(
-  () => !isEmpty.value && canvas.nodes.value.length <= 150,
+  () =>
+    minimapOpen.value && !isEmpty.value && canvas.nodes.value.length <= 150,
 )
 /** 选中后再挂浮动栏，避开 Vue Flow 同帧 elevate/update 冲突 */
 const floatUiReady = ref(false)
@@ -709,13 +717,48 @@ function onKeyDown(ev: KeyboardEvent) {
   deleteNode(id)
 }
 
+async function onFocusNode(ev: Event) {
+  const nodeId = (ev as CustomEvent<{ nodeId?: string }>).detail?.nodeId
+  if (!nodeId) return
+  canvas.selectNode(nodeId)
+  await nextTick()
+  try {
+    await fitView({
+      nodes: [nodeId],
+      padding: 0.45,
+      duration: 280,
+      maxZoom: DEFAULT_ZOOM,
+    })
+  } catch {
+    /* vue-flow 尚未挂载节点时忽略 */
+  }
+}
+
 onMounted(() => {
   window.addEventListener('keydown', onKeyDown)
+  window.addEventListener('ff-canvas-focus-node', onFocusNode)
   // capture + non-passive：拦截触控板 pinch（ctrl+wheel），并避免浏览器页级缩放
   boardRef.value?.addEventListener('wheel', onBoardWheel, { passive: false, capture: true })
+  applyDefaultZoom()
 })
+
+/** 无论从哪进入、是否有历史视口，进入画布一律 50% */
+function applyDefaultZoom() {
+  const vp = canvas.doc.value?.viewport
+  void setViewport({ x: vp?.x ?? 0, y: vp?.y ?? 0, zoom: DEFAULT_ZOOM })
+}
+
+watch(
+  () => canvas.doc.value?.id,
+  async (id) => {
+    if (!id) return
+    await nextTick()
+    applyDefaultZoom()
+  },
+)
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('ff-canvas-focus-node', onFocusNode)
   boardRef.value?.removeEventListener('wheel', onBoardWheel, true)
   if (wheelRaf) {
     cancelAnimationFrame(wheelRaf)
@@ -741,7 +784,7 @@ onUnmounted(() => {
       :edge-types="edgeTypes"
       :min-zoom="MIN_ZOOM"
       :max-zoom="MAX_ZOOM"
-      :default-viewport="{ x: 0, y: 0, zoom: 1 }"
+      :default-viewport="defaultViewport"
       :delete-key-code="null"
       :is-valid-connection="isValidConnection"
       :connection-radius="CONNECTION_RADIUS"
@@ -766,10 +809,14 @@ onUnmounted(() => {
       @edges-change="onEdgesChange"
     >
       <Background :gap="22" :size="1.2" color="rgba(120,130,150,0.45)" />
-      <MiniMap v-if="showMiniMap" pannable zoomable position="bottom-right" />
+      <MiniMap v-if="showMiniMap" pannable zoomable position="bottom-left" />
 
-      <NodeTopHost v-if="showTopConsole" :node="activeNode" />
-      <NodeEditHost v-if="showGenBar" :node="activeNode" />
+      <FloatErrorBoundary :reset-key="activeNode?.id">
+        <NodeTopHost v-if="showTopConsole" :node="activeNode" />
+      </FloatErrorBoundary>
+      <FloatErrorBoundary :reset-key="activeNode?.id">
+        <NodeEditHost v-if="showGenBar" :node="activeNode" />
+      </FloatErrorBoundary>
     </VueFlow>
 
     <CanvasEmptyQuickAdd v-if="isEmpty" @add="onAdd" />
@@ -810,12 +857,18 @@ onUnmounted(() => {
   cursor: grabbing;
 }
 :deep(.vue-flow__minimap) {
-  background: color-mix(in srgb, var(--sidebar-bg) 90%, transparent) !important;
-  margin-bottom: 64px;
-  margin-right: 8px;
+  background: color-mix(in srgb, var(--sidebar-bg) 92%, transparent) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 28px var(--shadow);
+  /* 浮在左下角工具条上方，对齐定位按钮区域 */
+  margin-bottom: 72px !important;
+  margin-left: 16px !important;
+  z-index: 9990 !important;
 }
 :deep(.vue-flow__node) {
-  font-size: 13px;
+  font-size: var(--ff-node-font-size, 15px);
 }
 /* 文本节点的操作栏在节点内部，拖动时也统一隐藏 */
 :deep(.vue-flow__node.dragging .ff-text-toolbar-wrap) {

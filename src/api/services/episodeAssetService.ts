@@ -15,7 +15,9 @@ interface EpisodeAssetsMock {
   characters: EpisodeAssetPack['characters']
   scenes: EpisodeAssetPack['scenes']
   props: EpisodeAssetPack['props']
-  materials: EpisodeAssetPack['materials']
+  images: EpisodeAssetPack['images']
+  audios: EpisodeAssetPack['audios']
+  videos: EpisodeAssetPack['videos']
 }
 
 interface EditorMock {
@@ -26,7 +28,7 @@ interface EditorMock {
 }
 
 /**
- * 从剧本解析资产（角色 / 场景 / 道具 / 参考主体）
+ * 从剧本解析资产（角色 / 场景 / 道具 / 其他资产）
  * 当前为模拟 AI 解析，后续替换真实接口
  */
 export const episodeAssetService = {
@@ -39,7 +41,9 @@ export const episodeAssetService = {
         characters: mock.characters.map((c) => ({ ...c })),
         scenes: mock.scenes.map((s) => ({ ...s })),
         props: mock.props.map((p) => ({ ...p })),
-        materials: mock.materials.map((m) => ({ ...m })),
+        images: (mock.images ?? []).map((m) => ({ ...m })),
+        audios: (mock.audios ?? []).map((m) => ({ ...m })),
+        videos: (mock.videos ?? []).map((m) => ({ ...m })),
         parsedAt: new Date().toISOString(),
       },
       1000,

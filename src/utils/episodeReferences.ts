@@ -1,9 +1,13 @@
-import type { EpisodeAssetItem, StoryboardAssetRef } from '@/types'
+import type { EpisodeAssetItem, EpisodeOtherAssetKind, StoryboardAssetRef } from '@/types'
 
-/** 参考主体（assets.materials）↔ 分镜引用条互转 */
+/** 其他资产（画布 image/audio/video）↔ 分镜引用条互转 */
 
-export function materialToStoryboardRef(item: EpisodeAssetItem): StoryboardAssetRef {
-  const mediaType = item.mediaType ?? 'image'
+export function otherAssetToStoryboardRef(item: EpisodeAssetItem): StoryboardAssetRef {
+  const mediaType: EpisodeOtherAssetKind =
+    item.mediaType ??
+    (item.category === 'audio' || item.category === 'video' || item.category === 'image'
+      ? item.category
+      : 'image')
   return {
     id: item.id,
     name: item.name,
@@ -15,12 +19,17 @@ export function materialToStoryboardRef(item: EpisodeAssetItem): StoryboardAsset
   }
 }
 
-export function storyboardRefToMaterial(asset: StoryboardAssetRef): EpisodeAssetItem {
-  const mediaType = asset.mediaType ?? 'image'
+/** @deprecated 使用 otherAssetToStoryboardRef */
+export function materialToStoryboardRef(item: EpisodeAssetItem): StoryboardAssetRef {
+  return otherAssetToStoryboardRef(item)
+}
+
+export function storyboardRefToOtherAsset(asset: StoryboardAssetRef): EpisodeAssetItem {
+  const mediaType: EpisodeOtherAssetKind = asset.mediaType ?? 'image'
   return {
     id: asset.id,
     name: asset.name,
-    category: 'material',
+    category: mediaType,
     cover: asset.thumb,
     badge: mediaType === 'video' ? '视频' : mediaType === 'audio' ? '音频' : '图片',
     lookCount: 1,
@@ -30,17 +39,22 @@ export function storyboardRefToMaterial(asset: StoryboardAssetRef): EpisodeAsset
   }
 }
 
-export function createMaterialFromFile(file: File): EpisodeAssetItem {
-  const mediaType: NonNullable<EpisodeAssetItem['mediaType']> = file.type.startsWith('video')
+/** @deprecated 使用 storyboardRefToOtherAsset */
+export function storyboardRefToMaterial(asset: StoryboardAssetRef): EpisodeAssetItem {
+  return storyboardRefToOtherAsset(asset)
+}
+
+export function createOtherAssetFromFile(file: File): EpisodeAssetItem {
+  const mediaType: EpisodeOtherAssetKind = file.type.startsWith('video')
     ? 'video'
     : file.type.startsWith('audio')
       ? 'audio'
       : 'image'
   const url = URL.createObjectURL(file)
   return {
-    id: `ref_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    id: `other_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     name: file.name,
-    category: 'material',
+    category: mediaType,
     cover: mediaType === 'image' ? url : null,
     badge: mediaType === 'video' ? '视频' : mediaType === 'audio' ? '音频' : '图片',
     lookCount: 1,
@@ -48,4 +62,9 @@ export function createMaterialFromFile(file: File): EpisodeAssetItem {
     mediaType,
     src: url,
   }
+}
+
+/** @deprecated 使用 createOtherAssetFromFile */
+export function createMaterialFromFile(file: File): EpisodeAssetItem {
+  return createOtherAssetFromFile(file)
 }

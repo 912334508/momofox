@@ -12,7 +12,7 @@ import type { ImageLensPayload } from '@/canvas/lens'
 import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
 import type { CanvasNodeKind } from '@/types/canvas'
 
-type MediaResultKind = Extract<CanvasNodeKind, 'image' | 'prop'>
+type MediaResultKind = Extract<CanvasNodeKind, 'image' | 'prop' | 'character'>
 
 export function useMediaConsoleTools(options: {
   nodeId: ComputedRef<string> | Ref<string>
@@ -46,10 +46,12 @@ export function useMediaConsoleTools(options: {
       return true
     }
     if (id === 'lighting') {
+      if (!options.hasImage.value) return false
       lightingOpen.value = true
       return true
     }
     if (id === 'lens') {
+      if (!options.hasImage.value) return false
       lensOpen.value = true
       return true
     }

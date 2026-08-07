@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   background: #f9f9f9;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   color: #3f3f46;
-  font-size: 13px;
+  font-size: var(--ff-node-font-size);
 }
 :root[data-theme='dark'] .ff-media-node {
   background: #1e2330;
@@ -305,7 +305,7 @@ onBeforeUnmount(() => {
 }
 .ff-kind {
   color: #71717a;
-  font-size: 12px;
+  font-size: 0.9em;
   margin-right: auto;
 }
 :root[data-theme='dark'] .ff-kind {
@@ -316,11 +316,11 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 14%, transparent);
   color: var(--nav-active-solid, #6366f1);
-  font-size: 10px;
+  font-size: 0.8em;
   font-weight: 700;
 }
 .ff-status {
-  font-size: 11px;
+  font-size: 0.85em;
   color: #c88a5e;
 }
 :root[data-theme='dark'] .ff-status {
@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
   color: #a1a1aa;
   cursor: pointer;
   line-height: 1;
-  font-size: 16px;
+  font-size: 1.1em;
 }
 .ff-delete:hover {
   background: #f4f4f5;
@@ -412,13 +412,13 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   color: #a1a1aa;
-  font-size: 12px;
+  font-size: 0.9em;
   text-align: center;
   padding: 12px;
 }
 .ff-empty-video,
 .ff-empty-audio {
-  font-size: 28px;
+  font-size: 1.85em;
   opacity: 0.5;
 }
 .ff-audio-body {
@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(160deg, #1a1f2b 0%, #151922 100%);
 }
 .ff-audio-ico {
-  font-size: 28px;
+  font-size: 1.85em;
   opacity: 0.45;
   line-height: 1;
 }
@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background: rgba(15, 18, 26, 0.62);
   color: #fff;
-  font-size: 10px;
+  font-size: 0.8em;
   line-height: 1.3;
   text-align: center;
   pointer-events: none;
@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
 }
 .ff-media-caption {
   margin: 0 12px 10px;
-  font-size: 12px;
+  font-size: 0.9em;
   font-weight: 500;
   color: #52525b;
   text-align: left;

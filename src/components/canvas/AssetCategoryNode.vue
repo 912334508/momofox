@@ -55,6 +55,7 @@ const size = defaultSizeFor('assetCategory')
 
 <style scoped>
 .ff-asset-category {
+  font-size: var(--ff-node-font-size);
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -80,14 +81,14 @@ const size = defaultSizeFor('assetCategory')
 .ac-type {
   margin-right: auto;
   color: var(--text3);
-  font-size: 11px;
+  font-size: 0.85em;
 }
 .ac-delete {
   border: 0;
   background: transparent;
   color: var(--text3);
   cursor: pointer;
-  font-size: 17px;
+  font-size: 1.15em;
 }
 .ac-body {
   flex: 1;
@@ -118,6 +119,6 @@ const size = defaultSizeFor('assetCategory')
   stroke: currentColor;
 }
 .ac-body strong {
-  font-size: 15px;
+  font-size: 1em;
 }
 </style>

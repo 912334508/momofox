@@ -43,5 +43,12 @@
     "nodes": [
       { "id": "ep1", "name": "第 1 集", "type": "episode", "parentId": null, "order": 0, "stage": "script", "statusLabel": "已归档" }
     ]
+  },
+  "p7": {
+    "activeNodeId": "ep_default",
+    "activeStage": "script",
+    "nodes": [
+      { "id": "ep_default", "name": "节点实验·光影", "type": "episode", "parentId": null, "order": 0, "stage": "script", "statusLabel": "画布创作中" }
+    ]
   }
 }

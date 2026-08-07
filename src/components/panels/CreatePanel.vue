@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { createService } from '@/api'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { createService, projectsService } from '@/api'
 import type { CreateCard } from '@/types'
 
-/** 创作首页面板 — Hero + 创作入口卡片 */
+/** 创作首页面板 — Hero + 创作入口卡片（与项目库同源） */
+const { t } = useI18n()
 const loading = ref(true)
 const hero = ref({
   title: '',
@@ -14,10 +16,38 @@ const hero = ref({
 const cards = ref<CreateCard[]>([])
 
 onMounted(async () => {
-  const data = await createService.getCreatePage()
-  hero.value = data.hero
-  cards.value = data.cards
+  const [page, projects] = await Promise.all([
+    createService.getCreatePage(),
+    projectsService.getProjects(),
+  ])
+  hero.value = page.hero
+  cards.value = page.cards.map((card) => {
+    if (card.variant !== 'space') return card
+    const preview = projects
+      .filter((p) => p.status !== 'archived')
+      .sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1
+        if (!a.pinned && b.pinned) return 1
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      })
+      .slice(0, 3)
+    const activeCount = projects.filter((p) => p.status === 'active').length
+    return {
+      ...card,
+      projects: preview.map((p, i) => ({
+        name: p.untitled || !p.name.trim() ? t('projects.untitledLabel') : p.name,
+        active: i === 0,
+      })),
+      activeCount,
+    }
+  })
   loading.value = false
+})
+
+const spaceActiveLabel = computed(() => {
+  const space = cards.value.find((c) => c.variant === 'space')
+  const n = space?.activeCount ?? 0
+  return t('create.spaceActiveCount', { n })
 })
 
 /** 卡片 variant 映射到 CSS 类名 */
@@ -30,9 +60,10 @@ function cardClass(variant: string) {
   }
 }
 
+/** 开始创作 / 画布创作 / 创作空间 → 同一项目库；mode 仅预填新建默认模式 */
 function onCardClick(card: CreateCard) {
   if (card.variant === 'start') {
-    window.open('/studio', '_blank')
+    window.open('/studio?mode=pipeline', '_blank')
     return
   }
   if (card.variant === 'free') {
@@ -40,7 +71,11 @@ function onCardClick(card: CreateCard) {
     return
   }
   if (card.variant === 'canvas') {
-    window.open('/studio/canvas', '_blank')
+    window.open('/studio?mode=canvas', '_blank')
+    return
+  }
+  if (card.variant === 'space') {
+    window.open('/studio', '_blank')
   }
 }
 </script>
@@ -73,7 +108,6 @@ function onCardClick(card: CreateCard) {
             <p>{{ card.description }}</p>
           </div>
 
-          <!-- 图片堆叠视觉 -->
           <div v-if="card.images" class="card-visual">
             <img
               v-for="(img, idx) in card.images"
@@ -84,12 +118,11 @@ function onCardClick(card: CreateCard) {
             />
           </div>
 
-          <!-- 创作空间：项目列表 -->
-          <div v-else-if="card.projects" class="card-visual">
+          <div v-else-if="card.variant === 'space'" class="card-visual">
             <template v-for="proj in card.projects" :key="proj.name">
               <span :class="proj.active ? 'space-active' : ''">› {{ proj.name }}</span><br />
             </template>
-            <span class="space-count">{{ card.activeCount }} 个活跃项目</span>
+            <span class="space-count">{{ spaceActiveLabel }}</span>
           </div>
         </div>
       </div>

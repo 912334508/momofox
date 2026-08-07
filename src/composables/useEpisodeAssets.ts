@@ -1,9 +1,32 @@
 import { reactive } from 'vue'
 import type { EpisodeAssetItem, EpisodeAssetPack, StoryboardAssetRef } from '@/types'
-import { storyboardRefToMaterial } from '@/utils/episodeReferences'
+import { storyboardRefToOtherAsset } from '@/utils/episodeReferences'
 
-/** 按剧集缓存 AI 解析的资产列表（内存）— materials 即「参考主体」，与分镜编辑双向同步 */
+/** 按剧集缓存资产列表（内存）— 其他资产对齐画布 image/audio/video，供分镜引用 */
 const packs = reactive<Record<string, EpisodeAssetPack>>({})
+
+function emptyPack(episodeId: string): EpisodeAssetPack {
+  return {
+    episodeId,
+    title: '',
+    characters: [],
+    scenes: [],
+    props: [],
+    images: [],
+    audios: [],
+    videos: [],
+    parsedAt: new Date().toISOString(),
+  }
+}
+
+function otherListKey(
+  category: EpisodeAssetItem['category'],
+): 'images' | 'audios' | 'videos' | null {
+  if (category === 'image') return 'images'
+  if (category === 'audio') return 'audios'
+  if (category === 'video') return 'videos'
+  return null
+}
 
 export function useEpisodeAssets() {
   function getPack(episodeId: string): EpisodeAssetPack | null {
@@ -18,42 +41,52 @@ export function useEpisodeAssets() {
     delete packs[episodeId]
   }
 
-  function upsertMaterial(episodeId: string, item: EpisodeAssetItem) {
+  /** 写入其他资产（图片/音频/视频），与分镜引用同步 */
+  function upsertOtherAsset(episodeId: string, item: EpisodeAssetItem) {
+    const key = otherListKey(item.category)
+    if (!key) return
     let pack = packs[episodeId]
     if (!pack) {
-      packs[episodeId] = {
-        episodeId,
-        title: '',
-        characters: [],
-        scenes: [],
-        props: [],
-        materials: [item],
-        parsedAt: new Date().toISOString(),
-      }
-      return
+      pack = emptyPack(episodeId)
+      packs[episodeId] = pack
     }
-    const idx = pack.materials.findIndex((m) => m.id === item.id)
-    if (idx >= 0) pack.materials[idx] = item
-    else pack.materials.push(item)
+    const list = pack[key]
+    const idx = list.findIndex((m) => m.id === item.id)
+    if (idx >= 0) list[idx] = item
+    else list.push(item)
+  }
+
+  function removeOtherAsset(episodeId: string, id: string) {
+    const pack = packs[episodeId]
+    if (!pack) return
+    pack.images = pack.images.filter((m) => m.id !== id)
+    pack.audios = pack.audios.filter((m) => m.id !== id)
+    pack.videos = pack.videos.filter((m) => m.id !== id)
+  }
+
+  /** @deprecated 兼容旧名 → upsertOtherAsset */
+  function upsertMaterial(episodeId: string, item: EpisodeAssetItem) {
+    upsertOtherAsset(episodeId, item)
   }
 
   function removeMaterial(episodeId: string, id: string) {
-    const pack = packs[episodeId]
-    if (!pack) return
-    pack.materials = pack.materials.filter((m) => m.id !== id)
+    removeOtherAsset(episodeId, id)
   }
 
-  /** 把分镜片段里零散的 reference 并入本集 materials，避免旧数据丢失 */
-  function mergeReferencesFromSegments(
-    episodeId: string,
-    refs: StoryboardAssetRef[],
-  ) {
+  /** 把分镜片段里零散的 reference 并入本集其他资产，避免旧数据丢失 */
+  function mergeReferencesFromSegments(episodeId: string, refs: StoryboardAssetRef[]) {
     const pack = packs[episodeId]
     if (!pack) return
+    const existing = new Set([
+      ...pack.images.map((m) => m.id),
+      ...pack.audios.map((m) => m.id),
+      ...pack.videos.map((m) => m.id),
+    ])
     for (const ref of refs) {
       if (ref.role !== 'reference') continue
-      if (pack.materials.some((m) => m.id === ref.id)) continue
-      pack.materials.push(storyboardRefToMaterial(ref))
+      if (existing.has(ref.id)) continue
+      upsertOtherAsset(episodeId, storyboardRefToOtherAsset(ref))
+      existing.add(ref.id)
     }
   }
 
@@ -61,6 +94,8 @@ export function useEpisodeAssets() {
     getPack,
     setPack,
     clearPack,
+    upsertOtherAsset,
+    removeOtherAsset,
     upsertMaterial,
     removeMaterial,
     mergeReferencesFromSegments,

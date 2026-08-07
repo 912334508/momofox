@@ -143,6 +143,7 @@ export interface WorkflowDocument {
   updatedAt: string
   viewport: { x: number; y: number; zoom: number }
   aspectRatio?: string
+  styleLabel?: string
   nodes: WorkflowNode[]
   edges: WorkflowEdge[]
 }

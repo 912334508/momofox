@@ -1,0 +1,428 @@
+import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
+import { canvasAssetService } from '@/api/services/canvasAssetService'
+import type {
+  CanvasDocument,
+  CanvasFlowNode,
+  CanvasNodeKind,
+} from '@/types/canvas'
+import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
+import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
+import type {
+  EpisodeAssetCategory,
+  EpisodeAssetItem,
+  EpisodeAssetPack,
+  WorkflowStageId,
+} from '@/types'
+import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
+
+export type EpisodeCanvasKey = {
+  projectId: string
+  episodeId: string
+}
+
+function scopeOf(key: EpisodeCanvasKey): CanvasDocScope {
+  return { mode: 'episode', projectId: key.projectId, episodeId: key.episodeId }
+}
+
+function uid(prefix: string) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+function plainFromHtml(raw?: string) {
+  if (!raw) return ''
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function besideOffsetX(kind: CanvasNodeKind, width?: number) {
+  const base = width ?? defaultSizeFor(kind).width
+  const pad = kind === 'text' || kind === 'script' ? 160 : kind === 'assetGroup' ? 200 : 100
+  return base + pad
+}
+
+/** 剧集画布深链 */
+export function episodeCanvasRoute(
+  key: EpisodeCanvasKey,
+  options?: {
+    nodeId?: string
+    from?: WorkflowStageId
+  },
+): RouteLocationRaw {
+  const query: LocationQueryRaw = {
+    projectId: key.projectId,
+    episodeId: key.episodeId,
+  }
+  if (options?.nodeId) query.nodeId = options.nodeId
+  if (options?.from) query.from = options.from
+  return { name: 'canvas', query }
+}
+
+export function findPrimaryScriptNode(doc: CanvasDocument): CanvasFlowNode | undefined {
+  return doc.nodes.find((n) => n.type === 'script')
+}
+
+/** 确保剧集画布存在，且至少有一个主 script 节点 */
+export async function ensureEpisodeCanvas(
+  key: EpisodeCanvasKey,
+  options?: { title?: string },
+): Promise<{ doc: CanvasDocument; scriptNode: CanvasFlowNode }> {
+  const scope = scopeOf(key)
+  let doc = await canvasService.getOrCreate(scope)
+  if (options?.title && !doc.title) {
+    doc = { ...doc, title: options.title, updatedAt: new Date().toISOString() }
+  }
+
+  let scriptNode = findPrimaryScriptNode(doc)
+  if (!scriptNode) {
+    scriptNode = {
+      id: uid('script'),
+      type: 'script',
+      position: { x: 120, y: 160 },
+      data: createEmptyNodeData('script', '剧本'),
+    }
+    doc = {
+      ...doc,
+      nodes: [...doc.nodes, scriptNode],
+      updatedAt: new Date().toISOString(),
+    }
+    await canvasService.save(doc, scope)
+  }
+
+  return { doc, scriptNode }
+}
+
+export async function readEpisodeScriptBody(key: EpisodeCanvasKey): Promise<string> {
+  const { scriptNode } = await ensureEpisodeCanvas(key)
+  return scriptNode.data.bodyText ?? ''
+}
+
+export async function writeEpisodeScriptBody(
+  key: EpisodeCanvasKey,
+  bodyText: string,
+  options?: { title?: string },
+): Promise<CanvasDocument> {
+  const scope = scopeOf(key)
+  const { doc, scriptNode } = await ensureEpisodeCanvas(key, options)
+  const nextNodes = doc.nodes.map((n) =>
+    n.id === scriptNode.id
+      ? { ...n, data: { ...n.data, bodyText, title: n.data.title || '剧本' } }
+      : n,
+  )
+  const next: CanvasDocument = {
+    ...doc,
+    title: options?.title || doc.title,
+    nodes: nextNodes,
+    updatedAt: new Date().toISOString(),
+  }
+  await canvasService.save(next, scope)
+  return next
+}
+
+function categoryOfKind(kind: CanvasNodeKind): EpisodeAssetCategory | null {
+  if (
+    kind === 'character' ||
+    kind === 'scene' ||
+    kind === 'prop' ||
+    kind === 'image' ||
+    kind === 'audio' ||
+    kind === 'video'
+  ) {
+    return kind
+  }
+  return null
+}
+
+function nodeToAssetItem(node: CanvasFlowNode, category: EpisodeAssetCategory): EpisodeAssetItem {
+  const cover = node.data.thumbUrl || (category === 'image' ? node.data.mediaUrl : null) || null
+  const mediaType =
+    category === 'image' || category === 'audio' || category === 'video' ? category : undefined
+  return {
+    id: node.id,
+    name: node.data.title || category,
+    category,
+    cover,
+    badge:
+      category === 'video' ? '视频' : category === 'audio' ? '音频' : category === 'image' ? '图片' : undefined,
+    lookCount: cover || node.data.mediaUrl ? 1 : 0,
+    pendingCount: cover || node.data.mediaUrl ? 0 : 1,
+    mediaType,
+    src: node.data.mediaUrl ?? null,
+  }
+}
+
+/** 从画布节点投影资产列表（其他资产 = image / audio / video） */
+export function listAssetsFromDoc(doc: CanvasDocument, episodeId: string): EpisodeAssetPack {
+  const characters: EpisodeAssetItem[] = []
+  const scenes: EpisodeAssetItem[] = []
+  const props: EpisodeAssetItem[] = []
+  const images: EpisodeAssetItem[] = []
+  const audios: EpisodeAssetItem[] = []
+  const videos: EpisodeAssetItem[] = []
+
+  for (const node of doc.nodes) {
+    const category = categoryOfKind(node.type)
+    if (!category) continue
+    const item = nodeToAssetItem(node, category)
+    if (category === 'character') characters.push(item)
+    else if (category === 'scene') scenes.push(item)
+    else if (category === 'prop') props.push(item)
+    else if (category === 'image') images.push(item)
+    else if (category === 'audio') audios.push(item)
+    else videos.push(item)
+  }
+
+  const script = findPrimaryScriptNode(doc)
+  return {
+    episodeId,
+    title: doc.title || '',
+    characters,
+    scenes,
+    props,
+    images,
+    audios,
+    videos,
+    parsedAt: script?.data.scriptAssetStatus === 'ready' ? doc.updatedAt : '',
+  }
+}
+
+export async function loadEpisodeAssetPack(key: EpisodeCanvasKey): Promise<EpisodeAssetPack> {
+  const { doc } = await ensureEpisodeCanvas(key)
+  return listAssetsFromDoc(doc, key.episodeId)
+}
+
+function connect(
+  doc: CanvasDocument,
+  source: string,
+  target: string,
+  sourceHandle = 'out',
+  targetHandle = 'ref',
+): CanvasDocument {
+  const id = `e-${source}-${target}-${sourceHandle}-${targetHandle}`
+  if (doc.edges.some((e) => e.id === id)) return doc
+  return {
+    ...doc,
+    edges: [
+      ...doc.edges,
+      { id, source, target, sourceHandle, targetHandle: targetHandle as 'ref' },
+    ],
+  }
+}
+
+function spawnAssetGraphOntoDoc(
+  doc: CanvasDocument,
+  sourceId: string,
+  response: Awaited<ReturnType<typeof canvasAssetService.decomposeScript>>,
+  includeItems: boolean,
+): CanvasDocument {
+  const source = doc.nodes.find((n) => n.id === sourceId)
+  if (!source || source.type !== 'script') return doc
+
+  let next = { ...doc, nodes: [...doc.nodes], edges: [...doc.edges] }
+  const categorySize = defaultSizeFor('assetCategory')
+  const categoryX = source.position.x + besideOffsetX(source.type, source.data.width) + 80
+  const itemX = categoryX + categorySize.width + 180
+  let cursorY = source.position.y
+
+  for (const category of response.categories) {
+    const items = includeItems ? category.items : []
+    const itemStep = 190
+    const blockHeight = Math.max(190, items.length * itemStep)
+    const categoryNode: CanvasFlowNode = {
+      id: uid('assetCategory'),
+      type: 'assetCategory',
+      position: {
+        x: categoryX,
+        y: cursorY + (blockHeight - categorySize.height) / 2,
+      },
+      data: {
+        ...createEmptyNodeData('assetCategory', category.label),
+        status: 'ready',
+        assetCategory: {
+          id: category.id,
+          label: category.label,
+          icon: category.icon,
+          defaultNodeKind: category.defaultNodeKind,
+          outputNodeKinds: category.outputNodeKinds,
+        },
+      },
+    }
+    next.nodes.push(categoryNode)
+    next = connect(next, source.id, categoryNode.id)
+
+    items.forEach((item, index) => {
+      const kind = item.nodeKind
+      const data = {
+        ...createEmptyNodeData(kind, item.name),
+        title: item.name,
+        prompt: item.prompt ?? '',
+        mediaUrl: item.mediaUrl,
+        thumbUrl: item.thumbUrl,
+        ratio: item.ratio,
+        styleLabel: item.styleLabel,
+      }
+      if (
+        (kind === 'character' ||
+          kind === 'scene' ||
+          kind === 'prop' ||
+          kind === 'image') &&
+        !data.mediaUrl &&
+        !data.thumbUrl
+      ) {
+        const category =
+          kind === 'character'
+            ? 'character'
+            : kind === 'scene'
+              ? 'scene'
+              : kind === 'prop'
+                ? 'prop'
+                : undefined
+        const { url } = randomCanvasTestImage(category)
+        data.mediaUrl = url
+        data.thumbUrl = url
+        data.status = 'ready'
+      }
+      const itemNode: CanvasFlowNode = {
+        id: uid(kind),
+        type: kind,
+        position: { x: itemX, y: cursorY + index * itemStep },
+        data,
+      }
+      next.nodes.push(itemNode)
+      next = connect(next, categoryNode.id, itemNode.id)
+    })
+    cursorY += blockHeight + 70
+  }
+
+  return { ...next, updatedAt: new Date().toISOString() }
+}
+
+function hasAssetNodes(doc: CanvasDocument): boolean {
+  return doc.nodes.some((n) => n.type === 'character' || n.type === 'scene' || n.type === 'prop')
+}
+
+/**
+ * 若尚未拆解资产，则对主 script 跑 AI 拆解并落盘。
+ * force=true 时即使已有资产也会再拆（追加图，不清理旧节点）。
+ */
+export async function ensureEpisodeAssetsDecomposed(
+  key: EpisodeCanvasKey,
+  options?: { force?: boolean; title?: string },
+): Promise<EpisodeAssetPack> {
+  const scope = scopeOf(key)
+  let { doc, scriptNode } = await ensureEpisodeCanvas(key, options)
+
+  if (!options?.force && hasAssetNodes(doc)) {
+    return listAssetsFromDoc(doc, key.episodeId)
+  }
+
+  const plain = plainFromHtml(scriptNode.data.bodyText)
+  if (!plain) {
+    return listAssetsFromDoc(doc, key.episodeId)
+  }
+
+  // 标记 running
+  doc = {
+    ...doc,
+    nodes: doc.nodes.map((n) =>
+      n.id === scriptNode.id
+        ? {
+            ...n,
+            data: { ...n.data, scriptAssetStatus: 'running' as const, errorMessage: undefined },
+          }
+        : n,
+    ),
+    updatedAt: new Date().toISOString(),
+  }
+  await canvasService.save(doc, scope)
+
+  try {
+    const response = await canvasAssetService.decomposeScript(plain)
+    doc = spawnAssetGraphOntoDoc(doc, scriptNode.id, response, true)
+    doc = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === scriptNode.id
+          ? { ...n, data: { ...n.data, scriptAssetStatus: 'ready' as const } }
+          : n,
+      ),
+      updatedAt: new Date().toISOString(),
+    }
+    await canvasService.save(doc, scope)
+  } catch (error) {
+    doc = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === scriptNode.id
+          ? {
+              ...n,
+              data: {
+                ...n.data,
+                scriptAssetStatus: 'error' as const,
+                errorMessage: error instanceof Error ? error.message : 'asset decompose failed',
+              },
+            }
+          : n,
+      ),
+      updatedAt: new Date().toISOString(),
+    }
+    await canvasService.save(doc, scope)
+    throw error
+  }
+
+  return listAssetsFromDoc(doc, key.episodeId)
+}
+
+/** 在对应分类下新建空资产节点，返回 nodeId */
+export async function createEpisodeAssetNode(
+  key: EpisodeCanvasKey,
+  category: EpisodeAssetCategory,
+  name?: string,
+): Promise<string> {
+  const scope = scopeOf(key)
+  let { doc } = await ensureEpisodeCanvas(key)
+  const kind: CanvasNodeKind = category
+  const defaultTitle =
+    category === 'character'
+      ? '新角色'
+      : category === 'scene'
+        ? '新场景'
+        : category === 'prop'
+          ? '新道具'
+          : category === 'image'
+            ? '新图片'
+            : category === 'audio'
+              ? '新音频'
+              : '新视频'
+  const title = name || defaultTitle
+  const script = findPrimaryScriptNode(doc)
+  const hubId =
+    category === 'image' || category === 'audio' || category === 'video' ? 'other' : category
+  const categoryHub = doc.nodes.find(
+    (n) => n.type === 'assetCategory' && n.data.assetCategory?.id === hubId,
+  )
+  const anchor = categoryHub || script
+  const node: CanvasFlowNode = {
+    id: uid(kind),
+    type: kind,
+    position: {
+      x: (anchor?.position.x ?? 400) + (categoryHub ? 280 : 500),
+      y: (anchor?.position.y ?? 160) + 40,
+    },
+    data: createEmptyNodeData(kind, title),
+  }
+  doc = {
+    ...doc,
+    nodes: [...doc.nodes, node],
+    updatedAt: new Date().toISOString(),
+  }
+  if (categoryHub) {
+    doc = connect(doc, categoryHub.id, node.id)
+  } else if (script) {
+    doc = connect(doc, script.id, node.id)
+  }
+  await canvasService.save(doc, scope)
+  return node.id
+}

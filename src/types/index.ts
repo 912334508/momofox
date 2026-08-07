@@ -108,11 +108,26 @@ export interface ChatInfo {
 /** 项目状态 */
 export type ProjectStatus = 'active' | 'draft' | 'done' | 'archived'
 
-/** 创作模式 */
-export type ProjectMode = 'pipeline' | 'free'
+/** 创作模式：三段式 / 画布 / 自由创作（自由入口本轮不改） */
+export type ProjectMode = 'pipeline' | 'canvas' | 'free'
 
-/** Agent 阶段（项目库进度） */
-export type ProjectStage = 'script' | 'assets' | 'storyboard' | 'produce' | 'export'
+/** 新建项目可选参数（名称可空 → 未命名直创） */
+export interface CreateProjectInput {
+  name?: string
+  mode: Extract<ProjectMode, 'pipeline' | 'canvas'>
+  untitled?: boolean
+  styleId?: string
+  styleLabel?: string
+  cover?: string | null
+  aspectRatio?: ProjectAspectRatio
+  note?: string
+  summary?: string
+  tags?: string[]
+  stageLabel?: string
+}
+
+/** Agent 阶段（项目库进度）：剧本 → 资产 → 分镜 */
+export type ProjectStage = 'script' | 'assets' | 'storyboard'
 
 /** 项目制作工作流节点（当前主链路） */
 export type WorkflowStageId = 'script' | 'assets' | 'storyboard'
@@ -165,10 +180,22 @@ export interface EpisodeScript {
   importedAt: string
 }
 
-/** 剧本资产分类（AI 解析） */
-export type EpisodeAssetCategory = 'character' | 'scene' | 'prop' | 'material'
+/** 剧本资产分类（对齐画布节点：角色/场景/道具 + 其他资产的图/音/视频） */
+export type EpisodeAssetCategory =
+  | 'character'
+  | 'scene'
+  | 'prop'
+  | 'image'
+  | 'audio'
+  | 'video'
 
-/** 单条剧本资产（角色 / 场景 / 道具 / 参考主体） */
+/** 资产页主 Tab（其他资产下再分图片/音频/视频） */
+export type EpisodeAssetTabId = 'character' | 'scene' | 'prop' | 'other'
+
+/** 其他资产子类（对齐画布 image / audio / video） */
+export type EpisodeOtherAssetKind = 'image' | 'audio' | 'video'
+
+/** 单条剧本资产（角色 / 场景 / 道具 / 其他媒体） */
 export interface EpisodeAssetItem {
   id: string
   name: string
@@ -181,8 +208,8 @@ export interface EpisodeAssetItem {
   lookCount: number
   /** 待补充数量 */
   pendingCount: number
-  /** 参考主体媒体类型（仅 material） */
-  mediaType?: 'image' | 'video' | 'audio'
+  /** 其他资产媒体类型（image/audio/video；与 category 一致时可省略） */
+  mediaType?: EpisodeOtherAssetKind
   /** 预览原片地址（视频/音频） */
   src?: string | null
 }
@@ -230,14 +257,16 @@ export interface AssetEditorDetail {
   ratioId: string
 }
 
-/** 某一集由 AI 从剧本解析出的资产包 */
+/** 某一集由 AI 从剧本解析出的资产包（其他资产对齐画布 image/audio/video） */
 export interface EpisodeAssetPack {
   episodeId: string
   title: string
   characters: EpisodeAssetItem[]
   scenes: EpisodeAssetItem[]
   props: EpisodeAssetItem[]
-  materials: EpisodeAssetItem[]
+  images: EpisodeAssetItem[]
+  audios: EpisodeAssetItem[]
+  videos: EpisodeAssetItem[]
   parsedAt: string
 }
 
@@ -313,6 +342,10 @@ export interface ProjectItem {
   summary?: string
   tags?: string[]
   pinned?: boolean
+  /** 未命名直创；列表用 i18n 展示，可后续重命名 */
+  untitled?: boolean
+  /** 首版「移动为集」后可标记来源；一般为空 */
+  parentProjectId?: string | null
   updatedAt: string
   createdAt: string
 }

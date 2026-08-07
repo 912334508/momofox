@@ -99,7 +99,7 @@
       "label": "其他资产",
       "icon": "layers",
       "defaultNodeKind": "image",
-      "outputNodeKinds": ["image", "audio"],
+      "outputNodeKinds": ["image", "audio", "video"],
       "items": [
         {
           "id": "other-mood-image",
@@ -114,6 +114,14 @@
           "name": "雨夜环境音",
           "nodeKind": "audio",
           "prompt": "持续细雨、远处闷雷、偶尔木窗轻响"
+        },
+        {
+          "id": "other-rain-broll",
+          "name": "雨夜空镜",
+          "nodeKind": "video",
+          "prompt": "雨夜古道空镜，镜头缓慢前推，湿石反光，无对白",
+          "ratio": "16:9",
+          "styleLabel": "cinematic"
         }
       ]
     }

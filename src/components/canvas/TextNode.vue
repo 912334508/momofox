@@ -8,6 +8,7 @@ import TextFormatToolbar from '@/components/canvas/TextFormatToolbar.vue'
 import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { cardForeground, type TextToolbarActionId } from '@/canvas/textToolbar'
+import { registerTextNodeToolbar } from '@/canvas/useTextNodeToolbar'
 import {
   defaultSizeFor,
   type CanvasNodeData,
@@ -55,6 +56,8 @@ const showLiveEditor = computed(
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null
 let blurExitTimer: ReturnType<typeof setTimeout> | null = null
+/** 点顶部操作栏期间抑制 blur 退出编辑 */
+let toolbarGuardUntil = 0
 
 function looksLikeHtml(text: string) {
   return /<\/?[a-z][\s\S]*>/i.test(text)
@@ -145,11 +148,13 @@ const editor = useEditor({
   onBlur: () => {
     flushPersist()
     if (blurExitTimer) clearTimeout(blurExitTimer)
-    // 延迟退出，避免点工具栏时误关编辑
+    // 延迟退出，避免点顶部操作栏时误关编辑
     blurExitTimer = setTimeout(() => {
       blurExitTimer = null
       if (fullscreen.value) return
       if (editor.value?.isFocused) return
+      if (Date.now() < toolbarGuardUntil) return
+      if (document.querySelector('.ff-text-console:hover, .ff-text-toolbar:hover')) return
       stopEditing()
     }, 200)
   },
@@ -240,14 +245,28 @@ function onTextPointerDown(ev: PointerEvent) {
   const target = ev.target
   if (
     target instanceof Element &&
-    target.closest('.ff-delete, .ff-text-toolbar-wrap, .ff-handle-plus-anchor, .ff-node-resize')
+    target.closest('.ff-delete, .ff-handle-plus-anchor, .ff-node-resize')
   ) {
     return
   }
   bridge?.onSelect(props.id)
 }
 
+function onToolbarInteract() {
+  toolbarGuardUntil = Date.now() + 500
+  if (blurExitTimer) {
+    clearTimeout(blurExitTimer)
+    blurExitTimer = null
+  }
+  // 点操作栏时保持编辑态（操作栏已 Teleport 出节点）
+  if (!editing.value && !fullscreen.value) {
+    editing.value = true
+    editor.value?.setEditable(true)
+  }
+}
+
 function onToolbarAction(id: TextToolbarActionId) {
+  onToolbarInteract()
   const ed = editor.value
   if (!ed) return
   // 未点击编辑区时不抢焦点；已在编辑则保持焦点
@@ -315,8 +334,11 @@ function openFullscreen() {
 }
 
 function onPickColor(color: string | null) {
+  onToolbarInteract()
   bridge?.onUpdateData(props.id, { cardColor: color ?? undefined }, true)
 }
+
+const cardColorRef = computed(() => props.data.cardColor ?? null)
 
 const cardStyle = computed(() => {
   const bg = props.data.cardColor
@@ -348,7 +370,21 @@ onMounted(() => {
   window.addEventListener('keydown', onKeyDown)
 })
 
+const unregisterToolbar = registerTextNodeToolbar(props.id, {
+  textStyle,
+  cardColor: cardColorRef,
+  bulletActive,
+  numberActive,
+  boldActive,
+  italicActive,
+  fullscreen,
+  onAction: onToolbarAction,
+  onPickColor,
+  onToolbarInteract,
+})
+
 onBeforeUnmount(() => {
+  unregisterToolbar()
   window.removeEventListener('keydown', onKeyDown)
   document.body.style.removeProperty('overflow')
   if (blurExitTimer) clearTimeout(blurExitTimer)
@@ -379,19 +415,6 @@ onBeforeUnmount(() => {
     @click.stop="onSelectNode($event)"
     @dblclick.stop="startEditing"
   >
-    <div v-if="isActive && !fullscreen" class="ff-text-toolbar-wrap nodrag nopan">
-      <TextFormatToolbar
-        :text-style="textStyle"
-        :card-color="data.cardColor"
-        :bullet-active="bulletActive"
-        :number-active="numberActive"
-        :bold-active="boldActive"
-        :italic-active="italicActive"
-        @action="onToolbarAction"
-        @pick-color="onPickColor"
-      />
-    </div>
-
     <div class="ff-text-card">
       <div class="ff-text-drag" :title="t('canvas.dragHint')">
         <span class="ff-text-label-mark" aria-hidden="true">≡</span>
@@ -491,19 +514,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--ff-node-font-size);
 }
 .ff-text-node:hover :deep(.ff-node-resize),
 .ff-text-node.selected :deep(.ff-node-resize) {
   opacity: 1;
-}
-.ff-text-toolbar-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 16px);
-  transform: translateX(-50%);
-  z-index: 8;
-  pointer-events: auto;
 }
 .ff-text-card {
   position: relative;
@@ -550,7 +565,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 0.9em;
   font-weight: 500;
   color: #71717a;
   cursor: grab;
@@ -574,7 +589,7 @@ onBeforeUnmount(() => {
 }
 .ff-text-label-mark {
   opacity: 0.85;
-  font-size: 13px;
+  font-size: 1em;
 }
 .ff-text-editor-shell {
   flex: 1;
@@ -597,7 +612,7 @@ onBeforeUnmount(() => {
   outline: none;
   padding: 14px 16px 16px;
   line-height: 1.7;
-  font-size: 14px;
+  font-size: 0.95em;
   min-height: 100%;
   color: var(--text);
 }
@@ -617,19 +632,19 @@ onBeforeUnmount(() => {
   color: var(--ff-card-muted);
 }
 .ff-text-editor-shell :deep(.ff-text-tiptap h1) {
-  font-size: 24px;
+  font-size: 1.6em;
   font-weight: 700;
   line-height: 1.35;
   margin: 0 0 0.4em;
 }
 .ff-text-editor-shell :deep(.ff-text-tiptap h2) {
-  font-size: 19px;
+  font-size: 1.25em;
   font-weight: 650;
   line-height: 1.4;
   margin: 0 0 0.35em;
 }
 .ff-text-editor-shell :deep(.ff-text-tiptap h3) {
-  font-size: 16px;
+  font-size: 1.1em;
   font-weight: 600;
   line-height: 1.45;
   margin: 0 0 0.3em;
@@ -681,7 +696,7 @@ onBeforeUnmount(() => {
   color: var(--text3);
   cursor: pointer;
   line-height: 1;
-  font-size: 16px;
+  font-size: 1.1em;
   padding: 0;
   opacity: 0;
   transition: opacity 0.15s, background 0.15s, color 0.15s;
@@ -718,7 +733,7 @@ onBeforeUnmount(() => {
 }
 .ff-script-status {
   color: var(--nav-active-solid, #6366f1);
-  font-size: 11px;
+  font-size: 0.85em;
 }
 </style>
 
@@ -831,7 +846,7 @@ onBeforeUnmount(() => {
   min-height: 100%;
   padding: 28px 40px 48px;
   line-height: 1.75;
-  font-size: 16px;
+  font-size: 1.1em;
   cursor: text;
   color: inherit;
 }
@@ -844,19 +859,19 @@ onBeforeUnmount(() => {
   opacity: 0.45;
 }
 .ff-text-fs-editor .ff-text-tiptap h1 {
-  font-size: 32px;
+  font-size: 2.1em;
   font-weight: 700;
   line-height: 1.3;
   margin: 0 0 0.45em;
 }
 .ff-text-fs-editor .ff-text-tiptap h2 {
-  font-size: 24px;
+  font-size: 1.6em;
   font-weight: 650;
   line-height: 1.35;
   margin: 0 0 0.4em;
 }
 .ff-text-fs-editor .ff-text-tiptap h3 {
-  font-size: 19px;
+  font-size: 1.25em;
   font-weight: 600;
   line-height: 1.4;
   margin: 0 0 0.35em;

@@ -180,6 +180,8 @@ export interface CanvasDocument {
   viewport: { x: number; y: number; zoom: number }
   /** 画布全局画幅，如 9:16 */
   aspectRatio?: string
+  /** 画布全局风格预设 id，如 cyberpunk / custom */
+  styleLabel?: string
   nodes: CanvasFlowNode[]
   edges: CanvasFlowEdge[]
 }
@@ -232,7 +234,37 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
   assetCategory: [{ id: 'asset_category_default', label: 'Asset Category' }],
 }
 
-export const CANVAS_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '4:3'] as const
+export const CANVAS_ASPECT_RATIOS = ['9:16', '16:9', '21:9', '3:4', '4:3', '1:1'] as const
+
+export type CanvasAspectRatio = (typeof CANVAS_ASPECT_RATIOS)[number]
+
+/** 顶栏 / 控制台画幅选项（含预览图标形状） */
+export const CANVAS_ASPECT_OPTIONS = [
+  { id: '9:16', icon: 'portrait', labelKey: 'portrait' },
+  { id: '16:9', icon: 'landscape', labelKey: 'landscape' },
+  { id: '21:9', icon: 'cinema', labelKey: 'cinema' },
+  { id: '3:4', icon: 'softPortrait', labelKey: 'softPortrait' },
+  { id: '4:3', icon: 'classic', labelKey: 'classic' },
+  { id: '1:1', icon: 'square', labelKey: 'square' },
+] as const
+
+/** 风格库分类与预设（顶栏 / 视频控制台共用） */
+export const CANVAS_STYLE_CATS = ['all', 'live', '2d', '3d'] as const
+export type CanvasStyleCat = (typeof CANVAS_STYLE_CATS)[number]
+
+export const CANVAS_STYLE_PRESETS = [
+  { id: 'cyberpunk', cat: '2d' as const, tone: 'cyber' },
+  { id: 'retroAtompunk', cat: '3d' as const, tone: 'desert' },
+  { id: 'palaceIntrigue', cat: 'live' as const, tone: 'palace' },
+  { id: 'domesticSuspense', cat: 'live' as const, tone: 'noir' },
+  { id: 'ancientIdol', cat: 'live' as const, tone: 'blossom' },
+  { id: 'japaneseYouth', cat: 'live' as const, tone: 'film' },
+  { id: 'koreanDrama', cat: 'live' as const, tone: 'soft' },
+  { id: 'wuxia', cat: 'live' as const, tone: 'mountain' },
+  { id: 'ninetiesMovie', cat: 'live' as const, tone: 'retro' },
+  { id: 'retroHollywood', cat: 'live' as const, tone: 'night' },
+  { id: 'neonCyber', cat: '2d' as const, tone: 'neon' },
+] as const
 
 /** 各类型节点默认宽高（px）— 新建时写入 data，缩放也以此为回退 */
 export const CANVAS_NODE_DEFAULT_SIZE: Record<

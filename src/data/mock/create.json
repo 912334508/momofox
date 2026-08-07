@@ -5,7 +5,7 @@
       "variant": "start",
       "badge": { "dot": "pink", "text": "全链路" },
       "title": "开始创作",
-      "description": "Agent 五阶段引导，从剧本到成片一气呵成",
+      "description": "Agent 三阶段引导，从剧本到成片一气呵成",
       "images": [
         "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=120&q=80",
         "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=100&q=80",
@@ -41,11 +41,11 @@
       "title": "创作空间",
       "description": "管理项目、资产与草稿，随时回溯修改",
       "projects": [
-        { "name": "樱花日记.draft", "active": true },
+        { "name": "樱花日记", "active": true },
         { "name": "暗夜猎人.ep2", "active": false },
-        { "name": "星际救援.v3", "active": false }
+        { "name": "节点实验·光影", "active": false }
       ],
-      "activeCount": 3
+      "activeCount": 4
     }
   ],
   "hero": {
@@ -53,7 +53,7 @@
     "highlight": "到一部片",
     "tagline": "AI 驱动 · 影视级生成",
     "descriptions": [
-      "Agent 替你跑完整个片场，剧本、资产、分镜、制作全程编排。",
+      "Agent 替你跑完整个片场，剧本、资产、分镜全程编排。",
       "导演级建议伴随每一步，随时回溯修改。"
     ]
   }

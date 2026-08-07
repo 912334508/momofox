@@ -414,7 +414,7 @@ function seedDemo() {
   background: #f9f9f9;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   color: #3f3f46;
-  font-size: 13px;
+  font-size: var(--ff-node-font-size);
 }
 :root[data-theme='dark'] .ff-asset-group {
   background: #1e2330;
@@ -445,7 +445,7 @@ function seedDemo() {
 }
 .ag-kind {
   color: #71717a;
-  font-size: 12px;
+  font-size: 0.9em;
   margin-right: auto;
 }
 :root[data-theme='dark'] .ag-kind {
@@ -455,7 +455,7 @@ function seedDemo() {
   border: none;
   background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 12%, transparent);
   color: var(--nav-active-solid, #6366f1);
-  font-size: 11px;
+  font-size: 0.85em;
   padding: 4px 8px;
   border-radius: 8px;
   cursor: pointer;
@@ -464,7 +464,7 @@ function seedDemo() {
   border: none;
   background: transparent;
   color: #a1a1aa;
-  font-size: 18px;
+  font-size: 1.2em;
   line-height: 1;
   cursor: pointer;
   padding: 0 4px;
@@ -493,7 +493,7 @@ function seedDemo() {
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--text) 4%, transparent);
   color: inherit;
-  font-size: 11px;
+  font-size: 0.85em;
   padding: 5px 8px;
   border-radius: 999px;
   cursor: pointer;
@@ -532,7 +532,7 @@ function seedDemo() {
   border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
   border-radius: 8px;
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: 0.85em;
   background: transparent;
   color: inherit;
 }
@@ -540,7 +540,7 @@ function seedDemo() {
   border: none;
   background: var(--nav-active-solid, #6366f1);
   color: #fff;
-  font-size: 11px;
+  font-size: 0.85em;
   padding: 4px 8px;
   border-radius: 8px;
   cursor: pointer;
@@ -629,7 +629,7 @@ function seedDemo() {
   position: absolute;
   top: 6px;
   left: 6px;
-  font-size: 10px;
+  font-size: 0.8em;
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
@@ -650,7 +650,7 @@ function seedDemo() {
   border: none;
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: 0.9em;
   font-weight: 600;
   padding: 0;
   outline: none;
@@ -658,7 +658,7 @@ function seedDemo() {
 .ag-meta,
 .ag-info h3 {
   margin: 2px 0 0;
-  font-size: 11px;
+  font-size: 0.85em;
   font-weight: 500;
   color: #71717a;
 }
@@ -714,7 +714,7 @@ function seedDemo() {
   background: rgba(0, 0, 0, 0.55);
   color: #fbbf24;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 0.85em;
   line-height: 1;
 }
 .ag-look-add {
@@ -727,7 +727,7 @@ function seedDemo() {
   background: transparent;
   color: #71717a;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 0.8em;
   padding: 4px;
 }
 .ag-remove {
@@ -736,7 +736,7 @@ function seedDemo() {
   border: none;
   background: transparent;
   color: #ef4444;
-  font-size: 11px;
+  font-size: 0.85em;
   cursor: pointer;
   padding: 4px 6px;
 }

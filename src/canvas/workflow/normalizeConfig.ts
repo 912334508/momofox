@@ -314,6 +314,12 @@ export function normalizeAssetCategoryConfig(
     defaultNodeKind,
     outputNodeKinds: outputNodeKinds.length ? outputNodeKinds : [defaultNodeKind],
   }
+  // 其他资产：历史文档可能缺 video，统一补齐 image/audio/video
+  if (category.id === 'other') {
+    category.outputNodeKinds = [
+      ...new Set([...(category.outputNodeKinds ?? []), 'image', 'audio', 'video'] as CanvasNodeKind[]),
+    ]
+  }
   return {
     kind: 'assetCategory',
     ...baseFrom(r, 'assetCategory'),

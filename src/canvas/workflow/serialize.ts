@@ -190,8 +190,9 @@ export function serializeWorkflow(doc: CanvasDocument): WorkflowDocument {
     id: doc.id,
     title: doc.title ?? '',
     updatedAt: doc.updatedAt || new Date().toISOString(),
-    viewport: doc.viewport ?? { x: 0, y: 0, zoom: 1 },
+    viewport: doc.viewport ?? { x: 0, y: 0, zoom: 0.5 },
     aspectRatio: doc.aspectRatio ?? '9:16',
+    styleLabel: doc.styleLabel,
     nodes,
     edges,
   }
@@ -253,10 +254,11 @@ export function migrateToWorkflow(raw: unknown): WorkflowDocument {
     ? {
         x: asNumber(raw.viewport.x, 0),
         y: asNumber(raw.viewport.y, 0),
-        zoom: asNumber(raw.viewport.zoom, 1),
+        zoom: asNumber(raw.viewport.zoom, 0.5),
       }
-    : { x: 0, y: 0, zoom: 1 }
+    : { x: 0, y: 0, zoom: 0.5 }
   const aspectRatio = asString(raw.aspectRatio, '9:16')
+  const styleLabel = asString(raw.styleLabel) || undefined
 
   const rawNodes = Array.isArray(raw.nodes) ? raw.nodes : []
   const rawEdges = Array.isArray(raw.edges) ? raw.edges : []
@@ -322,6 +324,7 @@ export function migrateToWorkflow(raw: unknown): WorkflowDocument {
     updatedAt,
     viewport,
     aspectRatio,
+    styleLabel,
     nodes,
     edges,
   }
@@ -350,6 +353,7 @@ export function workflowToCanvasDocument(wf: WorkflowDocument): CanvasDocument {
     updatedAt: wf.updatedAt,
     viewport: { ...wf.viewport },
     aspectRatio: wf.aspectRatio ?? '9:16',
+    styleLabel: wf.styleLabel,
     nodes,
     edges,
   }

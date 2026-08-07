@@ -23,6 +23,7 @@ import AssetCategoryNode from '@/components/canvas/AssetCategoryNode.vue'
 import TextEditPanel from '@/components/canvas/edit/TextEditPanel.vue'
 import ImageEditPanel from '@/components/canvas/edit/ImageEditPanel.vue'
 import ImageTopConsole from '@/components/canvas/ImageTopConsole.vue'
+import TextTopConsole from '@/components/canvas/TextTopConsole.vue'
 import CharacterEditPanel from '@/components/canvas/edit/CharacterEditPanel.vue'
 import CharacterTopConsole from '@/components/canvas/CharacterTopConsole.vue'
 import SceneEditPanel from '@/components/canvas/edit/SceneEditPanel.vue'
@@ -88,6 +89,7 @@ const assetGroup = markRaw(AssetGroupNode)
 const assetCategory = markRaw(AssetCategoryNode)
 /** 编辑栏 / 操作栏不进 Vue Flow 响应式节点，勿 markRaw 成「空壳」以免 <component :is> 解析失败 */
 const textEdit = TextEditPanel
+const textTop = TextTopConsole
 const imageEdit = ImageEditPanel
 const imageTop = ImageTopConsole
 const characterEdit = CharacterEditPanel
@@ -184,7 +186,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     kind: 'text',
     component: text,
     editPanel: textEdit,
-    topConsole: null,
+    topConsole: textTop,
     fullscreenMaskClass: 'ff-text-fs-mask',
     quickAdd: { icon: 'textLines', order: 60, enabled: true },
     inAddPanel: true,
@@ -198,7 +200,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     kind: 'script',
     component: text,
     editPanel: textEdit,
-    topConsole: null,
+    topConsole: textTop,
     fullscreenMaskClass: 'ff-text-fs-mask',
     quickAdd: { icon: 'script', order: 55, enabled: true },
     inAddPanel: true,
@@ -251,9 +253,16 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
     resolveOutMenu: (data) => {
       const category = data.assetCategory
       if (!category) return []
-      return category.outputNodeKinds?.length
-        ? category.outputNodeKinds
+      const kinds = category.outputNodeKinds?.length
+        ? [...category.outputNodeKinds]
         : [category.defaultNodeKind]
+      // 其他资产历史节点可能缺 video，菜单侧兜底补齐
+      if (category.id === 'other') {
+        for (const k of ['image', 'audio', 'video'] as const) {
+          if (!kinds.includes(k)) kinds.push(k)
+        }
+      }
+      return kinds
     },
   },
   {
@@ -340,9 +349,16 @@ export function canConnectKinds(
   if (sourceKind === 'assetCategory') {
     const category = sourceData?.assetCategory
     if (category) {
-      const allowed = category.outputNodeKinds?.length
-        ? category.outputNodeKinds
-        : [category.defaultNodeKind]
+      const allowed = [
+        ...(category.outputNodeKinds?.length
+          ? category.outputNodeKinds
+          : [category.defaultNodeKind]),
+      ]
+      if (category.id === 'other') {
+        for (const k of ['image', 'audio', 'video'] as const) {
+          if (!allowed.includes(k)) allowed.push(k)
+        }
+      }
       return allowed.includes(targetKind)
     }
     return ['character', 'scene', 'image', 'prop', 'video', 'audio'].includes(targetKind)

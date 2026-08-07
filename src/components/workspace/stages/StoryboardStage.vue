@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { episodeAssetService, storyboardService } from '@/api'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
 import type { ProjectTreeNode, StoryboardAssetRef, StoryboardSegment } from '@/types'
-import { materialToStoryboardRef } from '@/utils/episodeReferences'
+import { otherAssetToStoryboardRef } from '@/utils/episodeReferences'
 import mentionDefaults from '@/data/mock/mention-defaults.json'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import StoryboardDocEditor from '@/components/workspace/stages/StoryboardDocEditor.vue'
@@ -15,6 +15,7 @@ import StoryboardPreviewPanel from '@/components/workspace/stages/StoryboardPrev
 const props = defineProps<{
   episode: ProjectTreeNode
   projectName: string
+  projectId?: string
 }>()
 
 const { t } = useI18n()
@@ -41,10 +42,15 @@ const active = computed(
   () => segments.value.find((s) => s.id === activeId.value) ?? null,
 )
 
-/** 参考主体：本集 assets.materials（与资产阶段双向同步） */
+/** 其他资产：本集 images/audios/videos（对齐画布，与资产阶段双向同步） */
 const referenceItems = computed(() => {
   const pack = getPack(props.episode.id)
-  return (pack?.materials ?? []).map(materialToStoryboardRef)
+  if (!pack) return []
+  return [
+    ...pack.images,
+    ...pack.audios,
+    ...pack.videos,
+  ].map(otherAssetToStoryboardRef)
 })
 
 /** 底部引用条：仅展示本段已引用的资产 / 参考图 */
@@ -156,7 +162,7 @@ function toMentionReference(asset: StoryboardAssetRef) {
   }
 }
 
-/** @ 面板「参考主体 · 本集 / 全部」均读本集 materials（全剧库尚未独立） */
+/** @ 面板「其他资产 · 本集 / 全部」均读本集 image/audio/video（全剧库尚未独立） */
 const localMentionReferences = computed(() =>
   referenceItems.value.map(toMentionReference),
 )

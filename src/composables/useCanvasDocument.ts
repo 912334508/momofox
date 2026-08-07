@@ -13,9 +13,10 @@ import type {
 import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
 import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry'
 import { runNode } from '@/canvas/engine'
-import { canvasService } from '@/api/services/canvasService'
+import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
 import { canvasAssetService } from '@/api/services/canvasAssetService'
 import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
+import { layoutCanvasNodes, type CanvasLayoutDirection } from '@/canvas/layoutCanvas'
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -34,8 +35,9 @@ const doc = ref<CanvasDocument | null>(null)
 const loading = ref(false)
 const selectedNodeId = ref<string | null>(null)
 const addPanelOpen = ref(false)
+const docScope = ref<CanvasDocScope>({ mode: 'free' })
 
-/** 自由创作画布文档状态 — 与 Pipeline composable 隔离 */
+/** 自由创作 / 剧集画布文档状态 — 剧集按 projectId+episodeId 隔离落盘 */
 export function useCanvasDocument() {
   const nodes = computed({
     get: () => doc.value?.nodes ?? [],
@@ -57,10 +59,24 @@ export function useCanvasDocument() {
     nodes.value.find((n) => n.id === selectedNodeId.value) ?? null,
   )
 
-  async function load(id?: string) {
+  async function load(idOrScope?: string | CanvasDocScope) {
     loading.value = true
     try {
-      doc.value = await canvasService.getOrCreate(id)
+      const scope: CanvasDocScope =
+        !idOrScope
+          ? { mode: 'free' }
+          : typeof idOrScope === 'string'
+            ? idOrScope.includes(':')
+              ? (() => {
+                  const [projectId, episodeId] = idOrScope.split(':')
+                  return projectId && episodeId
+                    ? { mode: 'episode' as const, projectId, episodeId }
+                    : { mode: 'free' as const }
+                })()
+              : { mode: 'free' }
+            : idOrScope
+      docScope.value = scope
+      doc.value = await canvasService.getOrCreate(scope)
       selectedNodeId.value = doc.value.nodes[0]?.id ?? null
     } finally {
       loading.value = false
@@ -75,6 +91,11 @@ export function useCanvasDocument() {
   function setAspectRatio(aspectRatio: string) {
     if (!doc.value) return
     doc.value = { ...doc.value, aspectRatio, updatedAt: new Date().toISOString() }
+  }
+
+  function setStyleLabel(styleLabel: string) {
+    if (!doc.value) return
+    doc.value = { ...doc.value, styleLabel, updatedAt: new Date().toISOString() }
   }
 
   function setViewport(viewport: CanvasDocument['viewport']) {
@@ -282,6 +303,18 @@ export function useCanvasDocument() {
     doc.value = { ...doc.value, nodes: nextList, updatedAt: new Date().toISOString() }
   }
 
+  /** 自动整理画布节点排版（dagre）；返回是否有变更 */
+  function applyAutoLayout(direction: CanvasLayoutDirection = 'LR') {
+    if (!doc.value || !doc.value.nodes.length) return false
+    const nextNodes = layoutCanvasNodes(doc.value.nodes, doc.value.edges, direction)
+    doc.value = {
+      ...doc.value,
+      nodes: nextNodes,
+      updatedAt: new Date().toISOString(),
+    }
+    return true
+  }
+
   function spawnAssetGraph(
     sourceId: string,
     response: CanvasAssetGraphResponse,
@@ -436,7 +469,7 @@ export function useCanvasDocument() {
 
   async function persistNow() {
     if (!doc.value) return
-    await canvasService.save(doc.value)
+    await canvasService.save(doc.value, docScope.value)
   }
 
   /** 合并写入；flush=true 立即落盘（拖拽结束 / 生成结束） */
@@ -477,6 +510,7 @@ export function useCanvasDocument() {
   return {
     doc,
     loading,
+    docScope,
     nodes,
     edges,
     selectedNodeId,
@@ -485,6 +519,7 @@ export function useCanvasDocument() {
     load,
     setTitle,
     setAspectRatio,
+    setStyleLabel,
     setViewport,
     selectNode,
     addNode,
@@ -495,6 +530,7 @@ export function useCanvasDocument() {
     onConnect,
     updateNodeData,
     updateNodePosition,
+    applyAutoLayout,
     removeNode,
     removeEdge,
     fitHintNodes,

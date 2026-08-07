@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { ProjectTreeNode } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
-/** 顶栏剧集下拉选择 + 新增 */
+/** 顶栏剧集下拉选择 + 新增；单集时弱化展示但仍可新增 */
 const props = defineProps<{
   nodes: ProjectTreeNode[]
   activeNodeId: string | null
+  /** 仅一集时收起下拉，只保留名称与新增 */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -15,6 +18,8 @@ const emit = defineEmits<{
   renameEpisode: [id: string, name: string]
   deleteEpisode: [id: string]
 }>()
+
+const { t } = useI18n()
 
 const open = ref(false)
 const menuId = ref<string | null>(null)
@@ -33,7 +38,16 @@ const activeEpisode = computed(
   () => list.value.find((n) => n.id === props.activeNodeId) ?? null,
 )
 
-const dialogTitle = computed(() => (dialogMode.value === 'rename' ? '重命名' : '新增剧集'))
+const isCompact = computed(() => props.compact ?? list.value.length <= 1)
+
+const dialogTitle = computed(() =>
+  dialogMode.value === 'rename' ? t('projects.renameEpisode') : t('projects.addEpisode'),
+)
+
+function episodeLabel(node: ProjectTreeNode | null) {
+  if (!node) return t('projects.selectEpisode')
+  return node.name?.trim() ? node.name : t('projects.untitledEpisode')
+}
 
 function closeDropdown() {
   open.value = false
@@ -41,6 +55,7 @@ function closeDropdown() {
 }
 
 function toggleDropdown() {
+  if (isCompact.value && list.value.length <= 1) return
   open.value = !open.value
   menuId.value = null
 }
@@ -83,10 +98,6 @@ function closeDialog() {
 
 function confirmDialog() {
   const name = draftName.value.trim()
-  if (!name) {
-    inputRef.value?.focus()
-    return
-  }
   if (dialogMode.value === 'rename' && editingId.value) {
     emit('renameEpisode', editingId.value, name)
   } else {
@@ -97,7 +108,7 @@ function confirmDialog() {
 
 function confirmDelete(node: ProjectTreeNode) {
   menuId.value = null
-  if (!confirm(`确定删除「${node.name}」？`)) return
+  if (!confirm(t('projects.deleteEpisodeConfirm', { name: episodeLabel(node) }))) return
   emit('deleteEpisode', node.id)
   if (props.activeNodeId === node.id) closeDropdown()
 }
@@ -114,19 +125,19 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>
-  <div class="ws-ep-switch">
+  <div class="ws-ep-switch" :class="{ compact: isCompact }">
     <button
       type="button"
       class="ws-ep-trigger"
-      :class="{ open }"
+      :class="{ open, static: isCompact && list.length <= 1 }"
       @click="toggleDropdown"
     >
       <NavIcon name="episode" />
-      <span class="ws-ep-trigger-label">{{ activeEpisode?.name || '选择剧集' }}</span>
-      <NavIcon name="chevronDown" />
+      <span class="ws-ep-trigger-label">{{ episodeLabel(activeEpisode) }}</span>
+      <NavIcon v-if="!(isCompact && list.length <= 1)" name="chevronDown" />
     </button>
 
-    <button type="button" class="ws-ep-add" title="新增剧集" @click="openAdd">
+    <button type="button" class="ws-ep-add" :title="t('projects.addEpisode')" @click="openAdd">
       <NavIcon name="plus" />
     </button>
 
@@ -140,26 +151,31 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
         @click="selectItem(node.id)"
       >
         <NavIcon name="episode" />
-        <span class="ws-ep-option-name">{{ node.name }}</span>
+        <span class="ws-ep-option-name">{{ episodeLabel(node) }}</span>
         <span v-if="node.statusLabel" class="ws-ep-option-meta">{{ node.statusLabel }}</span>
         <button
           type="button"
           class="ws-ep-option-more"
-          title="更多"
+          :title="t('common.more')"
           @click="toggleMenu(node.id, $event)"
         >
           <NavIcon name="moreHoriz" />
         </button>
         <div v-if="menuId === node.id" class="assets-pop ws-ep-pop" @click.stop>
           <button type="button" class="assets-pop-item" @click="openRename(node)">
-            重命名
+            {{ t('projects.rename') }}
           </button>
-          <button type="button" class="assets-pop-item danger" @click="confirmDelete(node)">
-            删除
+          <button
+            v-if="list.length > 1"
+            type="button"
+            class="assets-pop-item danger"
+            @click="confirmDelete(node)"
+          >
+            {{ t('common.delete') }}
           </button>
         </div>
       </button>
-      <p v-if="!list.length" class="ws-ep-empty">暂无剧集，点击右侧 + 新增</p>
+      <p v-if="!list.length" class="ws-ep-empty">{{ t('projects.noEpisodes') }}</p>
     </div>
 
     <Teleport to="body">
@@ -176,25 +192,37 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
         <div class="project-modal ws-add-modal" role="dialog" aria-modal="true" aria-labelledby="ws-ep-dialog-title">
           <header class="project-modal-head">
             <h3 id="ws-ep-dialog-title">{{ dialogTitle }}</h3>
-            <button type="button" class="project-modal-close" title="关闭" @click="closeDialog">×</button>
+            <button
+              type="button"
+              class="project-modal-close"
+              :title="t('common.close')"
+              @click="closeDialog"
+            >
+              ×
+            </button>
           </header>
           <div class="project-modal-body">
             <label class="project-form-field">
-              <span class="project-form-label">名称</span>
+              <span class="project-form-label">
+                {{ t('projects.episodeName') }}
+                <em>{{ t('projects.formNameOptional') }}</em>
+              </span>
               <input
                 ref="inputRef"
                 v-model="draftName"
                 type="text"
                 class="project-form-input"
-                placeholder="第一集/番外"
+                :placeholder="t('projects.episodeNamePlaceholder')"
                 maxlength="40"
                 @keydown.enter.prevent="confirmDialog"
               />
             </label>
           </div>
           <footer class="project-modal-foot">
-            <button type="button" class="asset-btn" @click="closeDialog">取消</button>
-            <button type="button" class="asset-btn primary" @click="confirmDialog">确定</button>
+            <button type="button" class="asset-btn" @click="closeDialog">{{ t('common.cancel') }}</button>
+            <button type="button" class="asset-btn primary" @click="confirmDialog">
+              {{ t('common.confirm') }}
+            </button>
           </footer>
         </div>
       </div>

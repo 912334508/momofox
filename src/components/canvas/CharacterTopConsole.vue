@@ -6,16 +6,19 @@ import NavIcon from '@/components/shared/NavIcon.vue'
 import CharacterToolDialog from '@/components/canvas/edit/CharacterToolDialog.vue'
 import CharacterMakeupPanel from '@/components/canvas/edit/CharacterMakeupPanel.vue'
 import CharacterPortraitPanel from '@/components/canvas/edit/CharacterPortraitPanel.vue'
+import ImageLightingPanel from '@/components/canvas/edit/ImageLightingPanel.vue'
+import ImageLensPanel from '@/components/canvas/edit/ImageLensPanel.vue'
 import SharedImageToolPanels from '@/components/canvas/edit/SharedImageToolPanels.vue'
 import { CANVAS_FLOAT_GAP } from '@/canvas/floatLayout'
 import { useNodeFloatAnchor } from '@/canvas/useNodeFloatAnchor'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import {
-  SHARED_IMAGE_MORE_ITEMS,
-  SHARED_IMAGE_TOOL_MASKS,
+  SHARED_CHARACTER_MORE_ITEMS,
+  SHARED_MEDIA_TOOL_MASKS,
   isSharedImageTool,
+  mediaToolNeedsImage,
 } from '@/canvas/sharedImageTools'
-import { useSharedImageTools } from '@/canvas/useSharedImageTools'
+import { useMediaConsoleTools } from '@/canvas/useMediaConsoleTools'
 import {
   CHARACTER_TOOL_RATIO,
   randomCharacterToolImage,
@@ -48,6 +51,7 @@ const hasMedia = computed(() => !!mediaUrl.value)
 const nodeId = computed(() => props.node.id)
 const toolDialogOpen = computed(() => activeTool.value !== null)
 const fallbackRatio = computed(() => props.node.data.ratio || '9:16')
+const prompt = computed(() => props.node.data.prompt)
 
 const {
   panoramaOpen,
@@ -57,7 +61,9 @@ const {
   analyzeOpen,
   cutoutOpen,
   outpaintOpen,
-  tryOpenSharedTool,
+  lightingOpen,
+  lensOpen,
+  tryOpenMediaTool,
   onPanoramaGenerate,
   onUpscaleGenerate,
   onCropApply,
@@ -65,26 +71,30 @@ const {
   onAnalyzeGenerate,
   onCutoutGenerate,
   onOutpaintGenerate,
-} = useSharedImageTools({
+  onLightingGenerate,
+  onLensGenerate,
+} = useMediaConsoleTools({
   nodeId,
   imageUrl: mediaUrl,
   hasImage: hasMedia,
   resultKind: 'character',
   fallbackRatio,
+  prompt,
 })
 
+/** 主栏：角色专属 + 打光 / 镜头 / 超分；裁剪、旋转进「更多」 */
 const tools = [
   { id: 'threeView', icon: 'threeView' },
   { id: 'closeup', icon: 'closeup' },
   { id: 'expressionGrid', icon: 'grid9' },
   { id: 'makeup', icon: 'wand' },
   { id: 'portrait', icon: 'user' },
+  { id: 'lighting', icon: 'lamp' },
+  { id: 'lens', icon: 'cameraLens' },
   { id: 'upscale', icon: 'sparkle', badge: true },
-  { id: 'crop', icon: 'crop' },
-  { id: 'rotate', icon: 'rotate' },
 ] as const
 
-const menuItems = SHARED_IMAGE_MORE_ITEMS
+const menuItems = SHARED_CHARACTER_MORE_ITEMS
 
 const utils = [
   { id: 'edit', icon: 'pencil' },
@@ -101,7 +111,7 @@ const { anchor } = useNodeFloatAnchor({
     '.ff-char-tool-mask',
     '.ff-makeup-mask',
     '.ff-portrait-mask',
-    ...SHARED_IMAGE_TOOL_MASKS,
+    ...SHARED_MEDIA_TOOL_MASKS,
   ],
   extraDeps: hasMedia,
 })
@@ -115,6 +125,9 @@ function needsMedia(id: string) {
     isDialogTool(id) ||
     id === 'makeup' ||
     id === 'portrait' ||
+    id === 'lighting' ||
+    id === 'lens' ||
+    mediaToolNeedsImage(id) ||
     isSharedImageTool(id)
   )
 }
@@ -139,13 +152,13 @@ function onTool(id: string) {
     portraitOpen.value = true
     return
   }
-  if (tryOpenSharedTool(id)) return
+  if (tryOpenMediaTool(id)) return
   soon()
 }
 
 function onMenu(id: string) {
   moreOpen.value = false
-  if (tryOpenSharedTool(id)) return
+  if (tryOpenMediaTool(id)) return
   soon()
 }
 
@@ -342,6 +355,20 @@ onBeforeUnmount(() => {
     @analyze-generate="onAnalyzeGenerate"
     @cutout-generate="onCutoutGenerate"
     @outpaint-generate="onOutpaintGenerate"
+  />
+  <ImageLightingPanel
+    :open="lightingOpen"
+    :node-id="node.id"
+    :image-url="mediaUrl"
+    @close="lightingOpen = false"
+    @generate="onLightingGenerate"
+  />
+  <ImageLensPanel
+    :open="lensOpen"
+    :node-id="node.id"
+    :image-url="mediaUrl"
+    @close="lensOpen = false"
+    @generate="onLensGenerate"
   />
   <CharacterToolDialog
     :open="toolDialogOpen"

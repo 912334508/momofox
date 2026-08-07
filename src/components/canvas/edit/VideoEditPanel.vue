@@ -10,6 +10,7 @@ import EditBarShell from '@/components/canvas/edit/EditBarShell.vue'
 import { videoConfigFromData, videoConfigToDataPatch } from '@/canvas/workflow'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import type { CanvasFlowNode } from '@/types/canvas'
+import { CANVAS_STYLE_PRESETS } from '@/types/canvas'
 
 type MenuKey =
   | 'style'
@@ -44,19 +45,7 @@ const VIDEO_MODELS = [
   },
 ] as const
 
-const STYLE_PRESETS = [
-  { id: 'cyberpunk', cat: '2d' as const, tone: 'cyber' },
-  { id: 'retroAtompunk', cat: '3d' as const, tone: 'desert' },
-  { id: 'palaceIntrigue', cat: 'live' as const, tone: 'palace' },
-  { id: 'domesticSuspense', cat: 'live' as const, tone: 'noir' },
-  { id: 'ancientIdol', cat: 'live' as const, tone: 'blossom' },
-  { id: 'japaneseYouth', cat: 'live' as const, tone: 'film' },
-  { id: 'koreanDrama', cat: 'live' as const, tone: 'soft' },
-  { id: 'wuxia', cat: 'live' as const, tone: 'mountain' },
-  { id: 'ninetiesMovie', cat: 'live' as const, tone: 'retro' },
-  { id: 'retroHollywood', cat: 'live' as const, tone: 'night' },
-  { id: 'neonCyber', cat: '2d' as const, tone: 'neon' },
-] as const
+const STYLE_PRESETS = CANVAS_STYLE_PRESETS
 
 const RATIO_OPTIONS = [
   { id: 'auto', icon: 'auto' },
@@ -803,15 +792,17 @@ onBeforeUnmount(() => {
   min-width: 200px;
   padding: 10px;
   border-radius: 18px;
-  background: #fff;
-  border: 1px solid #ececf0;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+  background: color-mix(in srgb, var(--sidebar-bg) 94%, var(--bg));
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 40px var(--shadow);
+  backdrop-filter: blur(18px);
+  color: var(--text);
 }
 .ff-drop-title {
   padding: 4px 8px 10px;
   font-size: 13px;
   font-weight: 500;
-  color: #71717a;
+  color: var(--text2);
 }
 
 /* 风格库 */
@@ -825,9 +816,11 @@ onBeforeUnmount(() => {
   overflow: auto;
   padding: 14px;
   border-radius: 18px;
-  background: #fff;
-  border: 1px solid #ececf0;
-  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.14);
+  background: color-mix(in srgb, var(--sidebar-bg) 94%, var(--bg));
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 48px var(--shadow);
+  backdrop-filter: blur(18px);
+  color: var(--text);
 }
 .ff-style-head {
   display: flex;
@@ -838,7 +831,7 @@ onBeforeUnmount(() => {
 .ff-style-head strong {
   font-size: 15px;
   font-weight: 650;
-  color: #18181b;
+  color: var(--text);
   flex-shrink: 0;
 }
 .ff-style-tabs {
@@ -849,9 +842,9 @@ onBeforeUnmount(() => {
   overflow-x: auto;
 }
 .ff-style-tab {
-  border: 1px solid #e4e4e7;
-  background: #fff;
-  color: #3f3f46;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  color: var(--text2);
   border-radius: 999px;
   padding: 5px 12px;
   font-size: 12px;
@@ -859,17 +852,17 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .ff-style-tab.active {
-  background: #18181b;
-  border-color: #18181b;
+  background: var(--nav-active);
+  border-color: transparent;
   color: #fff;
 }
 .ff-style-search-btn {
   width: 32px;
   height: 32px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
-  color: #52525b;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  color: var(--text2);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -879,12 +872,14 @@ onBeforeUnmount(() => {
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 10px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 10px;
   font: inherit;
   font-size: 13px;
   outline: none;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  color: var(--text);
 }
 .ff-style-grid {
   display: grid;
@@ -894,22 +889,23 @@ onBeforeUnmount(() => {
 .ff-style-card {
   position: relative;
   aspect-ratio: 4 / 3;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
   padding: 0;
   color: #fff;
   text-align: center;
-  background: #e4e4e7;
+  background: var(--card);
 }
 .ff-style-card.active {
-  outline: 2px solid #7c3aed;
-  outline-offset: 1px;
+  border-color: var(--nav-active-solid);
+  box-shadow: 0 0 0 1px var(--nav-active-solid), 0 8px 24px var(--glow);
 }
 .ff-style-card.is-custom {
-  background: #f4f4f5;
-  color: #52525b;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--text2);
+  border-color: var(--border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -918,15 +914,18 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 500;
 }
+.ff-style-card.is-custom.active {
+  color: var(--nav-active-solid);
+}
 .ff-style-custom-ico {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: #fff;
-  border: 1px solid #e4e4e7;
+  background: color-mix(in srgb, var(--sidebar-bg) 80%, transparent);
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  color: #3f3f46;
+  color: inherit;
 }
 .ff-style-card-label {
   position: absolute;
@@ -989,18 +988,18 @@ onBeforeUnmount(() => {
   padding: 10px;
   text-align: left;
   cursor: pointer;
-  color: #27272a;
+  color: var(--text);
 }
 .ff-model-item:hover,
 .ff-model-item.active {
-  background: #f4f4f5;
+  background: color-mix(in srgb, var(--nav-active-solid) 14%, transparent);
 }
 .ff-model-ico {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #f4f4f5;
-  color: #52525b;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--text2);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1018,22 +1017,23 @@ onBeforeUnmount(() => {
   gap: 6px;
   font-size: 13px;
   font-weight: 650;
+  color: var(--text);
 }
 .ff-model-body small {
   font-size: 11px;
-  color: #a1a1aa;
+  color: var(--text3);
   line-height: 1.4;
 }
 .ff-vip {
   width: 9px;
   height: 9px;
-  background: #7c3aed;
+  background: var(--nav-active-solid);
   transform: rotate(45deg);
   border-radius: 1px;
   display: inline-block;
 }
 .ff-model-check {
-  color: #3f3f46;
+  color: var(--nav-active-solid);
   flex-shrink: 0;
   margin-top: 4px;
 }
@@ -1053,13 +1053,17 @@ onBeforeUnmount(() => {
   background: transparent;
   padding: 10px 12px;
   font-size: 13px;
-  color: #27272a;
+  color: var(--text);
   cursor: pointer;
   text-align: left;
 }
 .ff-ratio-item:hover,
 .ff-ratio-item.active {
-  background: #f4f4f5;
+  background: color-mix(in srgb, var(--nav-active-solid) 14%, transparent);
+}
+.ff-ratio-item.active {
+  color: var(--nav-active-solid);
+  font-weight: 600;
 }
 .ff-ratio-item :deep(.icon) {
   margin-left: auto;
@@ -1121,12 +1125,12 @@ onBeforeUnmount(() => {
   background: transparent;
   padding: 10px 12px;
   font-size: 13px;
-  color: #27272a;
+  color: var(--text);
   cursor: pointer;
 }
 .ff-simple-item:hover,
 .ff-simple-item.active {
-  background: #f4f4f5;
+  background: color-mix(in srgb, var(--nav-active-solid) 14%, transparent);
 }
 
 /* 更多 */
@@ -1143,7 +1147,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 10px 12px;
   font-size: 13px;
-  color: #27272a;
+  color: var(--text);
 }
 .ff-seed-row input {
   width: 88px;
@@ -1153,7 +1157,7 @@ onBeforeUnmount(() => {
   text-align: right;
   font: inherit;
   font-size: 12px;
-  color: #a1a1aa;
+  color: var(--text3);
 }
 .ff-more-item {
   width: 100%;
@@ -1165,11 +1169,11 @@ onBeforeUnmount(() => {
   background: transparent;
   padding: 10px 12px;
   font-size: 13px;
-  color: #27272a;
+  color: var(--text);
   cursor: pointer;
 }
 .ff-more-item:hover {
-  background: #f4f4f5;
+  background: color-mix(in srgb, var(--nav-active-solid) 14%, transparent);
 }
 
 :root[data-theme='dark'] .ff-pill-text {
@@ -1188,41 +1192,5 @@ onBeforeUnmount(() => {
 :root[data-theme='dark'] .ff-ref {
   background: #2a3140;
   border-color: #4b5568;
-}
-:root[data-theme='dark'] .ff-drop-panel,
-:root[data-theme='dark'] .ff-style-panel {
-  background: #1e2330;
-  border-color: #4b5568;
-}
-:root[data-theme='dark'] .ff-style-head strong,
-:root[data-theme='dark'] .ff-model-name,
-:root[data-theme='dark'] .ff-ratio-item,
-:root[data-theme='dark'] .ff-simple-item,
-:root[data-theme='dark'] .ff-seed-row,
-:root[data-theme='dark'] .ff-more-item {
-  color: #f4f4f5;
-}
-:root[data-theme='dark'] .ff-style-tab {
-  background: #1e2330;
-  border-color: #4b5568;
-  color: #e4e4e7;
-}
-:root[data-theme='dark'] .ff-style-tab.active {
-  background: #f4f4f5;
-  border-color: #f4f4f5;
-  color: #18181b;
-}
-:root[data-theme='dark'] .ff-model-item:hover,
-:root[data-theme='dark'] .ff-model-item.active,
-:root[data-theme='dark'] .ff-ratio-item:hover,
-:root[data-theme='dark'] .ff-ratio-item.active,
-:root[data-theme='dark'] .ff-simple-item:hover,
-:root[data-theme='dark'] .ff-simple-item.active,
-:root[data-theme='dark'] .ff-more-item:hover {
-  background: #2a3140;
-}
-:root[data-theme='dark'] .ff-model-ico {
-  background: #2a3140;
-  color: #e4e4e7;
 }
 </style>

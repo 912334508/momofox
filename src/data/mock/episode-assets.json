@@ -121,22 +121,25 @@
       "pendingCount": 1
     }
   ],
-  "materials": [
+  "images": [
     {
       "id": "r_mood_1",
       "name": "雨夜氛围参考",
-      "category": "material",
+      "category": "image",
       "cover": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80",
       "badge": "图片",
       "lookCount": 1,
       "pendingCount": 0,
       "mediaType": "image",
       "src": null
-    },
+    }
+  ],
+  "audios": [],
+  "videos": [
     {
       "id": "r_vid_1",
       "name": "运镜参考",
-      "category": "material",
+      "category": "video",
       "cover": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80",
       "badge": "视频",
       "lookCount": 1,

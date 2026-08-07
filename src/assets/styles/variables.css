@@ -2,6 +2,13 @@
  * 主题设计令牌 — 与原型 user-app.html 完全一致
  * 通过 html[data-theme] 切换亮/暗色
  */
+:root {
+  /* 画布节点窗口正文字号（统一放大，节点内用 em 相对此值） */
+  --ff-node-font-size: 15px;
+  /* 画布默认缩放 50% */
+  --ff-canvas-default-zoom: 0.5;
+}
+
 :root[data-theme='dark'] {
   --bg: #090a0f;
   --bg2: rgba(9, 10, 15, 0.42);
