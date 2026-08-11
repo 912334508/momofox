@@ -4,6 +4,7 @@
  */
 import { computed, inject, ref, unref, type ComputedRef, type MaybeRef, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { canvasBranchTitle } from '@/canvas/branchTitle'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import { createMockCutoutImage } from '@/canvas/cutout'
 import { normalizeSharedImageToolId, type SharedImageToolId } from '@/canvas/sharedImageTools'
@@ -23,6 +24,8 @@ export function useSharedImageTools(options: {
   resultKind: MaybeRef<CanvasNodeKind>
   /** 当前节点画幅，裁剪自由比例 / 旋转 / 扩图回退用 */
   fallbackRatio?: ComputedRef<string | undefined> | Ref<string | undefined>
+  /** 源节点 title，用于结果命名：张三-超分 */
+  sourceTitle?: ComputedRef<string | undefined> | Ref<string | undefined>
 }) {
   const bridge = inject<FfCanvasBridge | null>(FF_CANVAS_KEY, null)
   const { t } = useI18n()
@@ -37,6 +40,10 @@ export function useSharedImageTools(options: {
 
   const ratio = computed(() => options.fallbackRatio?.value || '16:9')
   const resultKind = computed(() => unref(options.resultKind))
+
+  function branchTitle(toolLabel: string) {
+    return canvasBranchTitle(options.sourceTitle?.value, toolLabel)
+  }
 
   function openSharedTool(id: SharedImageToolId) {
     if (!options.hasImage.value) return false
@@ -60,7 +67,7 @@ export function useSharedImageTools(options: {
   function onPanoramaGenerate() {
     if (!options.hasImage.value) return
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.imageConsole.panoramaDialog.title'),
+      title: branchTitle(t('canvas.imageConsole.panoramaDialog.title')),
       mediaUrl: MOCK_PANORAMA_720_URL,
       thumbUrl: MOCK_PANORAMA_720_URL,
       ratio: MOCK_PANORAMA_RATIO,
@@ -75,7 +82,7 @@ export function useSharedImageTools(options: {
     if (!options.hasImage.value) return
     const { url } = randomCanvasTestImage(undefined, options.imageUrl.value)
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.upscale.title'),
+      title: branchTitle(t('canvas.upscale.title')),
       mediaUrl: url,
       thumbUrl: url,
       ratio: ratio.value,
@@ -86,7 +93,7 @@ export function useSharedImageTools(options: {
 
   function onCropApply(payload: ImageCropPayload) {
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.crop.title'),
+      title: branchTitle(t('canvas.crop.title')),
       mediaUrl: payload.croppedImageUrl,
       thumbUrl: payload.croppedImageUrl,
       ratio: payload.ratio === 'free' ? ratio.value : payload.ratio,
@@ -97,7 +104,7 @@ export function useSharedImageTools(options: {
 
   function onRotateApply(payload: ImageRotatePayload) {
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.rotate.title'),
+      title: branchTitle(t('canvas.rotate.title')),
       mediaUrl: payload.rotatedImageUrl,
       thumbUrl: payload.rotatedImageUrl,
       ratio: ratio.value,
@@ -109,7 +116,7 @@ export function useSharedImageTools(options: {
   function onAnalyzeGenerate() {
     if (!options.hasImage.value) return
     bridge?.addPortNode?.(options.nodeId.value, 'out', 'text', undefined, {
-      title: t('canvas.analyze.title'),
+      title: branchTitle(t('canvas.analyze.title')),
       bodyText: MOCK_IMAGE_ANALYZE_PROMPT,
       prompt: MOCK_IMAGE_ANALYZE_PROMPT,
       status: 'ready',
@@ -122,7 +129,7 @@ export function useSharedImageTools(options: {
     try {
       const cutoutUrl = await createMockCutoutImage(options.imageUrl.value)
       bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-        title: t('canvas.cutout.title'),
+        title: branchTitle(t('canvas.cutout.title')),
         mediaUrl: cutoutUrl,
         thumbUrl: cutoutUrl,
         ratio: ratio.value,
@@ -131,7 +138,7 @@ export function useSharedImageTools(options: {
     } catch {
       const { url } = randomCanvasTestImage('character', options.imageUrl.value)
       bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-        title: t('canvas.cutout.title'),
+        title: branchTitle(t('canvas.cutout.title')),
         mediaUrl: url,
         thumbUrl: url,
         ratio: ratio.value,
@@ -147,7 +154,7 @@ export function useSharedImageTools(options: {
     const { url } = randomCanvasTestImage(undefined, options.imageUrl.value)
     const ratioLabel = payload.ratio === 'original' ? ratio.value : payload.ratio
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.outpaint.title'),
+      title: branchTitle(t('canvas.outpaint.title')),
       mediaUrl: url,
       thumbUrl: url,
       ratio: ratioLabel,

@@ -71,6 +71,29 @@
     "editBar": {
       "resize": "संपादन पट्टी की चौड़ाई/ऊँचाई खींचकर बदलें"
     },
+    "refMention": {
+      "title": "सामग्री संदर्भ",
+      "empty": "कोई सामग्री नहीं",
+      "noMatch": "कोई मेल नहीं",
+      "searchPlaceholder": "सभी सामग्री खोजें",
+      "searchAllHint": "सभी स्रोतों में खोज · {n} परिणाम",
+      "scopes": {
+        "canvas": "वर्तमान कैनवास",
+        "project": "वर्तमान प्रोजेक्ट",
+        "library": "एसेट लाइब्रेरी"
+      },
+      "categories": {
+        "character": "पात्र",
+        "scene": "दृश्य",
+        "prop": "प्रॉप्स",
+        "other": "अन्य सामग्री"
+      },
+      "media": {
+        "image": "चित्र",
+        "video": "वीडियो",
+        "audio": "ऑडियो"
+      }
+    },
     "disconnectEdge": "कनेक्शन हटाएँ",
     "zoomPercent": "{n}%",
     "zoomIn": "ज़ूम इन",
@@ -216,6 +239,26 @@
       "handleHint": "अपस्ट्रीम मॉड्यूल जोड़ें",
       "addContext": "संदर्भ जोड़ें",
       "addDownstream": "इस नोड के संदर्भ से जनरेट करें"
+    },
+    "models": {
+      "select": "मॉडल",
+      "thinking": "गहन सोच",
+      "thinkingShort": "सोच",
+      "thinkingOn": "गहन सोच चालू",
+      "descs": {
+        "default": "सामान्य जनरेशन मॉडल",
+        "agent": "मल्टी-एजेंट समन्वय, पटकथा और टेक्स्ट के लिए",
+        "pro": "उच्च गुणवत्ता, विवरण और सुसंगति में मजबूत",
+        "fast": "गति और गुणवत्ता का संतुलन, तेज़ इटरेशन",
+        "lite": "हल्का पाथ, कम लागत",
+        "think": "गहन तर्क, जटिल लॉजिक और लंबी सामग्री में मजबूत",
+        "audioPro": "उच्च गुणवत्ता संगीत और SFX, स्थिर टोन",
+        "audioFast": "तेज़ BGM ड्राफ्ट, परीक्षण सुनने के लिए",
+        "audioSong": "गाना जनरेशन, verse/chorus संरचना"
+      }
+    },
+    "audioConsole": {
+      "promptPlaceholder": "मूड, टेम्पो, वाद्य और शैली बताएं; सामग्री संदर्भ के लिए {'@'}"
     },
     "imageConsole": {
       "upload": "अपलोड",
@@ -488,6 +531,11 @@
       "promptPlaceholder": "पात्र का रूप, पोशाक, मुद्रा और भाव बताएं; सामग्री संदर्भ के लिए {'@'} का उपयोग करें",
       "add": "संदर्भ जोड़ें",
       "mention": "सामग्री संदर्भ",
+      "refs": "संदर्भ पैरामीटर",
+      "removeRef": "संदर्भ हटाएँ",
+      "refImage": "चित्र {n}",
+      "refText": "Text",
+      "refScript": "पटकथा",
       "ratio": "आस्पेक्ट अनुपात",
       "presets": "प्रीसेट",
       "enhance": "प्रॉम्प्ट बेहतर करें",
@@ -522,6 +570,46 @@
         "realistic": "यथार्थवादी",
         "anime": "एनीमे चित्रण",
         "cinematic": "सिनेमैटिक"
+      },
+      "ratioTitle": "अनुपात",
+      "styleLibrary": "स्टाइल लाइब्रेरी",
+      "styleSearch": "स्टाइल खोजें",
+      "styleCats": {
+        "all": "सभी",
+        "live": "लाइव एक्शन",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "stylePresets": {
+        "dali": "डाली शैली",
+        "stopMotion": "स्टॉप-मोशन शैली",
+        "inkBw": "श्याम-श्वेत स्याही शैली",
+        "western3d": "3D पश्चिमी कार्टून",
+        "render3dHd": "HD 3D यथार्थ रेंडर",
+        "usComic": "अमेरिकी कॉमिक एनीमेशन",
+        "retroPsych": "रेट्रो साइकेडेलिक चित्रण",
+        "crayon": "बच्चों की क्रेयॉन शैली",
+        "manga2dBw": "B and W 2D मांगा एनीमेशन",
+        "shonen2d": "उच्च गुणवत्ता 2D शोनेन",
+        "otomo": "ओटोमो शैली",
+        "darkImpasto": "डार्क इम्पास्टो चित्रण",
+        "tezuka": "तेजुका-युग कार्टून",
+        "shanghaiAnim": "शांगहाई एनीमेशन शैली",
+        "chineseMyth": "चीनी पौराणिक शैली",
+        "portraitLive": "यथार्थ पोर्ट्रेट",
+        "cinematicLive": "सिनेमैटिक पोर्ट्रेट",
+        "sculpt3d": "3D स्कल्प्ट रेंडर"
+      },
+      "noStyles": "कोई मिलान स्टाइल नहीं",
+      "modelSelect": "मॉडल",
+      "modelDescs": {
+        "pro": "उच्च गुणवत्ता पात्र जनरेशन, विवरण और सुसंगति में मजबूत",
+        "fast": "गति और गुणवत्ता का संतुलन, तेज़ इटरेशन के लिए",
+        "lite": "हल्का पाथ, कम लागत"
+      },
+      "clarity": "रिज़ॉल्यूशन",
+      "ratios": {
+        "auto": "ऑटो"
       }
     },
     "characterTools": {
@@ -784,16 +872,14 @@
     "mentionUploadLocal": "डिवाइस से अपलोड",
     "refScopeLocal": "एपिसोड",
     "refScopeAll": "सभी",
-    "toolAddTime": "अवधि जोड़ें",
-    "toolAddTimeDesc": "क्लिप अवधि टैग डालें",
     "toolCameraMove": "कैमरा मूव",
     "toolCameraMoveDesc": "कैमरा मूव विवरण डालें",
     "addSegment": "सेगमेंट जोड़ें",
-    "segmentLabel": "सेगमेंट {index} · {duration}s",
+    "segmentLabel": "सेगमेंट {index}",
     "segmentTitle": "सेगमेंट {index}",
     "noSegments": "अभी कोई सेगमेंट नहीं",
     "defaultScene": "दृश्य सेट नहीं",
-    "defaultShot": "शॉट 1",
+    "defaultShot": "1-1",
     "listAria": "स्टोरीबोर्ड सेगमेंट सूची",
     "editorPlaceholder": "शॉट विवरण लिखें, चरित्र / सामग्री / दृश्य उल्लेख करें…",
     "modePickTitle": "स्टोरीबोर्ड मोड चुनें",
@@ -807,7 +893,7 @@
     "loadFailed": "स्टोरीबोर्ड लोड विफल",
     "retry": "पुनः प्रयास",
     "backToModePick": "मोड पर वापस",
-    "editorHint": "{'@'} टाइप कर अवधि बदलें या एसेट उद्धृत करें",
+    "editorHint": "{'@'} टाइप कर एसेट उद्धृत करें",
     "selectSegment": "बाएँ से एक सेगमेंट चुनें",
     "generating": "जनरेशन भेजा जा रहा है…",
     "generated": "तैयार — दाएँ प्रीव्यू में चलाएँ"

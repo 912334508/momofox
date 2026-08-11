@@ -71,6 +71,10 @@ function optionalString(v: unknown): string | undefined {
   return typeof v === 'string' && v.length > 0 ? v : undefined
 }
 
+function optionalBoolean(v: unknown): boolean | undefined {
+  return typeof v === 'boolean' ? v : undefined
+}
+
 function baseFrom(raw: Record<string, unknown>, type: CanvasNodeKind) {
   return {
     title: asString(raw.title, type),
@@ -126,6 +130,7 @@ export function normalizeTextConfig(raw: unknown, fallbackTitle = 'text'): TextN
     bodyText: asString(r.bodyText),
     textStyle: asTextStyle(r.textStyle ?? defaults.textStyle),
     cardColor: optionalString(r.cardColor),
+    deepThinking: optionalBoolean(r.deepThinking) ?? false,
   }
 }
 
@@ -140,6 +145,7 @@ export function normalizeScriptConfig(raw: unknown, fallbackTitle = 'script'): S
     textStyle: asTextStyle(r.textStyle ?? defaults.textStyle),
     cardColor: optionalString(r.cardColor),
     assetStatus: asAssetStatus(r.assetStatus),
+    deepThinking: optionalBoolean(r.deepThinking) ?? false,
   }
 }
 

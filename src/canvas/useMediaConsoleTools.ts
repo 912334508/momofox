@@ -4,6 +4,7 @@
  */
 import { computed, inject, ref, unref, type ComputedRef, type MaybeRef, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { canvasBranchTitle } from '@/canvas/branchTitle'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import { useSharedImageTools } from '@/canvas/useSharedImageTools'
 import type { ImageInpaintPayload } from '@/canvas/inpaint'
@@ -22,10 +23,16 @@ export function useMediaConsoleTools(options: {
   resultKind: MaybeRef<MediaResultKind>
   fallbackRatio?: ComputedRef<string | undefined> | Ref<string | undefined>
   prompt?: ComputedRef<string | undefined> | Ref<string | undefined>
+  /** 源节点 title，用于结果命名：张三-打光 */
+  sourceTitle?: ComputedRef<string | undefined> | Ref<string | undefined>
 }) {
   const bridge = inject<FfCanvasBridge | null>(FF_CANVAS_KEY, null)
   const { t } = useI18n()
   const resultKind = computed(() => unref(options.resultKind))
+
+  function branchTitle(toolLabel: string) {
+    return canvasBranchTitle(options.sourceTitle?.value, toolLabel)
+  }
 
   const shared = useSharedImageTools({
     nodeId: options.nodeId,
@@ -33,6 +40,7 @@ export function useMediaConsoleTools(options: {
     hasImage: options.hasImage,
     resultKind,
     fallbackRatio: options.fallbackRatio,
+    sourceTitle: options.sourceTitle,
   })
 
   const inpaintOpen = ref(false)
@@ -62,7 +70,7 @@ export function useMediaConsoleTools(options: {
     console.log('[canvas inpaint]', payload)
     const { url } = randomCanvasTestImage(undefined, options.imageUrl.value)
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.inpaint.title'),
+      title: branchTitle(t('canvas.inpaint.title')),
       mediaUrl: url,
       thumbUrl: url,
       ratio: options.fallbackRatio?.value || '16:9',
@@ -76,7 +84,7 @@ export function useMediaConsoleTools(options: {
     console.log('[canvas lighting]', payload)
     const { url } = randomCanvasTestImage(undefined, options.imageUrl.value)
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.lighting.title'),
+      title: branchTitle(t('canvas.lighting.title')),
       mediaUrl: url,
       thumbUrl: url,
       ratio: options.fallbackRatio?.value || '16:9',
@@ -90,7 +98,7 @@ export function useMediaConsoleTools(options: {
     console.log('[canvas lens]', payload)
     const { url } = randomCanvasTestImage(undefined, options.imageUrl.value)
     bridge?.addPortNode?.(options.nodeId.value, 'out', resultKind.value, undefined, {
-      title: t('canvas.lens.title'),
+      title: branchTitle(t('canvas.lens.title')),
       mediaUrl: url,
       thumbUrl: url,
       ratio: options.fallbackRatio?.value || '16:9',

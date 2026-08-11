@@ -2,7 +2,9 @@
  * 节点类型注册表 — 新增 kind 只改此处。
  *
  * 生命周期约定（操作栏 / 编辑栏各自独立）：
- * - 每种节点的 topConsole、editPanel 是独立组件，自包含 UI + 写回（inject ffCanvas）
+ * - 图片类（character / scene / image / prop）共用 MediaImageEditPanel
+ * - 文本类（text / script）共用 TextEditPanel（文本编辑栏）
+ * - 新增其它 kind：再建独立 EditPanel；图片类 / 文本类分别挂共用面板即可
  * - Board 只挂通用 Host，禁止出现 if (kind === 'image') 业务分支
  * - 新增节点：新建 *TopConsole / *EditPanel → registry 登记 → 不动其它 kind 文件
  *
@@ -11,6 +13,7 @@
  * 2. canvas/workflow/types.ts 补对应 *NodeConfig 判别联合分支
  * 3. canvas/workflow/normalizeConfig.ts 补 normalize*
  * 4. 本文件加一条：component / editPanel? / topConsole? / menus / models
+ *    若是图片类，editPanel 用 MediaImageEditPanel；文本/剧本用 TextEditPanel
  * 5. i18n 五语种补 kind 文案
  * 6. 不要改其它 kind 的面板文件；serialize / Board 主流程无需改
  */
@@ -21,14 +24,12 @@ import ImageNode from '@/components/canvas/ImageNode.vue'
 import AssetGroupNode from '@/components/canvas/AssetGroupNode.vue'
 import AssetCategoryNode from '@/components/canvas/AssetCategoryNode.vue'
 import TextEditPanel from '@/components/canvas/edit/TextEditPanel.vue'
-import ImageEditPanel from '@/components/canvas/edit/ImageEditPanel.vue'
+import MediaImageEditPanel from '@/components/canvas/edit/MediaImageEditPanel.vue'
+import AudioEditPanel from '@/components/canvas/edit/AudioEditPanel.vue'
 import ImageTopConsole from '@/components/canvas/ImageTopConsole.vue'
 import TextTopConsole from '@/components/canvas/TextTopConsole.vue'
-import CharacterEditPanel from '@/components/canvas/edit/CharacterEditPanel.vue'
 import CharacterTopConsole from '@/components/canvas/CharacterTopConsole.vue'
-import SceneEditPanel from '@/components/canvas/edit/SceneEditPanel.vue'
 import SceneTopConsole from '@/components/canvas/SceneTopConsole.vue'
-import PromptEditPanel from '@/components/canvas/edit/PromptEditPanel.vue'
 import VideoEditPanel from '@/components/canvas/edit/VideoEditPanel.vue'
 import VideoTopConsole from '@/components/canvas/VideoTopConsole.vue'
 import type { CanvasModelOption, CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
@@ -90,13 +91,12 @@ const assetCategory = markRaw(AssetCategoryNode)
 /** 编辑栏 / 操作栏不进 Vue Flow 响应式节点，勿 markRaw 成「空壳」以免 <component :is> 解析失败 */
 const textEdit = TextEditPanel
 const textTop = TextTopConsole
-const imageEdit = ImageEditPanel
+/** 角色 / 场景 / 图片 / 道具 共用图片类编辑栏 */
+const mediaImageEdit = MediaImageEditPanel
 const imageTop = ImageTopConsole
-const characterEdit = CharacterEditPanel
 const characterTop = CharacterTopConsole
-const sceneEdit = SceneEditPanel
 const sceneTop = SceneTopConsole
-const promptEdit = PromptEditPanel
+const audioEdit = AudioEditPanel
 const videoEdit = VideoEditPanel
 const videoTop = VideoTopConsole
 
@@ -108,7 +108,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'character',
     component: media,
-    editPanel: characterEdit,
+    editPanel: mediaImageEdit,
     topConsole: characterTop,
     fullscreenMaskClass: 'ff-character-fs-mask',
     quickAdd: { icon: 'user', order: 10, enabled: true },
@@ -121,7 +121,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'scene',
     component: media,
-    editPanel: sceneEdit,
+    editPanel: mediaImageEdit,
     topConsole: sceneTop,
     fullscreenMaskClass: 'ff-scene-fs-mask',
     quickAdd: { icon: 'building', order: 20, enabled: true },
@@ -159,7 +159,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'image',
     component: image,
-    editPanel: imageEdit,
+    editPanel: mediaImageEdit,
     topConsole: imageTop,
     fullscreenMaskClass: 'ff-image-fs-mask',
     quickAdd: { icon: 'imageFrame', order: 50, enabled: true },
@@ -172,7 +172,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'prop',
     component: image,
-    editPanel: imageEdit,
+    editPanel: mediaImageEdit,
     topConsole: imageTop,
     fullscreenMaskClass: 'ff-image-fs-mask',
     quickAdd: { icon: 'star', order: 52, enabled: true },
@@ -185,6 +185,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'text',
     component: text,
+    /** 与 script 共用 TextEditPanel */
     editPanel: textEdit,
     topConsole: textTop,
     fullscreenMaskClass: 'ff-text-fs-mask',
@@ -199,6 +200,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'script',
     component: text,
+    /** 与 text 共用 TextEditPanel（文本编辑栏） */
     editPanel: textEdit,
     topConsole: textTop,
     fullscreenMaskClass: 'ff-text-fs-mask',
@@ -268,7 +270,7 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'audio',
     component: media,
-    editPanel: promptEdit,
+    editPanel: audioEdit,
     topConsole: null,
     quickAdd: { icon: 'waveform', order: 70, enabled: true },
     inAddPanel: true,

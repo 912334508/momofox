@@ -10,7 +10,7 @@ import type {
   CanvasAssetGraphResponse,
   CanvasTargetHandle,
 } from '@/types/canvas'
-import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
+import { createEmptyNodeData, defaultSizeFor, isCanvasRefParamKind } from '@/types/canvas'
 import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry'
 import { runNode } from '@/canvas/engine'
 import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
@@ -213,7 +213,8 @@ export function useCanvasDocument() {
       .filter((e) => e.target === nodeId)
       .map<CanvasIncomingRef | null>((e) => {
         const src = nodes.value.find((n) => n.id === e.source)
-        if (!src) return null
+        // 资产分类 / 资产组仅作结构枢纽，不可作为 @ 引用参数
+        if (!src || !isCanvasRefParamKind(src.type)) return null
         return {
           edgeId: e.id,
           sourceId: src.id,

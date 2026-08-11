@@ -71,6 +71,29 @@
     "editBar": {
       "resize": "拖动调整编辑栏宽高"
     },
+    "refMention": {
+      "title": "引用素材",
+      "empty": "暂无素材",
+      "noMatch": "无匹配素材",
+      "searchPlaceholder": "搜索全部素材",
+      "searchAllHint": "已搜索全部来源 · {n} 条结果",
+      "scopes": {
+        "canvas": "当前画布",
+        "project": "当前项目",
+        "library": "资产库"
+      },
+      "categories": {
+        "character": "角色",
+        "scene": "场景",
+        "prop": "道具",
+        "other": "其他素材"
+      },
+      "media": {
+        "image": "图片",
+        "video": "视频",
+        "audio": "音频"
+      }
+    },
     "disconnectEdge": "取消关联",
     "zoomPercent": "{n}%",
     "zoomIn": "放大",
@@ -216,6 +239,26 @@
       "handleHint": "接入上游模块",
       "addContext": "添加上下文",
       "addDownstream": "引用该节点生成"
+    },
+    "models": {
+      "select": "模型",
+      "thinking": "深度思考",
+      "thinkingShort": "思考",
+      "thinkingOn": "深度思考已开启",
+      "descs": {
+        "default": "通用生成模型",
+        "agent": "多智能体协作，适合剧情与文本创作",
+        "pro": "高质量生成，细节与一致性出色",
+        "fast": "均衡速度与质量，适合快速迭代",
+        "lite": "轻量生成通道，成本更低",
+        "think": "原生深度推理，擅长复杂逻辑与长文",
+        "audioPro": "高品质音乐与音效生成，音色稳定",
+        "audioFast": "快速配乐草稿，适合试听迭代",
+        "audioSong": "歌曲生成，支持主歌副歌结构"
+      }
+    },
+    "audioConsole": {
+      "promptPlaceholder": "描述你想要的音乐风格、情绪、节奏与乐器，{'@'}引用素材"
     },
     "imageConsole": {
       "upload": "上传",
@@ -488,7 +531,52 @@
       "promptPlaceholder": "描述角色外貌、服装、姿态与气质，{'@'}引用素材",
       "add": "添加参考",
       "mention": "引用素材",
+      "refs": "参考参数",
+      "removeRef": "移除参考",
+      "refImage": "图{n}",
+      "refText": "Text",
+      "refScript": "剧本",
       "ratio": "画幅比例",
+      "ratioTitle": "比例",
+      "styleLibrary": "风格库",
+      "styleSearch": "搜索风格",
+      "styleCats": {
+        "all": "全部",
+        "live": "真人",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "stylePresets": {
+        "dali": "达利风格",
+        "stopMotion": "定格动画风格",
+        "inkBw": "黑白水墨风格",
+        "western3d": "3D西方卡通风格",
+        "render3dHd": "高清3D真实渲染风格",
+        "usComic": "美国漫画动画插画风格",
+        "retroPsych": "复古肌理迷幻插画风格",
+        "crayon": "儿童蜡笔手绘插画风格",
+        "manga2dBw": "黑白二维漫画动画风格",
+        "shonen2d": "高质量2D热血漫风格",
+        "otomo": "大友克洋风格",
+        "darkImpasto": "暗色调厚涂风格插画",
+        "tezuka": "手冢治虫时代卡通画风",
+        "shanghaiAnim": "上美画风",
+        "chineseMyth": "中国神话风格",
+        "portraitLive": "写实人像风格",
+        "cinematicLive": "电影质感人像",
+        "sculpt3d": "3D雕塑渲染风格"
+      },
+      "noStyles": "未找到匹配风格",
+      "modelSelect": "模型",
+      "modelDescs": {
+        "pro": "高质量角色生成，细节与一致性出色",
+        "fast": "均衡速度与质量，适合快速迭代",
+        "lite": "轻量生成通道，成本更低"
+      },
+      "clarity": "清晰度",
+      "ratios": {
+        "auto": "自动"
+      },
       "presets": "预设",
       "enhance": "增强提示词",
       "creditHint": "预计消耗积分",
@@ -784,16 +872,14 @@
     "mentionUploadLocal": "从本机上传",
     "refScopeLocal": "本集",
     "refScopeAll": "全部",
-    "toolAddTime": "添加时间",
-    "toolAddTimeDesc": "插入片段时长标签",
     "toolCameraMove": "运镜",
     "toolCameraMoveDesc": "插入运镜描述",
     "addSegment": "新增片段",
-    "segmentLabel": "片段 {index} · {duration}s",
+    "segmentLabel": "片段 {index}",
     "segmentTitle": "片段 {index}",
     "noSegments": "暂无分镜片段",
     "defaultScene": "未设定场景",
-    "defaultShot": "分镜1",
+    "defaultShot": "1-1",
     "listAria": "分镜片段列表",
     "editorPlaceholder": "输入分镜描述，引用角色 / 素材 / 场景…",
     "modePickTitle": "选择分镜方式",
@@ -807,7 +893,7 @@
     "loadFailed": "加载分镜失败",
     "retry": "重试",
     "backToModePick": "返回选择",
-    "editorHint": "键入 {'@'} 可快速调整镜头时长、引用资产",
+    "editorHint": "键入 {'@'} 可快速引用资产",
     "selectSegment": "请选择左侧片段",
     "generating": "正在提交生成…",
     "generated": "已生成，可在右侧预览播放"

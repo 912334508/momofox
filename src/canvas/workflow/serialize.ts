@@ -50,6 +50,7 @@ export function dataToConfig(type: CanvasNodeKind, data: CanvasNodeData): Workfl
     styleLabel: data.styleLabel,
     mediaUrl: data.mediaUrl,
     thumbUrl: data.thumbUrl,
+    deepThinking: data.deepThinking,
     categories: data.assetCategories,
     entities: data.assetEntities,
     activeCategoryId: data.activeAssetCategoryId,
@@ -81,6 +82,7 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         bodyText: config.bodyText,
         textStyle: config.textStyle,
         cardColor: config.cardColor,
+        deepThinking: config.deepThinking,
       }
     case 'script':
       return {
@@ -90,6 +92,7 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         textStyle: config.textStyle,
         cardColor: config.cardColor,
         scriptAssetStatus: config.assetStatus,
+        deepThinking: config.deepThinking,
       }
     case 'image':
       return {

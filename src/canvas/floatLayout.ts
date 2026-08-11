@@ -17,11 +17,14 @@ export const EDIT_BAR_MAX_H = 360
 
 /** 按 kind 覆盖默认编辑栏尺寸（图片栏更宽更高，对齐参考图） */
 const EDIT_BAR_KIND_DEFAULTS: Record<string, { width: number; height: number }> = {
-  image: { width: 580, height: 120 },
-  prop: { width: 580, height: 120 },
+  image: { width: 760, height: 112 },
+  prop: { width: 760, height: 112 },
   video: { width: 880, height: 128 },
   character: { width: 760, height: 112 },
   scene: { width: 760, height: 112 },
+  text: { width: 760, height: 112 },
+  script: { width: 760, height: 112 },
+  audio: { width: 760, height: 112 },
 }
 
 function defaultSizeForKind(kind: string) {

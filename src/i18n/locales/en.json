@@ -71,6 +71,29 @@
     "editBar": {
       "resize": "Drag to resize edit bar"
     },
+    "refMention": {
+      "title": "Reference assets",
+      "empty": "No assets yet",
+      "noMatch": "No matching assets",
+      "searchPlaceholder": "Search all assets",
+      "searchAllHint": "Searching all sources · {n} results",
+      "scopes": {
+        "canvas": "This canvas",
+        "project": "This project",
+        "library": "Asset library"
+      },
+      "categories": {
+        "character": "Characters",
+        "scene": "Scenes",
+        "prop": "Props",
+        "other": "Other"
+      },
+      "media": {
+        "image": "Images",
+        "video": "Videos",
+        "audio": "Audio"
+      }
+    },
     "disconnectEdge": "Disconnect",
     "zoomPercent": "{n}%",
     "zoomIn": "Zoom in",
@@ -216,6 +239,26 @@
       "handleHint": "Connect an upstream module",
       "addContext": "Add context",
       "addDownstream": "Generate from this node"
+    },
+    "models": {
+      "select": "Model",
+      "thinking": "Deep thinking",
+      "thinkingShort": "Think",
+      "thinkingOn": "Deep thinking on",
+      "descs": {
+        "default": "General-purpose generation model",
+        "agent": "Multi-agent orchestration for script and text",
+        "pro": "High quality with strong detail and consistency",
+        "fast": "Balanced speed and quality for quick iteration",
+        "lite": "Lightweight path with lower cost",
+        "think": "Native deep reasoning for complex logic and long form",
+        "audioPro": "High-quality music and SFX with stable tone",
+        "audioFast": "Fast ambient drafts for quick listening",
+        "audioSong": "Song generation with verse and chorus structure"
+      }
+    },
+    "audioConsole": {
+      "promptPlaceholder": "Describe mood, tempo, instruments and style; use {'@'} to reference assets"
     },
     "imageConsole": {
       "upload": "Upload",
@@ -488,6 +531,11 @@
       "promptPlaceholder": "Describe the character's appearance, outfit, pose and mood; use {'@'} to reference assets",
       "add": "Add reference",
       "mention": "Mention asset",
+      "refs": "Reference params",
+      "removeRef": "Remove reference",
+      "refImage": "Image {n}",
+      "refText": "Text",
+      "refScript": "Script",
       "ratio": "Aspect ratio",
       "presets": "Presets",
       "enhance": "Enhance prompt",
@@ -522,6 +570,46 @@
         "realistic": "Photorealistic",
         "anime": "Anime illustration",
         "cinematic": "Cinematic"
+      },
+      "ratioTitle": "Ratio",
+      "styleLibrary": "Style library",
+      "styleSearch": "Search styles",
+      "styleCats": {
+        "all": "All",
+        "live": "Live action",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "stylePresets": {
+        "dali": "Dali style",
+        "stopMotion": "Stop-motion style",
+        "inkBw": "B and W ink style",
+        "western3d": "3D western cartoon",
+        "render3dHd": "HD 3D realistic render",
+        "usComic": "American comic animation",
+        "retroPsych": "Retro psychedelic illustration",
+        "crayon": "Children crayon style",
+        "manga2dBw": "B and W 2D manga animation",
+        "shonen2d": "HQ 2D shonen manga",
+        "otomo": "Katsuhiro Otomo style",
+        "darkImpasto": "Dark impasto illustration",
+        "tezuka": "Tezuka-era cartoon style",
+        "shanghaiAnim": "Shanghai animation style",
+        "chineseMyth": "Chinese mythology style",
+        "portraitLive": "Photoreal portrait",
+        "cinematicLive": "Cinematic portrait",
+        "sculpt3d": "3D sculpt render"
+      },
+      "noStyles": "No matching styles",
+      "modelSelect": "Model",
+      "modelDescs": {
+        "pro": "High-quality character generation with strong detail and consistency",
+        "fast": "Balanced speed and quality for quick iteration",
+        "lite": "Lightweight path with lower cost"
+      },
+      "clarity": "Resolution",
+      "ratios": {
+        "auto": "Auto"
       }
     },
     "characterTools": {
@@ -784,16 +872,14 @@
     "mentionUploadLocal": "Upload from device",
     "refScopeLocal": "Episode",
     "refScopeAll": "All",
-    "toolAddTime": "Add duration",
-    "toolAddTimeDesc": "Insert a clip duration tag",
     "toolCameraMove": "Camera move",
     "toolCameraMoveDesc": "Insert camera-move description",
     "addSegment": "Add segment",
-    "segmentLabel": "Segment {index} · {duration}s",
+    "segmentLabel": "Segment {index}",
     "segmentTitle": "Segment {index}",
     "noSegments": "No segments yet",
     "defaultScene": "Scene not set",
-    "defaultShot": "Shot 1",
+    "defaultShot": "1-1",
     "listAria": "Storyboard segment list",
     "editorPlaceholder": "Enter shot description, mention characters / assets / scenes…",
     "modePickTitle": "Choose storyboard mode",
@@ -807,7 +893,7 @@
     "loadFailed": "Failed to load storyboard",
     "retry": "Retry",
     "backToModePick": "Back to modes",
-    "editorHint": "Type {'@'} to adjust duration or cite assets",
+    "editorHint": "Type {'@'} to cite assets",
     "selectSegment": "Select a segment on the left",
     "generating": "Submitting generation…",
     "generated": "Ready — play it in the preview panel"

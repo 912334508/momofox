@@ -103,6 +103,8 @@ export interface CanvasNodeData {
   refMode?: string
   /** 可选随机种子 */
   seed?: string
+  /** 深度思考（部分文本模型支持） */
+  deepThinking?: boolean
   mediaUrl?: string
   thumbUrl?: string
   bodyText?: string
@@ -166,6 +168,24 @@ export interface CanvasIncomingRef {
   prompt?: string
 }
 
+/**
+ * 结构/组织类节点：画布上可连边，但不能作为 @ 引用参数参与生成。
+ * 例如「资产分类」只是分组枢纽，下游资产本身才是可用参考。
+ */
+export const CANVAS_STRUCTURAL_NODE_KINDS: readonly CanvasNodeKind[] = [
+  'assetCategory',
+  'assetGroup',
+] as const
+
+export function isCanvasStructuralNodeKind(kind: CanvasNodeKind): boolean {
+  return (CANVAS_STRUCTURAL_NODE_KINDS as readonly string[]).includes(kind)
+}
+
+/** 是否可作为编辑栏 / 生成的上游引用参数 */
+export function isCanvasRefParamKind(kind: CanvasNodeKind): boolean {
+  return !isCanvasStructuralNodeKind(kind)
+}
+
 /** 文本节点允许作为参数接入的上游类型（已由 registry.refMenu 取代，保留兼容） */
 export const TEXT_PARAM_SOURCE_KINDS: readonly CanvasNodeKind[] = ['text', 'image', 'script'] as const
 
@@ -195,40 +215,108 @@ export interface CanvasDocument {
 export interface CanvasModelOption {
   id: string
   label: string
+  /** i18n：canvas.models.descs.{descKey} */
+  descKey?: string
+  vip?: boolean
+  /** 是否支持深度思考开关 */
+  supportsThinking?: boolean
 }
 
 export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> = {
   character: [
-    { id: 'char_default', label: 'PicCut AI Character' },
-    { id: 'seedream', label: 'Seedream 5.0 Pro' },
-    { id: 'anycook', label: 'AnyCook' },
+    { id: 'char_default', label: 'PicCut AI Character', descKey: 'pro', vip: true },
+    { id: 'seedream', label: 'Seedream 5.0 Pro', descKey: 'pro', vip: true },
+    { id: 'anycook', label: 'AnyCook', descKey: 'fast' },
   ],
-  scene: [{ id: 'anycook_scene', label: '小云雀 AnyCook' }],
-  director3d: [{ id: 'director3d_default', label: '3D Director' }],
+  scene: [{ id: 'anycook_scene', label: '小云雀 AnyCook', descKey: 'default' }],
+  director3d: [{ id: 'director3d_default', label: '3D Director', descKey: 'default' }],
   text: [
-    { id: 'filmflow_agent', label: 'PicCut AI Agent' },
-    { id: 'gemini_flash', label: 'Gemini Flash' },
+    {
+      id: 'filmflow_agent',
+      label: 'PicCut AI Agent',
+      descKey: 'agent',
+      vip: true,
+      supportsThinking: true,
+    },
+    {
+      id: 'claude_sonnet',
+      label: 'Claude Sonnet',
+      descKey: 'pro',
+      vip: true,
+      supportsThinking: true,
+    },
+    {
+      id: 'deepseek_r1',
+      label: 'DeepSeek R1',
+      descKey: 'think',
+      supportsThinking: true,
+    },
+    {
+      id: 'gemini_flash',
+      label: 'Gemini Flash',
+      descKey: 'fast',
+      supportsThinking: false,
+    },
   ],
   script: [
-    { id: 'filmflow_agent', label: 'PicCut AI Agent' },
-    { id: 'gemini_flash', label: 'Gemini Flash' },
+    {
+      id: 'filmflow_agent',
+      label: 'PicCut AI Agent',
+      descKey: 'agent',
+      vip: true,
+      supportsThinking: true,
+    },
+    {
+      id: 'claude_sonnet',
+      label: 'Claude Sonnet',
+      descKey: 'pro',
+      vip: true,
+      supportsThinking: true,
+    },
+    {
+      id: 'deepseek_r1',
+      label: 'DeepSeek R1',
+      descKey: 'think',
+      supportsThinking: true,
+    },
+    {
+      id: 'gemini_flash',
+      label: 'Gemini Flash',
+      descKey: 'fast',
+      supportsThinking: false,
+    },
   ],
   image: [
-    { id: 'seedream', label: 'Seedream 5.0 Pro' },
-    { id: 'anycook', label: 'AnyCook' },
+    { id: 'seedream', label: 'Seedream 5.0 Pro', descKey: 'pro', vip: true },
+    { id: 'anycook', label: 'AnyCook', descKey: 'fast' },
   ],
   prop: [
-    { id: 'seedream', label: 'Seedream 5.0 Pro' },
-    { id: 'anycook', label: 'AnyCook' },
+    { id: 'seedream', label: 'Seedream 5.0 Pro', descKey: 'pro', vip: true },
+    { id: 'anycook', label: 'AnyCook', descKey: 'fast' },
   ],
   video: [
-    { id: 'seedance_2_fast', label: '2.0 Fast VIP' },
-    { id: 'seedance_2', label: '2.0 VIP' },
-    { id: 'seedance_2_mini', label: '2.0 Mini' },
+    { id: 'seedance_2_fast', label: '2.0 Fast VIP', descKey: 'fast', vip: true },
+    { id: 'seedance_2', label: '2.0 VIP', descKey: 'pro', vip: true },
+    { id: 'seedance_2_mini', label: '2.0 Mini', descKey: 'lite' },
   ],
   audio: [
-    { id: 'mureka', label: 'Mureka' },
-    { id: 'music_gen', label: 'Music Gen' },
+    {
+      id: 'mureka',
+      label: 'Mureka',
+      descKey: 'audioPro',
+      vip: true,
+    },
+    {
+      id: 'music_gen',
+      label: 'Music Gen',
+      descKey: 'audioFast',
+    },
+    {
+      id: 'suno_v4',
+      label: 'Suno v4',
+      descKey: 'audioSong',
+      vip: true,
+    },
   ],
   assetGroup: [{ id: 'asset_group_default', label: 'Asset Group' }],
   assetCategory: [{ id: 'asset_category_default', label: 'Asset Category' }],
@@ -310,9 +398,22 @@ export function createEmptyNodeData(kind: CanvasNodeKind, title: string): Canvas
             ? '16:9'
           : undefined,
     duration: testVideo?.durationSec ?? (kind === 'video' ? 10 : undefined),
-    resolution: kind === 'video' ? '720P' : undefined,
+    resolution:
+      kind === 'video'
+        ? '720P'
+        : kind === 'character' || kind === 'scene' || kind === 'image' || kind === 'prop'
+          ? '2K'
+          : undefined,
     refMode: kind === 'video' ? 'full' : undefined,
-    styleLabel: kind === 'video' ? 'cyberpunk' : undefined,
+    deepThinking: kind === 'text' || kind === 'script' ? false : undefined,
+    styleLabel:
+      kind === 'video'
+        ? 'cyberpunk'
+        : kind === 'character'
+          ? 'tezuka'
+          : kind === 'scene' || kind === 'image' || kind === 'prop'
+            ? 'cinematicLive'
+            : undefined,
     mediaUrl: testVideo?.url,
     thumbUrl: testVideo?.poster,
     bodyText: kind === 'text' || kind === 'script' ? '' : undefined,

@@ -71,6 +71,29 @@
     "editBar": {
       "resize": "編集バーの幅・高さをドラッグで変更"
     },
+    "refMention": {
+      "title": "素材を参照",
+      "empty": "素材がありません",
+      "noMatch": "一致する素材がありません",
+      "searchPlaceholder": "すべての素材を検索",
+      "searchAllHint": "全ソースを検索中 · {n} 件",
+      "scopes": {
+        "canvas": "現在のキャンバス",
+        "project": "現在のプロジェクト",
+        "library": "素材ライブラリ"
+      },
+      "categories": {
+        "character": "キャラ",
+        "scene": "シーン",
+        "prop": "小道具",
+        "other": "その他"
+      },
+      "media": {
+        "image": "画像",
+        "video": "動画",
+        "audio": "音声"
+      }
+    },
     "disconnectEdge": "接続を解除",
     "zoomPercent": "{n}%",
     "zoomIn": "拡大",
@@ -216,6 +239,26 @@
       "handleHint": "上流モジュールを接続",
       "addContext": "コンテキストを追加",
       "addDownstream": "このノードを参照して生成"
+    },
+    "models": {
+      "select": "モデル",
+      "thinking": "深い思考",
+      "thinkingShort": "思考",
+      "thinkingOn": "深い思考オン",
+      "descs": {
+        "default": "汎用生成モデル",
+        "agent": "マルチエージェント連携。シナリオと文章向き",
+        "pro": "高品質。細部と一貫性に優れる",
+        "fast": "速度と品質のバランス。素早い反復向き",
+        "lite": "軽量生成。コストを抑えられる",
+        "think": "深い推論。複雑な論理と長文に強い",
+        "audioPro": "高品質な音楽とSE。音色が安定",
+        "audioFast": "試聴向きの高速BGMドラフト",
+        "audioSong": "歌詞付き楽曲生成。バース/サビ対応"
+      }
+    },
+    "audioConsole": {
+      "promptPlaceholder": "音楽の雰囲気、テンポ、楽器とスタイルを説明し、{'@'}で素材を参照"
     },
     "imageConsole": {
       "upload": "アップロード",
@@ -488,6 +531,11 @@
       "promptPlaceholder": "キャラクターの外見、衣装、ポーズ、雰囲気を説明し、{'@'}で素材を参照",
       "add": "参照を追加",
       "mention": "素材を参照",
+      "refs": "参照パラメータ",
+      "removeRef": "参照を削除",
+      "refImage": "図{n}",
+      "refText": "Text",
+      "refScript": "台本",
       "ratio": "アスペクト比",
       "presets": "プリセット",
       "enhance": "プロンプトを強化",
@@ -522,6 +570,46 @@
         "realistic": "写実的",
         "anime": "アニメイラスト",
         "cinematic": "映画的"
+      },
+      "ratioTitle": "比率",
+      "styleLibrary": "スタイル庫",
+      "styleSearch": "スタイルを検索",
+      "styleCats": {
+        "all": "すべて",
+        "live": "実写",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "stylePresets": {
+        "dali": "ダリ風",
+        "stopMotion": "ストップモーション風",
+        "inkBw": "白黒水墨風",
+        "western3d": "3D西洋カートゥーン",
+        "render3dHd": "高精細3Dリアルレンダー",
+        "usComic": "アメコミアニメ挿画風",
+        "retroPsych": "レトロサイケデリック挿画",
+        "crayon": "クレヨン手描き風",
+        "manga2dBw": "白黒2D漫画アニメ風",
+        "shonen2d": "高品質2D熱血マンガ風",
+        "otomo": "大友克洋風",
+        "darkImpasto": "暗色厚塗り挿画",
+        "tezuka": "手塚治虫時代カートゥーン",
+        "shanghaiAnim": "上美画風",
+        "chineseMyth": "中国神話風",
+        "portraitLive": "写実ポートレート",
+        "cinematicLive": "映画的ポートレート",
+        "sculpt3d": "3Dスカルプトレンダー"
+      },
+      "noStyles": "一致するスタイルがありません",
+      "modelSelect": "モデル",
+      "modelDescs": {
+        "pro": "高品質キャラ生成。細部と一貫性に優れる",
+        "fast": "速度と品質のバランス。素早い反復向き",
+        "lite": "軽量生成。コストを抑えられる"
+      },
+      "clarity": "解像度",
+      "ratios": {
+        "auto": "自動"
       }
     },
     "characterTools": {
@@ -784,16 +872,14 @@
     "mentionUploadLocal": "端末からアップロード",
     "refScopeLocal": "本集",
     "refScopeAll": "すべて",
-    "toolAddTime": "時間を追加",
-    "toolAddTimeDesc": "クリップ尺ラベルを挿入",
     "toolCameraMove": "カメラワーク",
     "toolCameraMoveDesc": "カメラワークの説明を挿入",
     "addSegment": "クリップを追加",
-    "segmentLabel": "クリップ {index} · {duration}s",
+    "segmentLabel": "クリップ {index}",
     "segmentTitle": "クリップ {index}",
     "noSegments": "クリップがありません",
     "defaultScene": "シーン未設定",
-    "defaultShot": "分鏡1",
+    "defaultShot": "1-1",
     "listAria": "ストーリーボード・クリップ一覧",
     "editorPlaceholder": "分鏡の説明を入力し、キャラ / 素材 / シーンを引用…",
     "modePickTitle": "分鏡の作り方を選ぶ",
@@ -807,7 +893,7 @@
     "loadFailed": "分鏡の読み込みに失敗しました",
     "retry": "再試行",
     "backToModePick": "選択に戻る",
-    "editorHint": "{'@'} で尺やアセットを素早く指定",
+    "editorHint": "{'@'} でアセットを素早く指定",
     "selectSegment": "左のクリップを選択してください",
     "generating": "生成を送信中…",
     "generated": "生成完了。右のプレビューで再生できます"

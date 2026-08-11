@@ -19,6 +19,7 @@ import {
   mediaToolNeedsImage,
 } from '@/canvas/sharedImageTools'
 import { useMediaConsoleTools } from '@/canvas/useMediaConsoleTools'
+import { canvasBranchTitle } from '@/canvas/branchTitle'
 import {
   CHARACTER_TOOL_RATIO,
   randomCharacterToolImage,
@@ -49,9 +50,15 @@ const portraitOpen = ref(false)
 const mediaUrl = computed(() => props.node.data.mediaUrl || props.node.data.thumbUrl || '')
 const hasMedia = computed(() => !!mediaUrl.value)
 const nodeId = computed(() => props.node.id)
+const sourceTitle = computed(() => props.node.data.title || '')
 const toolDialogOpen = computed(() => activeTool.value !== null)
 const fallbackRatio = computed(() => props.node.data.ratio || '9:16')
 const prompt = computed(() => props.node.data.prompt)
+
+/** 下游角色结果：`张三-角色三视图` */
+function branchTitle(toolLabel: string) {
+  return canvasBranchTitle(sourceTitle.value, toolLabel)
+}
 
 const {
   panoramaOpen,
@@ -80,6 +87,7 @@ const {
   resultKind: 'character',
   fallbackRatio,
   prompt,
+  sourceTitle,
 })
 
 /** 主栏：角色专属 + 打光 / 镜头 / 超分；裁剪、旋转进「更多」 */
@@ -166,8 +174,9 @@ function onToolGenerate(payload: { model: string }) {
   const tool = activeTool.value
   if (!tool || !hasMedia.value) return
   const url = randomCharacterToolImage(tool, mediaUrl.value)
+  const toolLabel = t(`canvas.characterTools.${tool}.resultTitle`)
   bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
-    title: t(`canvas.characterTools.${tool}.resultTitle`),
+    title: branchTitle(toolLabel),
     mediaUrl: url,
     thumbUrl: url,
     ratio: CHARACTER_TOOL_RATIO[tool],
@@ -185,8 +194,9 @@ function onMakeupGenerate(payload: MakeupGeneratePayload) {
     payload.custom
       ? t('canvas.characterMakeup.custom')
       : t(`canvas.characterMakeup.styles.${payload.styleNameKey}`)
+  const toolLabel = `${t('canvas.characterMakeup.resultTitle')}·${styleTitle}`
   bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
-    title: `${t('canvas.characterMakeup.resultTitle')} · ${styleTitle}`,
+    title: branchTitle(toolLabel),
     mediaUrl: url,
     thumbUrl: url,
     ratio: '9:16',
@@ -202,8 +212,9 @@ function onPortraitGenerate(payload: PortraitGeneratePayload) {
   console.log('[canvas portrait]', payload)
   const url = randomPortraitResultImage(mediaUrl.value)
   const presetTitle = t(`canvas.characterPortrait.presets.${payload.presetId}.title`)
+  const toolLabel = `${t('canvas.characterPortrait.resultTitle')}·${presetTitle}`
   bridge?.addPortNode?.(props.node.id, 'out', 'character', undefined, {
-    title: `${t('canvas.characterPortrait.resultTitle')} · ${presetTitle}`,
+    title: branchTitle(toolLabel),
     mediaUrl: url,
     thumbUrl: url,
     ratio: '9:16',

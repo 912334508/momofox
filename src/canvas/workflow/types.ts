@@ -36,6 +36,7 @@ export interface TextNodeConfig extends NodeConfigBase {
   bodyText: string
   textStyle: CanvasTextStyle
   cardColor?: string
+  deepThinking?: boolean
 }
 
 /** 剧本节点：字段与文本一致，kind 区分 */
@@ -46,6 +47,7 @@ export interface ScriptNodeConfig extends NodeConfigBase {
   textStyle: CanvasTextStyle
   cardColor?: string
   assetStatus: CanvasScriptAssetStatus
+  deepThinking?: boolean
 }
 
 export interface ImageNodeConfig extends NodeConfigBase {

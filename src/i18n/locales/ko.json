@@ -71,6 +71,29 @@
     "editBar": {
       "resize": "편집 바 너비·높이를 드래그하여 조절"
     },
+    "refMention": {
+      "title": "소재 참조",
+      "empty": "소재 없음",
+      "noMatch": "일치하는 소재 없음",
+      "searchPlaceholder": "전체 소재 검색",
+      "searchAllHint": "전체 소스 검색 · {n}개",
+      "scopes": {
+        "canvas": "현재 캔버스",
+        "project": "현재 프로젝트",
+        "library": "자산 라이브러리"
+      },
+      "categories": {
+        "character": "캐릭터",
+        "scene": "장면",
+        "prop": "소품",
+        "other": "기타 소재"
+      },
+      "media": {
+        "image": "이미지",
+        "video": "비디오",
+        "audio": "오디오"
+      }
+    },
     "disconnectEdge": "연결 해제",
     "zoomPercent": "{n}%",
     "zoomIn": "확대",
@@ -216,6 +239,26 @@
       "handleHint": "업스트림 모듈 연결",
       "addContext": "컨텍스트 추가",
       "addDownstream": "이 노드를 참조하여 생성"
+    },
+    "models": {
+      "select": "모델",
+      "thinking": "심층 사고",
+      "thinkingShort": "사고",
+      "thinkingOn": "심층 사고 켜짐",
+      "descs": {
+        "default": "범용 생성 모델",
+        "agent": "멀티 에이전트 협업, 시나리오와 텍스트에 적합",
+        "pro": "고품질 생성, 디테일과 일관성 우수",
+        "fast": "속도와 품질의 균형, 빠른 반복에 적합",
+        "lite": "경량 생성 경로, 비용 절감",
+        "think": "심층 추론, 복잡한 논리와 장문에 강함",
+        "audioPro": "고품질 음악·효과음, 음색 안정",
+        "audioFast": "빠른 시청용 배경 음악 초안",
+        "audioSong": "곡 생성, 절/후렴 구조 지원"
+      }
+    },
+    "audioConsole": {
+      "promptPlaceholder": "분위기, 템포, 악기와 스타일을 설명하고 {'@'}로 소재를 참조하세요"
     },
     "imageConsole": {
       "upload": "업로드",
@@ -488,6 +531,11 @@
       "promptPlaceholder": "캐릭터의 외모, 의상, 포즈와 분위기를 설명하고 {'@'}로 소재를 참조하세요",
       "add": "참조 추가",
       "mention": "소재 참조",
+      "refs": "참조 매개변수",
+      "removeRef": "참조 제거",
+      "refImage": "이미지 {n}",
+      "refText": "Text",
+      "refScript": "대본",
       "ratio": "화면 비율",
       "presets": "프리셋",
       "enhance": "프롬프트 향상",
@@ -522,6 +570,46 @@
         "realistic": "실사 사진",
         "anime": "애니메이션 일러스트",
         "cinematic": "시네마틱"
+      },
+      "ratioTitle": "비율",
+      "styleLibrary": "스타일 라이브러리",
+      "styleSearch": "스타일 검색",
+      "styleCats": {
+        "all": "전체",
+        "live": "실사",
+        "2d": "2D",
+        "3d": "3D"
+      },
+      "stylePresets": {
+        "dali": "달리 스타일",
+        "stopMotion": "스톱모션 스타일",
+        "inkBw": "흑백 수묵 스타일",
+        "western3d": "3D 서양 카툰",
+        "render3dHd": "고화질 3D 실사 렌더",
+        "usComic": "미국 만화 애니메이션 일러스트",
+        "retroPsych": "레트로 사이키델릭 일러스트",
+        "crayon": "아동 크레용 손그림",
+        "manga2dBw": "흑백 2D 만화 애니",
+        "shonen2d": "고품질 2D 열혈 만화",
+        "otomo": "오토모 가츠히로 스타일",
+        "darkImpasto": "어두운 임파스토 일러스트",
+        "tezuka": "테즈카 시대 카툰",
+        "shanghaiAnim": "상미 화풍",
+        "chineseMyth": "중국 신화 스타일",
+        "portraitLive": "실사 인물",
+        "cinematicLive": "시네마틱 인물",
+        "sculpt3d": "3D 스컬프 렌더"
+      },
+      "noStyles": "일치하는 스타일 없음",
+      "modelSelect": "모델",
+      "modelDescs": {
+        "pro": "고품질 캐릭터 생성, 디테일과 일관성 우수",
+        "fast": "속도와 품질의 균형, 빠른 반복에 적합",
+        "lite": "경량 생성 경로, 비용 절감"
+      },
+      "clarity": "해상도",
+      "ratios": {
+        "auto": "자동"
       }
     },
     "characterTools": {
@@ -784,16 +872,14 @@
     "mentionUploadLocal": "기기에서 업로드",
     "refScopeLocal": "본 편",
     "refScopeAll": "전체",
-    "toolAddTime": "시간 추가",
-    "toolAddTimeDesc": "클립 길이 태그 삽입",
     "toolCameraMove": "카메라 무브",
     "toolCameraMoveDesc": "카메라 무브 설명 삽입",
     "addSegment": "클립 추가",
-    "segmentLabel": "클립 {index} · {duration}s",
+    "segmentLabel": "클립 {index}",
     "segmentTitle": "클립 {index}",
     "noSegments": "클립이 없습니다",
     "defaultScene": "장면 미설정",
-    "defaultShot": "분경1",
+    "defaultShot": "1-1",
     "listAria": "스토리보드 클립 목록",
     "editorPlaceholder": "분경 설명을 입력하고 캐릭터 / 소재 / 장면을 인용…",
     "modePickTitle": "분경 방식 선택",
@@ -807,7 +893,7 @@
     "loadFailed": "분경을 불러오지 못했습니다",
     "retry": "다시 시도",
     "backToModePick": "선택으로 돌아가기",
-    "editorHint": "{'@'} 입력으로 길이 조절·에셋 인용",
+    "editorHint": "{'@'} 입력으로 에셋 인용",
     "selectSegment": "왼쪽에서 클립을 선택하세요",
     "generating": "생성 요청 중…",
     "generated": "생성 완료 — 오른쪽 미리보기에서 재생"
