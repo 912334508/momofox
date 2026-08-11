@@ -35,8 +35,9 @@ export const storyboardService = {
         role: a.role ?? 'asset',
         mediaType: a.mediaType ?? 'image',
       })),
-      shots: (s.shots ?? []).map((sh) => ({
+      shots: (s.shots ?? []).map((sh, j) => ({
         ...sh,
+        label: `${s.index}-${j + 1}`,
         content: (sh.content ?? []).map((c) => ({ ...c })),
       })),
     }))

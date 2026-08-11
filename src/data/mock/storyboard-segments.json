@@ -30,7 +30,7 @@
       "shots": [
         {
           "id": "sh_01_1",
-          "label": "分镜1",
+          "label": "1-1",
           "duration": 4,
           "camera": "大远景，固定机位，平视拍摄。",
           "content": [
@@ -42,11 +42,14 @@
         },
         {
           "id": "sh_01_2",
-          "label": "分镜2",
+          "label": "1-2",
           "duration": 5,
           "camera": "中景，手持跟拍，从侧后方拍摄。",
           "content": [
-            { "type": "text", "text": "" },
+            {
+              "type": "text",
+              "text": ""
+            },
             {
               "type": "asset",
               "label": "萧寒·寻仇剑客期·基础形象",
@@ -91,18 +94,28 @@
       "shots": [
         {
           "id": "sh_02_1",
-          "label": "分镜1",
+          "label": "2-1",
           "duration": 4,
           "camera": "快切蒙太奇，暗红影调。",
           "content": [
-            { "type": "text", "text": "火海吞噬院落，" },
+            {
+              "type": "text",
+              "text": "火海吞噬院落，"
+            },
             {
               "type": "asset",
               "label": "萧寒·师门学艺期",
               "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
             },
-            { "type": "text", "text": "与" },
-            { "type": "asset", "label": "师父·临终托孤期", "thumb": null },
+            {
+              "type": "text",
+              "text": "与"
+            },
+            {
+              "type": "asset",
+              "label": "师父·临终托孤期",
+              "thumb": null
+            },
             {
               "type": "text",
               "text": "闪回交错，剑光与火光撕开夜色。画面中所有角色全程不说话。"
@@ -111,11 +124,14 @@
         },
         {
           "id": "sh_02_2",
-          "label": "分镜2",
+          "label": "2-2",
           "duration": 5,
           "camera": "近景，平视机位。",
           "content": [
-            { "type": "text", "text": "雨夜古道，" },
+            {
+              "type": "text",
+              "text": "雨夜古道，"
+            },
             {
               "type": "asset",
               "label": "萧寒·寻仇剑客期",
@@ -148,11 +164,14 @@
       "shots": [
         {
           "id": "sh_03_1",
-          "label": "分镜1",
+          "label": "3-1",
           "duration": 5,
           "camera": "大远景，缓慢推镜。",
           "content": [
-            { "type": "text", "text": "荒野雨夜，客栈孤灯如豆。" },
+            {
+              "type": "text",
+              "text": "荒野雨夜，客栈孤灯如豆。"
+            },
             {
               "type": "asset",
               "label": "萧寒·寻仇剑客期·基础形象",
@@ -166,7 +185,7 @@
         },
         {
           "id": "sh_03_2",
-          "label": "分镜2",
+          "label": "3-2",
           "duration": 4,
           "camera": "近景，固定机位。",
           "content": [
@@ -203,26 +222,35 @@
       "shots": [
         {
           "id": "sh_04_1",
-          "label": "分镜1",
+          "label": "4-1",
           "duration": 6,
           "camera": "全景，环绕运镜。",
           "content": [
-            { "type": "text", "text": "大堂狼藉，" },
+            {
+              "type": "text",
+              "text": "大堂狼藉，"
+            },
             {
               "type": "asset",
               "label": "沈清歌·初涉江湖·行医期·基础形象",
               "thumb": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80"
             },
-            { "type": "text", "text": "被刺客围住，风雨灌入破门。画面中所有角色全程不说话。" }
+            {
+              "type": "text",
+              "text": "被刺客围住，风雨灌入破门。画面中所有角色全程不说话。"
+            }
           ]
         },
         {
           "id": "sh_04_2",
-          "label": "分镜2",
+          "label": "4-2",
           "duration": 5,
           "camera": "中近景，快切。",
           "content": [
-            { "type": "text", "text": "刺客举刀逼近，沈清歌踉跄后退，低喝：「别过来——」刀锋破空。" }
+            {
+              "type": "text",
+              "text": "刺客举刀逼近，沈清歌踉跄后退，低喝：「别过来——」刀锋破空。"
+            }
           ]
         }
       ]
@@ -252,22 +280,28 @@
       "shots": [
         {
           "id": "sh_05_1",
-          "label": "分镜1",
+          "label": "5-1",
           "duration": 4,
           "camera": "低角度广角，慢动作。",
           "content": [
-            { "type": "text", "text": "木门被撞碎，" },
+            {
+              "type": "text",
+              "text": "木门被撞碎，"
+            },
             {
               "type": "asset",
               "label": "萧寒·寻仇剑客期·基础形象",
               "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
             },
-            { "type": "text", "text": "逆光入场，雨水甩进镜头。画面中所有角色全程不说话。" }
+            {
+              "type": "text",
+              "text": "逆光入场，雨水甩进镜头。画面中所有角色全程不说话。"
+            }
           ]
         },
         {
           "id": "sh_05_2",
-          "label": "分镜2",
+          "label": "5-2",
           "duration": 5,
           "camera": "动作快切。",
           "content": [
@@ -304,17 +338,23 @@
       "shots": [
         {
           "id": "sh_06_1",
-          "label": "分镜1",
+          "label": "6-1",
           "duration": 5,
           "camera": "中景，固定机位。",
           "content": [
-            { "type": "text", "text": "大堂骤静，地上三具刺客尸体。" },
+            {
+              "type": "text",
+              "text": "大堂骤静，地上三具刺客尸体。"
+            },
             {
               "type": "asset",
               "label": "萧寒·寻仇剑客期·基础形象",
               "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
             },
-            { "type": "text", "text": "收剑，背对" },
+            {
+              "type": "text",
+              "text": "收剑，背对"
+            },
             {
               "type": "asset",
               "label": "沈清歌·初涉江湖·行医期·基础形象",
@@ -328,7 +368,7 @@
         },
         {
           "id": "sh_06_2",
-          "label": "分镜2",
+          "label": "6-2",
           "duration": 7,
           "camera": "双人中景，过肩镜头。",
           "content": [
@@ -371,7 +411,7 @@
       "shots": [
         {
           "id": "sh_07_1",
-          "label": "分镜1",
+          "label": "7-1",
           "duration": 4,
           "camera": "近景，平视机位。",
           "content": [
@@ -388,7 +428,7 @@
         },
         {
           "id": "sh_07_2",
-          "label": "分镜2",
+          "label": "7-2",
           "duration": 5,
           "camera": "中近景，缓慢推进。",
           "content": [
@@ -436,7 +476,7 @@
       "shots": [
         {
           "id": "sh_08_1",
-          "label": "分镜1",
+          "label": "8-1",
           "duration": 4,
           "camera": "近景，低角度拍摄。",
           "content": [
@@ -453,7 +493,7 @@
         },
         {
           "id": "sh_08_2",
-          "label": "分镜2",
+          "label": "8-2",
           "duration": 6,
           "camera": "面部特写，平视机位。",
           "content": [
@@ -495,7 +535,7 @@
       "shots": [
         {
           "id": "sh_09_1",
-          "label": "分镜1",
+          "label": "9-1",
           "duration": 4,
           "camera": "极近景。",
           "content": [
@@ -512,7 +552,7 @@
         },
         {
           "id": "sh_09_2",
-          "label": "分镜2",
+          "label": "9-2",
           "duration": 5,
           "camera": "中景，缓慢推进。",
           "content": [

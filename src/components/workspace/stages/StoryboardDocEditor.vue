@@ -33,18 +33,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const DURATION_PRESETS = [2, 5, 10]
-
 const docRef = ref<HTMLElement | null>(null)
-const durationOpenId = ref<string | null>(null)
-const customDuration = ref('6')
 const mentionOpen = ref(false)
 const mentionQuery = ref('')
 const mentionIndex = ref(0)
 const previewId = ref<string | null>(null)
-const durationAnchor = ref<HTMLElement | null>(null)
 const syncing = ref(false)
-const popPos = ref({ top: 0, left: 0 })
 const mentionPos = ref({ top: 0, left: 0 })
 const mentionTab = ref<MentionTab>('assets')
 const refScope = ref<RefScope>('local')
@@ -128,13 +122,6 @@ watch(
   },
 )
 
-const durationPopStyle = computed(
-  (): CSSProperties => ({
-    top: `${popPos.value.top}px`,
-    left: `${popPos.value.left}px`,
-  }),
-)
-
 const mentionPopStyle = computed(
   (): CSSProperties => ({
     top: `${mentionPos.value.top}px`,
@@ -145,12 +132,16 @@ const mentionPopStyle = computed(
 watch(
   () => props.segment.id,
   async () => {
-    durationOpenId.value = null
     mentionOpen.value = false
     await nextTick()
     renderDoc()
   },
 )
+
+/** 镜头编号：片段号-镜号，如 1-2 */
+function shotIndexLabel(shotIndex: number) {
+  return `${props.segment.index}-${shotIndex}`
+}
 
 onMounted(() => {
   renderDoc()
@@ -163,11 +154,6 @@ onUnmounted(() => {
 
 function onDocClick(e: MouseEvent) {
   const t = e.target as Node
-  if (durationOpenId.value) {
-    const pop = document.querySelector('.sb-duration-pop-fixed')
-    if (durationAnchor.value?.contains(t) || pop?.contains(t)) return
-    durationOpenId.value = null
-  }
   if (mentionOpen.value) {
     const pop = document.querySelector('.sb-mention-pop-fixed')
     const el = e.target as HTMLElement | null
@@ -238,8 +224,6 @@ function serializeNode(root: HTMLElement): StoryboardContentPart[] {
       return
     }
     if (
-      node.classList.contains('sb-duration-wrap') ||
-      node.classList.contains('sb-duration') ||
       node.classList.contains('sb-doc-shot-head')
     ) {
       return
@@ -268,26 +252,6 @@ function shotBodyParts(shot: StoryboardShot): StoryboardContentPart[] {
     }
   }
   return parts
-}
-
-function createDurationWidget(shot: StoryboardShot) {
-  const durWrap = document.createElement('span')
-  durWrap.className = 'sb-duration-wrap'
-  durWrap.contentEditable = 'false'
-  durWrap.dataset.shotId = shot.id
-
-  const durBtn = document.createElement('button')
-  durBtn.type = 'button'
-  durBtn.className = 'sb-duration'
-  durBtn.dataset.shotId = shot.id
-  durBtn.innerHTML = `<span class="sb-duration-ico">▣</span><span class="sb-duration-val">${shot.duration}s</span><span class="sb-duration-caret">▾</span>`
-  durBtn.addEventListener('click', (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    openDuration(shot.id, durWrap)
-  })
-  durWrap.appendChild(durBtn)
-  return durWrap
 }
 
 /** 新建空白片段：无场景设定、仅单镜时用自由输入模式 */
@@ -339,18 +303,17 @@ function renderDoc() {
   )
   el.appendChild(preamble)
 
-  for (const shot of props.segment.shots) {
+  for (let i = 0; i < props.segment.shots.length; i++) {
+    const shot = props.segment.shots[i]
     const block = document.createElement('div')
     block.className = 'sb-doc-shot'
     block.dataset.shotId = shot.id
 
-    // 标签可编辑；仅时长按钮不可编辑
     const label = document.createElement('span')
     label.className = 'sb-doc-shot-label'
-    label.textContent = shot.label
+    label.contentEditable = 'false'
+    label.textContent = shotIndexLabel(i + 1)
     block.appendChild(label)
-    block.appendChild(document.createTextNode(' '))
-    block.appendChild(createDurationWidget(shot))
     block.appendChild(document.createTextNode('：'))
 
     const body = document.createElement('span')
@@ -364,60 +327,6 @@ function renderDoc() {
   requestAnimationFrame(() => {
     syncing.value = false
   })
-}
-
-function openDuration(shotId: string, anchor: HTMLElement) {
-  mentionOpen.value = false
-  durationAnchor.value = anchor
-  const rect = anchor.getBoundingClientRect()
-  popPos.value = { top: rect.bottom + 6, left: rect.left }
-  customDuration.value = String(
-    props.segment.shots.find((s) => s.id === shotId)?.duration ?? 6,
-  )
-  durationOpenId.value = durationOpenId.value === shotId ? null : shotId
-}
-
-function applyDuration(sec: number) {
-  const id = durationOpenId.value
-  if (!id) return
-  durationOpenId.value = null
-  const shots = props.segment.shots.map((s) =>
-    s.id === id ? { ...s, duration: sec, camera: undefined } : { ...s, camera: undefined },
-  )
-  // re-serialize from DOM so we don't lose edits
-  const el = docRef.value
-  if (el) {
-    el.querySelectorAll<HTMLElement>('.sb-doc-shot').forEach((block) => {
-      const sid = block.dataset.shotId
-      if (!sid) return
-      const idx = shots.findIndex((s) => s.id === sid)
-      if (idx < 0) return
-      const labelEl = block.querySelector('.sb-doc-shot-label')
-      const body = block.querySelector<HTMLElement>('.sb-doc-shot-body')
-      const label = labelEl?.textContent?.trim()
-      shots[idx] = {
-        ...shots[idx],
-        label: label || shots[idx].label,
-        content: body ? serializeNode(body) : shots[idx].content,
-      }
-    })
-  }
-  emitSegment(shots)
-  nextTick(() => {
-    const btn = docRef.value?.querySelector(
-      `.sb-duration[data-shot-id="${id}"] .sb-duration-val`,
-    )
-    if (btn) btn.textContent = `${sec}s`
-  })
-}
-
-function pickPreset(sec: number) {
-  applyDuration(sec)
-}
-
-function confirmCustom() {
-  const n = Math.max(1, Math.min(60, Number.parseInt(customDuration.value, 10) || 1))
-  applyDuration(n)
 }
 
 function mapMentionKind(kind: string): StoryboardAssetRef['kind'] {
@@ -473,8 +382,9 @@ function collectCitedAssets(shots: StoryboardShot[]): StoryboardAssetRef[] {
 }
 
 function emitSegment(shots: StoryboardShot[], sceneLabel?: string, sceneThumb?: string | null) {
-  const nextShots = shots.map((s) => ({
+  const nextShots = shots.map((s, i) => ({
     ...s,
+    label: shotIndexLabel(i + 1),
     content: s.content.map((c) => ({ ...c })),
     camera: undefined,
   }))
@@ -499,7 +409,7 @@ function emitSegment(shots: StoryboardShot[], sceneLabel?: string, sceneThumb?: 
     sceneThumb: sceneThumb !== undefined ? sceneThumb : props.segment.sceneThumb,
     shots: nextShots,
     assets,
-    duration: nextShots.reduce((sum, s) => sum + s.duration, 0),
+    duration: nextShots.reduce((sum, s) => sum + (s.duration || 0), 0) || props.segment.duration,
   })
 }
 
@@ -525,20 +435,25 @@ function serializeDoc() {
     }
   })
 
-  el.querySelectorAll<HTMLElement>('.sb-doc-shot').forEach((block) => {
+  el.querySelectorAll<HTMLElement>('.sb-doc-shot').forEach((block, i) => {
     const id = block.dataset.shotId
     if (!id || !shotMap.has(id)) return
-    const labelEl = block.querySelector('.sb-doc-shot-label')
     const body = block.querySelector<HTMLElement>('.sb-doc-shot-body')
     const shot = shotMap.get(id)!
-    const label = labelEl?.textContent?.trim()
-    if (label) shot.label = label
+    shot.label = shotIndexLabel(i + 1)
     shot.content = body ? serializeNode(body) : [{ type: 'text', text: '' }]
     shot.camera = undefined
     shotMap.set(id, shot)
   })
 
-  emitSegment([...shotMap.values()], sceneLabel, sceneThumb)
+  const ordered = Array.from(docRef.value?.querySelectorAll<HTMLElement>('.sb-doc-shot') ?? [])
+    .map((block) => {
+      const id = block.dataset.shotId
+      return id ? shotMap.get(id) : undefined
+    })
+    .filter((s): s is StoryboardShot => !!s)
+
+  emitSegment(ordered.length ? ordered : [...shotMap.values()], sceneLabel, sceneThumb)
 }
 
 function onEditorInput() {
@@ -722,40 +637,6 @@ defineExpose({ focusDoc })
 
     <Teleport to="body">
       <div
-        v-if="durationOpenId"
-        class="sb-duration-pop sb-duration-pop-fixed"
-        :style="durationPopStyle"
-        @mousedown.prevent
-        @click.stop
-      >
-        <button
-          v-for="sec in DURATION_PRESETS"
-          :key="sec"
-          type="button"
-          class="sb-duration-opt"
-          @click="pickPreset(sec)"
-        >
-          <span class="sb-duration-dot" />
-          {{ sec }}s
-        </button>
-        <div class="sb-duration-custom">
-          <input
-            v-model="customDuration"
-            type="number"
-            min="1"
-            max="60"
-            @keydown.enter.prevent="confirmCustom"
-          />
-          <span>s</span>
-          <button type="button" class="sb-duration-ok" title="确认" @click="confirmCustom">
-            <NavIcon name="check" />
-          </button>
-        </div>
-      </div>
-    </Teleport>
-
-    <Teleport to="body">
-      <div
         v-if="mentionOpen"
         class="sb-mention-pop sb-mention-pop-fixed"
         :style="mentionPopStyle"
@@ -828,13 +709,6 @@ defineExpose({ focusDoc })
           </template>
 
           <div v-else-if="mentionTab === 'tools'" class="sb-mention-tools">
-            <button type="button" class="sb-mention-tool" disabled>
-              <span class="sb-mention-tool-ico">⏱</span>
-              <span>
-                <strong>{{ t('storyboard.toolAddTime') }}</strong>
-                <small>{{ t('storyboard.toolAddTimeDesc') }}</small>
-              </span>
-            </button>
             <button type="button" class="sb-mention-tool" disabled>
               <span class="sb-mention-tool-ico">◎</span>
               <span>

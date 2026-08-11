@@ -286,6 +286,10 @@ function reindexSegments(list: StoryboardSegment[]) {
   list.forEach((s, i) => {
     s.index = i + 1
     s.title = t('storyboard.segmentTitle', { index: padIndex(i + 1) })
+    s.shots = s.shots.map((sh, j) => ({
+      ...sh,
+      label: `${i + 1}-${j + 1}`,
+    }))
   })
 }
 
@@ -305,7 +309,7 @@ function insertSegment(atIndex: number) {
     shots: [
       {
         id: `sh_${stamp}_1`,
-        label: t('storyboard.defaultShot'),
+        label: '1-1',
         duration: 10,
         content: [{ type: 'text', text: '' }],
       },
@@ -408,7 +412,7 @@ function onGenerate() {
                 </div>
               </div>
               <span class="sb-list-label">
-                {{ t('storyboard.segmentLabel', { index: padIndex(seg.index), duration: seg.duration }) }}
+                {{ t('storyboard.segmentLabel', { index: padIndex(seg.index) }) }}
               </span>
             </button>
           </template>
