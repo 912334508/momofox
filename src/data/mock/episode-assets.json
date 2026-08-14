@@ -1,5 +1,5 @@
 {
-  "title": "血月暗器 · 资产",
+  "title": "剑断相思 · 第 1 集资产",
   "characters": [
     {
       "id": "char_xiaohan",
@@ -8,39 +8,40 @@
       "cover": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
       "badge": "主角",
       "lookCount": 2,
-      "pendingCount": 1
-    },
-    {
-      "id": "char_master",
-      "name": "师父",
-      "category": "character",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "pendingCount": 0
     },
     {
       "id": "char_shen",
       "name": "沈清歌",
       "category": "character",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
+      "badge": "主角",
+      "lookCount": 2,
+      "pendingCount": 0
+    },
+    {
+      "id": "char_master",
+      "name": "青云掌门",
+      "category": "character",
+      "cover": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "char_assassin_a",
       "name": "刺客甲",
       "category": "character",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "char_assassin_lead",
       "name": "刺客头领",
       "category": "character",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     }
   ],
   "scenes": [
@@ -50,40 +51,40 @@
       "category": "scene",
       "cover": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80",
       "badge": "主场景",
-      "lookCount": 1,
-      "pendingCount": 1
+      "lookCount": 2,
+      "pendingCount": 0
     },
     {
       "id": "sc_inn_room",
       "name": "客栈客房",
       "category": "scene",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "sc_inn_window",
       "name": "客栈窗边",
       "category": "scene",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1478760329108-5c3b0fd9d55b?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "sc_flashback",
       "name": "闪回 · 满地死尸",
       "category": "scene",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "sc_cliff",
-      "name": "断魂崖（提及）",
+      "name": "断魂崖",
       "category": "scene",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     }
   ],
   "props": [
@@ -91,34 +92,34 @@
       "id": "prop_blood_moon",
       "name": "血月暗器",
       "category": "prop",
-      "cover": null,
+      "cover": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=600&q=80",
       "badge": "关键钥",
-      "lookCount": 0,
-      "pendingCount": 1
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "prop_sword",
-      "name": "长剑",
+      "name": "青云长剑",
       "category": "prop",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1599751449128-08e77a76abfa?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "prop_dagger",
-      "name": "匕首",
+      "name": "刺客匕首",
       "category": "prop",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     },
     {
       "id": "prop_rope",
       "name": "粗绳",
       "category": "prop",
-      "cover": null,
-      "lookCount": 0,
-      "pendingCount": 1
+      "cover": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+      "lookCount": 1,
+      "pendingCount": 0
     }
   ],
   "images": [
@@ -131,10 +132,44 @@
       "lookCount": 1,
       "pendingCount": 0,
       "mediaType": "image",
-      "src": null
+      "src": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "r_mood_2",
+      "name": "客栈灯火参考",
+      "category": "image",
+      "cover": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=80",
+      "badge": "图片",
+      "lookCount": 1,
+      "pendingCount": 0,
+      "mediaType": "image",
+      "src": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80"
     }
   ],
-  "audios": [],
+  "audios": [
+    {
+      "id": "r_aud_rain",
+      "name": "雨夜环境音",
+      "category": "audio",
+      "cover": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80",
+      "badge": "音频",
+      "lookCount": 1,
+      "pendingCount": 0,
+      "mediaType": "audio",
+      "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    },
+    {
+      "id": "r_aud_inn",
+      "name": "客栈人声底噪",
+      "category": "audio",
+      "cover": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80",
+      "badge": "音频",
+      "lookCount": 1,
+      "pendingCount": 0,
+      "mediaType": "audio",
+      "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+    }
+  ],
   "videos": [
     {
       "id": "r_vid_1",
@@ -146,6 +181,17 @@
       "pendingCount": 0,
       "mediaType": "video",
       "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+    },
+    {
+      "id": "r_vid_2",
+      "name": "雨夜空镜",
+      "category": "video",
+      "cover": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80",
+      "badge": "视频",
+      "lookCount": 1,
+      "pendingCount": 0,
+      "mediaType": "video",
+      "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
     }
   ]
 }

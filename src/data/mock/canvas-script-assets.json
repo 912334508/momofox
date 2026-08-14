@@ -1,5 +1,5 @@
 {
-  "jobId": "mock-script-assets-001",
+  "jobId": "mock-script-assets-002",
   "categories": [
     {
       "id": "character",
@@ -9,28 +9,36 @@
       "outputNodeKinds": ["character"],
       "items": [
         {
-          "id": "character-zhangsan",
-          "name": "张三",
+          "id": "character-xiaohan",
+          "name": "萧寒",
           "nodeKind": "character",
-          "prompt": "青年男主角，沉着冷静，深色短发，身穿旧式黑色风衣"
+          "prompt": "约二十五岁青年剑客，黑衣长剑，面容冷硬，眼神压着杀意，武侠写实摄影",
+          "thumbUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "character-zhangsan-2",
-          "name": "张三2",
+          "id": "character-shen",
+          "name": "沈清歌",
           "nodeKind": "character",
-          "prompt": "张三的另一时期造型，略显疲惫，衣着有雨水痕迹"
+          "prompt": "约二十二岁白衣女子，清冷柔弱外表，眼底藏着决断，古风写实",
+          "thumbUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "character-lisi",
-          "name": "李四",
+          "id": "character-master",
+          "name": "青云掌门",
           "nodeKind": "character",
-          "prompt": "中年男性配角，神情谨慎，灰色长衫"
+          "prompt": "中年男性掌门，灰白长须，深色道袍，神情威严却藏私心",
+          "thumbUrl": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "character-wuwu",
-          "name": "王五",
+          "id": "character-assassin",
+          "name": "刺客头领",
           "nodeKind": "character",
-          "prompt": "健壮男性，短发，性格直率，粗布便装"
+          "prompt": "蒙面刺客头领，黑巾遮面，短打夜行衣，手持匕首",
+          "thumbUrl": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1200&q=80"
         }
       ]
     },
@@ -42,28 +50,36 @@
       "outputNodeKinds": ["scene"],
       "items": [
         {
-          "id": "scene-ancient-road",
-          "name": "古道",
+          "id": "scene-inn-rain",
+          "name": "雨夜客栈",
           "nodeKind": "scene",
-          "prompt": "黄昏时分的荒凉古道，远山薄雾，路边枯草"
+          "prompt": "暴雨中的山间客栈，灯笼昏黄，泥泞石阶，电影感低饱和",
+          "thumbUrl": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "scene-ancient-road-2",
-          "name": "古道2",
+          "id": "scene-inn-room",
+          "name": "客栈客房",
           "nodeKind": "scene",
-          "prompt": "雨夜中的古道，泥泞路面反射微弱月光"
+          "prompt": "陈旧木屋客房，昏黄油灯，窗纸被雨打湿，桌面散落剑囊",
+          "thumbUrl": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "scene-room",
-          "name": "房屋",
+          "id": "scene-mountain-road",
+          "name": "泥泞山道",
           "nodeKind": "scene",
-          "prompt": "陈旧木屋室内，昏黄油灯，桌面散落旧信件"
+          "prompt": "雨夜泥泞山道，远山薄雾，路边横陈蒙面尸体",
+          "thumbUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80"
         },
         {
-          "id": "scene-garden",
-          "name": "花园",
+          "id": "scene-cliff",
+          "name": "断魂崖",
           "nodeKind": "scene",
-          "prompt": "中式庭院花园，石径、竹林与小池塘"
+          "prompt": "悬崖绝壁，云雾翻涌，一线天光劈开阴云",
+          "thumbUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80"
         }
       ]
     },
@@ -75,22 +91,28 @@
       "outputNodeKinds": ["prop"],
       "items": [
         {
+          "id": "prop-blood-moon",
+          "name": "血月暗器",
+          "nodeKind": "prop",
+          "prompt": "暗器特写，冷铁材质，月牙形刃口带暗红色锈迹",
+          "thumbUrl": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
+          "id": "prop-qingyun-sword",
+          "name": "青云长剑",
+          "nodeKind": "prop",
+          "prompt": "细长古剑，青铜护手，剑鞘缠绕旧布，特写静物",
+          "thumbUrl": "https://images.unsplash.com/photo-1599751449128-08e77a76abfa?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1599751449128-08e77a76abfa?auto=format&fit=crop&w=1200&q=80"
+        },
+        {
           "id": "prop-dagger",
-          "name": "佩刀",
+          "name": "刺客匕首",
           "nodeKind": "prop",
-          "prompt": "旧式短刀，深色木质刀鞘，刀柄有磨损"
-        },
-        {
-          "id": "prop-headdress",
-          "name": "头饰",
-          "nodeKind": "prop",
-          "prompt": "精致银质发冠，雕刻云纹，局部氧化"
-        },
-        {
-          "id": "prop-sword",
-          "name": "佩剑",
-          "nodeKind": "prop",
-          "prompt": "细长古剑，青铜护手，剑鞘缠绕旧布"
+          "prompt": "短刃匕首，深色木质刀鞘，刀柄有磨损",
+          "thumbUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80"
         }
       ]
     },
@@ -103,17 +125,20 @@
       "items": [
         {
           "id": "other-mood-image",
-          "name": "氛围参考图",
+          "name": "雨夜氛围参考",
           "nodeKind": "image",
           "prompt": "阴郁、低饱和、潮湿雨夜氛围参考，电影感光影",
           "ratio": "16:9",
-          "styleLabel": "cinematic"
+          "styleLabel": "cinematic",
+          "thumbUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80"
         },
         {
           "id": "other-ambient-audio",
           "name": "雨夜环境音",
           "nodeKind": "audio",
-          "prompt": "持续细雨、远处闷雷、偶尔木窗轻响"
+          "prompt": "持续细雨、远处闷雷、偶尔木窗轻响",
+          "thumbUrl": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80"
         },
         {
           "id": "other-rain-broll",
@@ -121,7 +146,9 @@
           "nodeKind": "video",
           "prompt": "雨夜古道空镜，镜头缓慢前推，湿石反光，无对白",
           "ratio": "16:9",
-          "styleLabel": "cinematic"
+          "styleLabel": "cinematic",
+          "thumbUrl": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80",
+          "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
         }
       ]
     }

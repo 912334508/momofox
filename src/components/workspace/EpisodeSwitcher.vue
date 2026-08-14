@@ -4,17 +4,16 @@ import { useI18n } from 'vue-i18n'
 import type { ProjectTreeNode } from '@/types'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
-/** 顶栏剧集下拉选择 + 新增；单集时弱化展示但仍可新增 */
+/** 顶栏剧集下拉选择；暂不提供新增集数 */
 const props = defineProps<{
   nodes: ProjectTreeNode[]
   activeNodeId: string | null
-  /** 仅一集时收起下拉，只保留名称与新增 */
+  /** 仅一集时收起下拉，只保留名称 */
   compact?: boolean
 }>()
 
 const emit = defineEmits<{
   select: [id: string]
-  addEpisode: [name: string]
   renameEpisode: [id: string, name: string]
   deleteEpisode: [id: string]
 }>()
@@ -23,7 +22,7 @@ const { t } = useI18n()
 
 const open = ref(false)
 const menuId = ref<string | null>(null)
-const dialogMode = ref<'add' | 'rename' | null>(null)
+const dialogMode = ref<'rename' | null>(null)
 const editingId = ref<string | null>(null)
 const draftName = ref('')
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -40,9 +39,7 @@ const activeEpisode = computed(
 
 const isCompact = computed(() => props.compact ?? list.value.length <= 1)
 
-const dialogTitle = computed(() =>
-  dialogMode.value === 'rename' ? t('projects.renameEpisode') : t('projects.addEpisode'),
-)
+const dialogTitle = computed(() => t('projects.renameEpisode'))
 
 function episodeLabel(node: ProjectTreeNode | null) {
   if (!node) return t('projects.selectEpisode')
@@ -70,15 +67,6 @@ function toggleMenu(id: string, e: MouseEvent) {
   menuId.value = menuId.value === id ? null : id
 }
 
-async function openAdd() {
-  closeDropdown()
-  editingId.value = null
-  draftName.value = ''
-  dialogMode.value = 'add'
-  await nextTick()
-  inputRef.value?.focus()
-}
-
 async function openRename(node: ProjectTreeNode) {
   menuId.value = null
   open.value = false
@@ -100,8 +88,6 @@ function confirmDialog() {
   const name = draftName.value.trim()
   if (dialogMode.value === 'rename' && editingId.value) {
     emit('renameEpisode', editingId.value, name)
-  } else {
-    emit('addEpisode', name)
   }
   closeDialog()
 }
@@ -135,10 +121,6 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
       <NavIcon name="episode" />
       <span class="ws-ep-trigger-label">{{ episodeLabel(activeEpisode) }}</span>
       <NavIcon v-if="!(isCompact && list.length <= 1)" name="chevronDown" />
-    </button>
-
-    <button type="button" class="ws-ep-add" :title="t('projects.addEpisode')" @click="openAdd">
-      <NavIcon name="plus" />
     </button>
 
     <div v-if="open" class="ws-ep-menu" @click.stop>

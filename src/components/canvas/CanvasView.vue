@@ -7,6 +7,7 @@ import { useCanvasDocument } from '@/composables/useCanvasDocument'
 import { projectsService } from '@/api'
 import type { CanvasDocScope } from '@/api/services/canvasService'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
+import { originBackLocation, readNavOrigin } from '@/utils/navOrigin'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -96,15 +97,9 @@ async function switchEpisode(id: string) {
   })
 }
 
-async function addEpisode() {
-  const name = window.prompt(t('projects.episodeNamePlaceholder'), '') ?? ''
-  const node = await projectsService.addEpisode(projectId.value, name)
-  await switchEpisode(node.id)
-}
-
 onMounted(async () => {
   if (!isEpisodeCanvas.value) {
-    await router.replace({ name: 'studio', query: { mode: 'canvas' } })
+    await router.replace(originBackLocation(readNavOrigin(route.query), 'canvas'))
     return
   }
   await loadDoc()
@@ -114,7 +109,7 @@ watch(
   () => [projectId.value, episodeId.value, focusNodeId.value, route.fullPath] as const,
   async (next, prev) => {
     if (!isEpisodeCanvas.value) {
-      await router.replace({ name: 'studio', query: { mode: 'canvas' } })
+      await router.replace(originBackLocation(readNavOrigin(route.query), 'canvas'))
       return
     }
     if (!prev) return
@@ -148,8 +143,8 @@ watch(
       :episode-name="episodeName"
       :episodes="episodes"
       :canvas-project-mode="projectMode === 'canvas'"
+      :nav-origin="readNavOrigin(route.query)"
       @switch-episode="switchEpisode"
-      @add-episode="addEpisode"
     />
     <div v-else class="ff-loading">{{ t('canvas.emptyHint') }}</div>
   </div>

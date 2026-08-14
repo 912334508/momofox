@@ -7,23 +7,35 @@
   ],
   "items": {
     "character": [
-      { "id": "c1", "name": "萧寒", "img": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80", "tags": ["主角"], "locked": true },
-      { "id": "c2", "name": "沈清歌", "img": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80", "tags": ["主角", "古风"], "locked": true },
-      { "id": "c3", "name": "顾千绝", "img": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80", "tags": ["反派"], "locked": true },
+      { "id": "c_xiaohan", "name": "萧寒", "img": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80", "tags": ["主角", "武侠", "剑断相思"], "locked": true },
+      { "id": "c_shen", "name": "沈清歌", "img": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80", "tags": ["主角", "古风", "剑断相思"], "locked": true },
+      { "id": "c_gu", "name": "顾千绝", "img": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80", "tags": ["反派", "武侠"], "locked": true },
+      { "id": "c_master", "name": "青云掌门", "img": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80", "tags": ["配角", "武侠"], "locked": true },
+      { "id": "c_assassin", "name": "刺客头领", "img": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80", "tags": ["配角"], "locked": false },
       { "id": "c4", "name": "机甲少女·零", "img": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80", "tags": ["配角", "科幻"], "locked": true },
-      { "id": "c5", "name": "赛博猎人", "img": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80", "tags": ["配角"], "locked": false },
-      { "id": "c6", "name": "少年主角·小枫", "img": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80", "tags": ["主角"], "locked": true }
+      { "id": "c5", "name": "赛博猎人", "img": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80", "tags": ["配角", "科幻"], "locked": false },
+      { "id": "c6", "name": "樱花日记·小枫", "img": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80", "tags": ["主角", "古风"], "locked": true }
     ],
     "scene": [
-      { "id": "s1", "name": "霓虹小巷", "img": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80", "tags": ["夜景"], "locked": true },
+      { "id": "s_inn_rain", "name": "雨夜客栈", "img": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80", "tags": ["夜景", "武侠"], "locked": true },
+      { "id": "s_inn_room", "name": "客栈客房", "img": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=400&q=80", "tags": ["室内", "古风"], "locked": true },
+      { "id": "s_cliff", "name": "断魂崖", "img": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80", "tags": ["外景", "武侠"], "locked": true },
+      { "id": "s_road", "name": "泥泞山道", "img": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=400&q=80", "tags": ["外景"], "locked": false },
+      { "id": "s1", "name": "霓虹小巷", "img": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80", "tags": ["夜景", "科幻"], "locked": true },
       { "id": "s2", "name": "樱花屋顶", "img": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=400&q=80", "tags": ["古风"], "locked": true }
     ],
     "prop": [
-      { "id": "p1", "name": "未来光剑", "img": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=400&q=80", "tags": ["武器"], "locked": true },
+      { "id": "p_blood_moon", "name": "血月暗器", "img": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=400&q=80", "tags": ["武器", "关键钥"], "locked": true },
+      { "id": "p_qingyun", "name": "青云长剑", "img": "https://images.unsplash.com/photo-1599751449128-08e77a76abfa?auto=format&fit=crop&w=400&q=80", "tags": ["武器", "武侠"], "locked": true },
+      { "id": "p_dagger", "name": "刺客匕首", "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80", "tags": ["武器"], "locked": false },
+      { "id": "p1", "name": "未来光剑", "img": "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=400&q=80", "tags": ["武器", "科幻"], "locked": true },
       { "id": "p2", "name": "复古摄像机", "img": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80", "tags": ["器材"], "locked": false },
       { "id": "p3", "name": "魔法水晶", "img": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=400&q=80", "tags": ["道具"], "locked": true }
     ],
     "other": [
+      { "id": "o_mood", "name": "雨夜氛围参考", "img": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=400&q=80", "tags": ["图片", "氛围"], "locked": true },
+      { "id": "o_rain_audio", "name": "雨夜环境音", "img": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=400&q=80", "tags": ["音频"], "locked": false },
+      { "id": "o_broll", "name": "客栈空镜", "img": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=80", "tags": ["视频"], "locked": false },
       { "id": "o1", "name": "片头字体包", "img": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=400&q=80", "tags": ["字体"], "locked": false },
       { "id": "o2", "name": "LUT 调色预设", "img": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80", "tags": ["调色"], "locked": false }
     ]

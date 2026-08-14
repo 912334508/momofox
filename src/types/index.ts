@@ -108,8 +108,11 @@ export interface ChatInfo {
 /** 项目状态 */
 export type ProjectStatus = 'active' | 'draft' | 'done' | 'archived'
 
-/** 创作模式：三段式 / 画布 / 自由创作（自由入口本轮不改） */
+/** 工作方式偏好（落地视图）：短剧Agent / 画布；free 为历史兼容 */
 export type ProjectMode = 'pipeline' | 'canvas' | 'free'
+
+/** 开篇内容来源 */
+export type ProjectContentSource = 'blank' | 'screenplay' | 'novel'
 
 /** 新建项目可选参数（名称可空 → 未命名直创） */
 export interface CreateProjectInput {
@@ -124,6 +127,15 @@ export interface CreateProjectInput {
   summary?: string
   tags?: string[]
   stageLabel?: string
+  /** 开篇内容来源；原文路径可配合 episodeCount */
+  contentSource?: ProjectContentSource
+  /** 创建时生成的集数（默认 1，原文编剧常用） */
+  episodeCount?: number
+  /**
+   * 是否写入项目库。false = 仅内存草稿（未上传剧本不入库）；
+   * 默认：未命名 + blank 为 false，其余 true。
+   */
+  persist?: boolean
 }
 
 /** Agent 阶段（项目库进度）：剧本 → 资产 → 分镜 */
@@ -178,6 +190,77 @@ export interface EpisodeScript {
   rawText: string
   scenes: ScriptScene[]
   importedAt: string
+}
+
+/** 小说/原文分析状态（后续由服务端任务回写） */
+export type NovelAnalysisStatus = 'analyzing' | 'ready' | 'failed'
+
+/** 分集拆解状态 */
+export type NovelEpisodeStatus = 'locked' | 'ready' | 'undecomposed'
+
+/** 人物小传字段（label 由服务端决定，便于扩展） */
+export interface NovelProfileField {
+  key: string
+  label: string
+  value: string
+}
+
+export interface NovelCharacterProfile {
+  id: string
+  name: string
+  roleType: string
+  fields: NovelProfileField[]
+}
+
+export interface NovelScriptSummary {
+  episodeCount: number
+  storyType: string
+  audience: string
+  coreHook: string
+  logline: string
+  characters: NovelCharacterProfile[]
+  outline: string
+}
+
+export interface NovelEpisodeDraft {
+  id: string
+  index: number
+  title: string
+  status: NovelEpisodeStatus
+  /** 原始分集正文；展开时再解析渲染 */
+  body: string
+}
+
+/** 小说/原文分析整包 — UI 与接口共用，后续直接替换 mock */
+export interface NovelAnalysisResult {
+  id: string
+  projectId: string
+  status: NovelAnalysisStatus
+  fileName: string
+  /** 内容来源：novel 显示 AI 摘要；screenplay 仅分集剧本 */
+  sourceKind?: ScriptSourceKind
+  originalText: string
+  summary: NovelScriptSummary
+  episodes: NovelEpisodeDraft[]
+  createdAt: string
+}
+
+export interface AnalyzeNovelInput {
+  projectId: string
+  /** 粘贴正文；有 file 时可由服务端提取，前端可为空 */
+  rawText: string
+  fileName: string
+  episodeCount: number
+  /** 上传文件（正文提取交给后台） */
+  file?: File
+}
+
+/** 已有剧本直接导入（不做 AI 解析摘要，只落分集） */
+export interface AnalyzeScreenplayInput {
+  projectId: string
+  rawText: string
+  fileName: string
+  file?: File
 }
 
 /** 剧本资产分类（对齐画布节点：角色/场景/道具 + 其他资产的图/音/视频） */
@@ -344,6 +427,10 @@ export interface ProjectItem {
   pinned?: boolean
   /** 未命名直创；列表用 i18n 展示，可后续重命名 */
   untitled?: boolean
+  /** 开篇内容来源（新建时写入，供剧本阶段提示） */
+  contentSource?: ProjectContentSource
+  /** 集数摘要（列表展示；与 workspace 同步更新） */
+  episodeCount?: number
   /** 首版「移动为集」后可标记来源；一般为空 */
   parentProjectId?: string | null
   updatedAt: string

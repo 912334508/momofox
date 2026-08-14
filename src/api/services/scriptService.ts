@@ -1,12 +1,15 @@
-import { mockDelay } from '../client'
+import { API_CONFIG, apiRequest, mockDelay } from '../client'
 import type { EpisodeScript, ScriptScene, ScriptSourceKind } from '@/types'
 import parseResult from '@/data/mock/script-parse-result.json'
 
 export interface ImportScriptInput {
   episodeId: string
   fileName: string
+  /** 粘贴正文；有 file 时可由服务端提取，前端可为空 */
   rawText: string
   sourceKind: ScriptSourceKind
+  /** 上传文件（正文提取交给后台） */
+  file?: File
 }
 
 interface ParseResultMock {
@@ -16,11 +19,20 @@ interface ParseResultMock {
 
 /**
  * 剧本导入服务
- * - screenplay：直接规范化为剧本结构
+ * - screenplay：直接规范化为剧本结构；有 file 时正文由服务端提取
  * - novel：模拟 AI 解析（返回固定分场剧本 mock，后续换真实接口）
  */
 export const scriptService = {
   async importDocument(input: ImportScriptInput): Promise<EpisodeScript> {
+    if (!API_CONFIG.useMock && input.file) {
+      const form = new FormData()
+      form.append('episodeId', input.episodeId)
+      form.append('fileName', input.fileName)
+      form.append('sourceKind', input.sourceKind)
+      form.append('file', input.file)
+      if (input.rawText.trim()) form.append('rawText', input.rawText)
+      return apiRequest<EpisodeScript>('/scripts/import', { method: 'POST', body: form })
+    }
     if (input.sourceKind === 'novel') {
       return mockDelay(buildParsedNovelScript(input), 1200)
     }
@@ -83,9 +95,23 @@ function makeScenesFromBlocks(blocks: string[]): ScriptScene[] {
   })
 }
 
-/** 已是剧本：按空行 / 场次标记拆分（含 ### 场1-1） */
+/** 已是剧本：按空行 / 场次标记拆分（含 ### 场1-1）；仅文件上传时正文留给服务端 */
 function normalizeScreenplay(input: ImportScriptInput): EpisodeScript {
   const text = input.rawText.replace(/\r\n/g, '\n').trim()
+
+  if (!text && input.file) {
+    return {
+      episodeId: input.episodeId,
+      title: input.fileName.replace(/\.(txt|docx)$/i, ''),
+      sourceKind: 'screenplay',
+      fileName: input.fileName,
+      bodyText: '',
+      rawText: '',
+      scenes: [],
+      importedAt: new Date().toISOString(),
+    }
+  }
+
   const byMarker = text.split(
     /\n(?=(?:#{1,3}\s*)?(?:场\s*\d+[-\.．]?\d*|第\s*\d+\s*[场幕集]|INT\.|EXT\.|场景\s*\d))/i,
   )
@@ -131,4 +157,32 @@ function buildParsedNovelScript(input: ImportScriptInput): EpisodeScript {
     scenes,
     importedAt: new Date().toISOString(),
   }
+}
+
+const SCRIPT_CLEARED_KEY = 'filmflow-script-cleared-v1'
+
+function clearedMap(): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(SCRIPT_CLEARED_KEY)
+    if (!raw) return {}
+    return JSON.parse(raw) as Record<string, boolean>
+  } catch {
+    return {}
+  }
+}
+
+function episodeClearedKey(projectId: string, episodeId: string) {
+  return `${projectId}:${episodeId}`
+}
+
+export function isEpisodeScriptCleared(projectId: string, episodeId: string) {
+  return !!clearedMap()[episodeClearedKey(projectId, episodeId)]
+}
+
+export function markEpisodeScriptCleared(projectId: string, episodeId: string, cleared: boolean) {
+  const map = clearedMap()
+  const key = episodeClearedKey(projectId, episodeId)
+  if (cleared) map[key] = true
+  else delete map[key]
+  localStorage.setItem(SCRIPT_CLEARED_KEY, JSON.stringify(map))
 }

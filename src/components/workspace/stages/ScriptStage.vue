@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { onClickOutside } from '@vueuse/core'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { scriptService } from '@/api'
+import { projectsService, scriptAnalysisService, scriptService } from '@/api'
+import {
+  isEpisodeScriptCleared,
+  markEpisodeScriptCleared,
+} from '@/api/services/scriptService'
+import seedScripts from '@/data/mock/seed-scripts.json'
 import { useEpisodeScripts } from '@/composables/useEpisodeScripts'
-import type { ProjectTreeNode, ScriptSourceKind } from '@/types'
-import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/utils/readDocument'
+import type { NovelAnalysisResult, ProjectTreeNode, ScriptSourceKind } from '@/types'
+import { isSupportedScriptFile, scriptAcceptAttr } from '@/utils/readDocument'
 import {
   ensureEpisodeAssetsDecomposed,
   episodeCanvasRoute,
@@ -16,6 +22,8 @@ import {
 import NavIcon from '@/components/shared/NavIcon.vue'
 import ScriptTiptapEditor from '@/components/workspace/stages/ScriptTiptapEditor.vue'
 import ScriptPolishSidebar from '@/components/workspace/stages/ScriptPolishSidebar.vue'
+import ScriptAnalysisView from '@/components/workspace/stages/ScriptAnalysisView.vue'
+import { readNavOrigin } from '@/utils/navOrigin'
 
 /** 剧本阶段 — TipTap 就地编辑；正文以剧集画布 script 节点为准；可跳转画布编辑 */
 const props = defineProps<{
@@ -30,10 +38,18 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const { getScript, setScript, clearScript } = useEpisodeScripts()
 
-const sourceKind = ref<ScriptSourceKind>('novel')
+const EPISODE_PRESETS = [5, 10, 30, 60, 80, 100] as const
+
+const sourceKind = ref<ScriptSourceKind>('screenplay')
+const episodeCount = ref(10)
+const episodeMenuOpen = ref(false)
+const episodeCustomMode = ref(false)
+const episodeCustomDraft = ref('')
+const episodePickerRef = ref<HTMLElement | null>(null)
 const pendingFile = ref<File | null>(null)
 const draftText = ref('')
 const busy = ref(false)
@@ -43,10 +59,21 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const polishOpen = ref(false)
 const canvasReady = ref(false)
+const analysisReady = ref(false)
 const goingCanvas = ref(false)
+const analysis = ref<NovelAnalysisResult | null>(null)
+
+const ready = computed(() => canvasReady.value && analysisReady.value)
+
+onClickOutside(episodePickerRef, () => {
+  episodeMenuOpen.value = false
+  episodeCustomMode.value = false
+})
 
 const script = computed(() => getScript(props.episode.id))
-const canConfirm = computed(() => !!draftText.value.trim() && !busy.value)
+const canConfirm = computed(
+  () => (!!draftText.value.trim() || !!pendingFile.value) && !busy.value,
+)
 const canvasKey = computed(() => ({
   projectId: props.projectId,
   episodeId: props.episode.id,
@@ -55,10 +82,20 @@ const canvasKey = computed(() => ({
 /** 已导入全文（TipTap HTML）— SoT 为画布 script.bodyText */
 const bodyText = ref('')
 
+const pendingFileFormat = computed(() => {
+  const name = pendingFile.value?.name ?? ''
+  const m = name.match(/\.([^.]+)$/)
+  return m ? m[1].toUpperCase() : ''
+})
+
 const placeholder = computed(() =>
   sourceKind.value === 'novel'
     ? t('workspaceScript.placeholderNovel')
     : t('workspaceScript.placeholderScreenplay'),
+)
+
+const episodeCountLabel = computed(() =>
+  t('workspaceScript.episodeCountLabel', { n: episodeCount.value }),
 )
 
 watch(
@@ -66,10 +103,26 @@ watch(
   () => {
     resetPending(true)
     polishOpen.value = false
-    void hydrateFromCanvas()
+    void hydrateAll()
   },
   { immediate: true },
 )
+
+async function hydrateAll() {
+  canvasReady.value = false
+  analysisReady.value = false
+  await Promise.all([hydrateFromCanvas(), hydrateAnalysis()])
+}
+
+async function hydrateAnalysis() {
+  try {
+    analysis.value = await scriptAnalysisService.getAnalysis(props.projectId)
+  } catch {
+    analysis.value = null
+  } finally {
+    analysisReady.value = true
+  }
+}
 
 function plainFromHtml(html: string) {
   if (!html) return ''
@@ -84,9 +137,21 @@ function plainFromHtml(html: string) {
 async function hydrateFromCanvas() {
   canvasReady.value = false
   try {
-    const body = await readEpisodeScriptBody(canvasKey.value)
+    let body = await readEpisodeScriptBody(canvasKey.value)
+    if (
+      !body.trim() &&
+      !isEpisodeScriptCleared(props.projectId, props.episode.id)
+    ) {
+      const seeded =
+        (seedScripts as Record<string, Record<string, string>>)[props.projectId]?.[
+          props.episode.id
+        ] ?? ''
+      if (seeded.trim()) {
+        body = seeded
+        await writeEpisodeScriptBody(canvasKey.value, body, { title: props.projectName })
+      }
+    }
     bodyText.value = body
-    // 内存元数据：若有正文但无 EpisodeScript，补一条便于 UI 进入编辑态
     if (body.trim() && !getScript(props.episode.id)) {
       setScript({
         episodeId: props.episode.id,
@@ -128,18 +193,66 @@ function onToolbarStatus(msg: string) {
 }
 
 function resetPending(keepKind = false) {
-  if (!keepKind) sourceKind.value = 'novel'
+  if (!keepKind) sourceKind.value = 'screenplay'
   pendingFile.value = null
   draftText.value = ''
   busy.value = false
   statusText.value = ''
   errorMsg.value = ''
+  episodeMenuOpen.value = false
+  episodeCustomMode.value = false
   if (fileInputRef.value) fileInputRef.value.value = ''
 }
 
 function selectKind(kind: ScriptSourceKind) {
   sourceKind.value = kind
   errorMsg.value = ''
+  if (kind !== 'novel') {
+    episodeMenuOpen.value = false
+    episodeCustomMode.value = false
+  }
+}
+
+function toggleEpisodeMenu() {
+  if (busy.value) return
+  episodeMenuOpen.value = !episodeMenuOpen.value
+  if (!episodeMenuOpen.value) episodeCustomMode.value = false
+}
+
+function pickEpisodeCount(n: number) {
+  episodeCount.value = Math.max(1, Math.min(n, 200))
+  episodeMenuOpen.value = false
+  episodeCustomMode.value = false
+  episodeCustomDraft.value = ''
+}
+
+function startCustomEpisode() {
+  episodeCustomMode.value = true
+  episodeCustomDraft.value = String(episodeCount.value)
+  void nextTick(() => {
+    const el = episodePickerRef.value?.querySelector<HTMLInputElement>('.script-ep-custom-input')
+    el?.focus()
+    el?.select()
+  })
+}
+
+function confirmCustomEpisode() {
+  const n = Number.parseInt(episodeCustomDraft.value, 10)
+  if (!Number.isFinite(n) || n < 1) return
+  pickEpisodeCount(n)
+}
+
+async function ensureEpisodeSlots(total: number, contentSource: 'novel' | 'screenplay' = 'novel') {
+  const count = Math.max(1, Math.min(total, 200))
+  const ws = await projectsService.getWorkspace(props.projectId)
+  const existing = ws.nodes.filter((n) => n.type === 'episode').length
+  for (let i = existing; i < count; i++) {
+    await projectsService.addEpisode(props.projectId, t('workspaceScript.episodeName', { n: i + 1 }))
+  }
+  await projectsService.updateProject(props.projectId, {
+    episodeCount: count,
+    contentSource,
+  })
 }
 
 function openFilePicker() {
@@ -151,7 +264,14 @@ function clearFileBindOnEdit() {
   pendingFile.value = null
 }
 
-async function onFileChange(e: Event) {
+function clearPendingFile() {
+  pendingFile.value = null
+  if (fileInputRef.value) fileInputRef.value.value = ''
+  errorMsg.value = ''
+  void nextTick(() => textareaRef.value?.focus())
+}
+
+function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
@@ -163,28 +283,17 @@ async function onFileChange(e: Event) {
     return
   }
 
-  try {
-    busy.value = true
-    statusText.value = t('workspaceScript.readingFile')
-    const text = await readDocumentText(file)
-    if (!text.trim()) throw new Error(t('workspaceScript.fileEmpty'))
-    pendingFile.value = file
-    draftText.value = text
-    statusText.value = ''
-    await nextTick()
-    textareaRef.value?.focus()
-  } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : t('workspaceScript.readFailed')
-    pendingFile.value = null
-  } finally {
-    busy.value = false
-    input.value = ''
-  }
+  // 仅绑定文件元信息，正文由后台提取，前端不读内容
+  pendingFile.value = file
+  draftText.value = ''
+  statusText.value = ''
+  input.value = ''
 }
 
 async function confirmImport() {
+  const file = pendingFile.value
   const text = draftText.value.trim()
-  if (!text || busy.value) return
+  if ((!text && !file) || busy.value) return
 
   errorMsg.value = ''
   busy.value = true
@@ -194,18 +303,36 @@ async function confirmImport() {
       : t('workspaceScript.importingScreenplay')
 
   try {
-    const doc = await scriptService.importDocument({
-      episodeId: props.episode.id,
-      fileName: pendingFile.value?.name ?? t('workspaceScript.manualFile'),
+    const fileName = file?.name ?? t('workspaceScript.manualFile')
+    if (sourceKind.value === 'novel') {
+      await ensureEpisodeSlots(episodeCount.value, 'novel')
+      analysis.value = await scriptAnalysisService.analyzeNovel({
+        projectId: props.projectId,
+        rawText: text,
+        fileName,
+        episodeCount: episodeCount.value,
+        file: file ?? undefined,
+      })
+      await projectsService.commitDraft(props.projectId, { contentSource: 'novel' })
+      resetPending(true)
+      markEpisodeScriptCleared(props.projectId, props.episode.id, false)
+      emit('imported')
+      return
+    }
+
+    // 已有剧本：不做 AI 解析摘要，直接进入分集剧本大纲
+    analysis.value = await scriptAnalysisService.analyzeScreenplay({
+      projectId: props.projectId,
       rawText: text,
-      sourceKind: sourceKind.value,
+      fileName,
+      file: file ?? undefined,
     })
-    setScript(doc)
-    bodyText.value = doc.bodyText || scriptService.formatBody(doc.scenes)
-    await writeEpisodeScriptBody(canvasKey.value, bodyText.value, {
-      title: props.projectName,
-    })
+    await ensureEpisodeSlots(analysis.value.episodes.length, 'screenplay')
+    clearScript(props.episode.id)
+    bodyText.value = ''
+    await projectsService.commitDraft(props.projectId, { contentSource: 'screenplay' })
     resetPending(true)
+    markEpisodeScriptCleared(props.projectId, props.episode.id, false)
     emit('imported')
   } catch (err) {
     errorMsg.value = err instanceof Error ? err.message : t('workspaceScript.importFailed')
@@ -219,11 +346,18 @@ async function reimport() {
   clearScript(props.episode.id)
   bodyText.value = ''
   polishOpen.value = false
+  analysis.value = null
+  markEpisodeScriptCleared(props.projectId, props.episode.id, true)
+  await scriptAnalysisService.clearAnalysis(props.projectId)
   await writeEpisodeScriptBody(canvasKey.value, '', { title: props.projectName })
   resetPending(true)
 }
 
 async function goNext() {
+  if (analysis.value) {
+    emit('nextStep')
+    return
+  }
   const plain = plainFromHtml(bodyText.value)
   if (!plain.trim()) return
   busy.value = true
@@ -252,6 +386,7 @@ async function goEditOnCanvas() {
       episodeCanvasRoute(canvasKey.value, {
         nodeId: scriptNode.id,
         from: 'script',
+        origin: readNavOrigin(route.query),
       }),
     )
   } catch (err) {
@@ -312,9 +447,25 @@ async function onApplyPolish(text: string) {
 <template>
   <div
     class="ws-stage script-stage"
-    :class="{ 'is-empty': !hasScript, 'polish-open': polishOpen && hasScript }"
+    :class="{
+      'is-empty': ready && !analysis && !hasScript,
+      'is-analysis': !!analysis,
+      'polish-open': polishOpen && hasScript && !analysis,
+    }"
   >
-    <template v-if="hasScript && canvasReady">
+    <div v-if="!ready" class="script-hydrate">
+      <div class="ep-assets-spinner" />
+      <p>{{ t('workspaceScript.hydrating') }}</p>
+    </div>
+
+    <ScriptAnalysisView
+      v-else-if="analysis"
+      :analysis="analysis"
+      @change="analysis = $event"
+      @next="goNext"
+    />
+
+    <template v-else-if="hasScript">
       <div class="script-stage-main">
         <div class="script-view-bar">
           <div class="script-view-meta">
@@ -381,12 +532,9 @@ async function onApplyPolish(text: string) {
       </Teleport>
     </template>
 
-    <div v-else-if="canvasReady" class="script-composer-wrap">
+    <div v-else class="script-composer-wrap">
       <p v-if="errorMsg" class="script-error">{{ errorMsg }}</p>
       <p v-if="statusText" class="script-status">{{ statusText }}</p>
-      <p v-if="pendingFile" class="script-file-tag">
-        {{ t('workspaceScript.attachedFile', { name: pendingFile.name }) }}
-      </p>
 
       <div class="script-composer">
         <input
@@ -397,7 +545,29 @@ async function onApplyPolish(text: string) {
           @change="onFileChange"
         />
 
+        <div v-if="pendingFile" class="script-composer-file">
+          <div class="script-composer-file-icon">
+            <NavIcon name="fileText" />
+            <button
+              type="button"
+              class="script-composer-file-clear"
+              :title="t('workspaceScript.clearFile')"
+              :aria-label="t('workspaceScript.clearFile')"
+              :disabled="busy"
+              @click="clearPendingFile"
+            >
+              <NavIcon name="close" />
+            </button>
+          </div>
+          <div class="script-composer-file-meta">
+            <span class="script-composer-file-name">{{ pendingFile.name }}</span>
+            <span v-if="pendingFileFormat" class="script-composer-file-format">
+              {{ pendingFileFormat }}
+            </span>
+          </div>
+        </div>
         <textarea
+          v-else
           ref="textareaRef"
           v-model="draftText"
           class="script-composer-textarea"
@@ -422,16 +592,6 @@ async function onApplyPolish(text: string) {
             <button
               type="button"
               class="script-composer-chip"
-              :class="{ active: sourceKind === 'novel' }"
-              :disabled="busy"
-              @click="selectKind('novel')"
-            >
-              <NavIcon name="book" />
-              {{ t('workspaceScript.kindNovel') }}
-            </button>
-            <button
-              type="button"
-              class="script-composer-chip"
               :class="{ active: sourceKind === 'screenplay' }"
               :disabled="busy"
               @click="selectKind('screenplay')"
@@ -439,6 +599,69 @@ async function onApplyPolish(text: string) {
               <NavIcon name="fileText" />
               {{ t('workspaceScript.kindScreenplay') }}
             </button>
+            <button
+              type="button"
+              class="script-composer-chip"
+              :class="{ active: sourceKind === 'novel' }"
+              :disabled="busy"
+              @click="selectKind('novel')"
+            >
+              <NavIcon name="book" />
+              {{ t('workspaceScript.kindNovel') }}
+            </button>
+
+            <div v-if="sourceKind === 'novel'" ref="episodePickerRef" class="script-ep-picker">
+              <button
+                type="button"
+                class="script-composer-chip script-ep-trigger"
+                :class="{ open: episodeMenuOpen }"
+                :disabled="busy"
+                @click="toggleEpisodeMenu"
+              >
+                {{ episodeCountLabel }}
+                <NavIcon name="chevronDown" />
+              </button>
+              <div v-if="episodeMenuOpen" class="script-ep-menu">
+                <button
+                  v-for="n in EPISODE_PRESETS"
+                  :key="n"
+                  type="button"
+                  class="script-ep-option"
+                  :class="{ active: !episodeCustomMode && episodeCount === n }"
+                  @click="pickEpisodeCount(n)"
+                >
+                  <span class="script-ep-dot" aria-hidden="true" />
+                  <span>{{ t('workspaceScript.episodeCountLabel', { n }) }}</span>
+                  <NavIcon v-if="!episodeCustomMode && episodeCount === n" name="check" />
+                </button>
+                <div class="script-ep-custom-row">
+                  <button
+                    v-if="!episodeCustomMode"
+                    type="button"
+                    class="script-ep-option script-ep-custom-btn"
+                    @click="startCustomEpisode"
+                  >
+                    <span class="script-ep-dot" aria-hidden="true" />
+                    <span class="script-ep-custom-tag">{{ t('workspaceScript.episodeCustom') }}</span>
+                    <span>{{ t('workspaceScript.episodeUnit') }}</span>
+                  </button>
+                  <div v-else class="script-ep-custom-edit">
+                    <input
+                      v-model="episodeCustomDraft"
+                      type="number"
+                      class="script-ep-custom-input"
+                      min="1"
+                      max="200"
+                      @keydown.enter.prevent="confirmCustomEpisode"
+                    />
+                    <span>{{ t('workspaceScript.episodeUnit') }}</span>
+                    <button type="button" class="script-ep-custom-ok" @click="confirmCustomEpisode">
+                      {{ t('common.confirm') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <button
@@ -451,10 +674,6 @@ async function onApplyPolish(text: string) {
           </button>
         </div>
       </div>
-    </div>
-
-    <div v-else class="script-composer-wrap">
-      <p class="script-status">{{ t('common.loading') }}</p>
     </div>
   </div>
 </template>

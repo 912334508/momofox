@@ -124,4 +124,5 @@ export const ICONS: Record<string, string> = {
   reverse: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="m14 10-4 2.5 4 2.5V10z"/></svg>`,
   /** 倍速 */
   speed: `<svg viewBox="0 0 24 24"><path d="M5.5 18a9 9 0 1 1 13 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
 }

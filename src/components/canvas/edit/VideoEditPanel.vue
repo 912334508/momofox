@@ -3,14 +3,36 @@
  * 视频节点 · 编辑栏（仅本 kind）
  * 对齐参考截图：风格库 / 模型选择 / 画幅下拉 + 分辨率 / 时长 / 参考模式等。
  */
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import EditBarShell from '@/components/canvas/edit/EditBarShell.vue'
+import CanvasRefMentionPicker from '@/components/canvas/edit/CanvasRefMentionPicker.vue'
+import { kindIcon } from '@/canvas/registry'
 import { videoConfigFromData, videoConfigToDataPatch } from '@/canvas/workflow'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
-import type { CanvasFlowNode } from '@/types/canvas'
+import {
+  createMentionChip,
+  deletePlainCharsBeforeCaret,
+  getPlainBeforeCaret,
+  hydratePromptRoot,
+  insertNodeAtCaret,
+  isPromptEditorEmpty,
+  matchIncompleteMention,
+  serializePromptRoot,
+} from '@/canvas/promptMention'
+import type { CanvasMentionAsset } from '@/data/mock/canvas-ref-mention'
+import type { CanvasFlowNode, CanvasIncomingRef, CanvasNodeKind } from '@/types/canvas'
 import { CANVAS_STYLE_PRESETS } from '@/types/canvas'
+
+const MEDIA_REF_KINDS: readonly CanvasNodeKind[] = [
+  'image',
+  'prop',
+  'character',
+  'scene',
+  'video',
+  'audio',
+]
 
 type MenuKey =
   | 'style'
@@ -82,29 +104,52 @@ const refModeValue = computed(() => config.value.refMode || 'full')
 const modelValue = computed(() => config.value.model || VIDEO_MODELS[0].id)
 
 const incomingRefs = computed(() => bridge?.getIncomingRefs(props.node.id) ?? [])
-const refThumb = computed(() => {
-  const hit = incomingRefs.value.find(
-    (r) =>
-      !!r.mediaUrl &&
-      (r.kind === 'image' ||
-        r.kind === 'prop' ||
-        r.kind === 'character' ||
-        r.kind === 'scene'),
-  )
-  return hit?.mediaUrl || config.value.thumbUrl || ''
-})
-const showRef = computed(() => !!refThumb.value)
-const refEdgeId = computed(
-  () =>
-    incomingRefs.value.find(
-      (r) =>
-        !!r.mediaUrl &&
-        (r.kind === 'image' ||
-          r.kind === 'prop' ||
-          r.kind === 'character' ||
-          r.kind === 'scene'),
-    )?.edgeId,
+
+type RefView = {
+  edgeId: string
+  kind: CanvasNodeKind
+  mediaUrl?: string
+  title: string
+  isMedia: boolean
+  isText: boolean
+  isScript: boolean
+  canMention: boolean
+}
+
+function refTitle(item: CanvasIncomingRef) {
+  const name = item.title?.trim()
+  if (name) return name
+  return t(`canvas.kind.${item.kind}`)
+}
+
+const refViews = computed<RefView[]>(() =>
+  incomingRefs.value.map((item) => {
+    const title = refTitle(item)
+    const isText = item.kind === 'text'
+    const isScript = item.kind === 'script'
+    return {
+      edgeId: item.edgeId,
+      kind: item.kind,
+      mediaUrl: item.mediaUrl,
+      title,
+      isMedia: MEDIA_REF_KINDS.includes(item.kind),
+      isText,
+      isScript,
+      canMention: !isText && !isScript,
+    }
+  }),
 )
+
+const mentionOpen = ref(false)
+const mentionBtn = ref<HTMLElement | null>(null)
+const mentionAnchor = ref<DOMRect | null>(null)
+const mentionSeed = ref('')
+const mentionAutoFocusSearch = ref(true)
+const mentionFromInput = ref(false)
+const promptEl = ref<HTMLElement | null>(null)
+const promptEmpty = ref(true)
+const promptFocused = ref(false)
+let suppressHydrate = false
 
 const styleLabel = computed(() => {
   if (styleValue.value === 'custom') return t('canvas.videoConsole.styles.custom')
@@ -174,12 +219,168 @@ function soon() {
   window.alert(t('canvas.videoConsole.comingSoon'))
 }
 
-function onClearRef() {
-  if (refEdgeId.value) {
-    bridge?.removeIncomingRef(refEdgeId.value)
+function removeRef(edgeId: string) {
+  bridge?.removeIncomingRef(edgeId)
+}
+
+function syncPromptFromEditor() {
+  const el = promptEl.value
+  if (!el) return
+  suppressHydrate = true
+  const serialized = serializePromptRoot(el)
+  promptEmpty.value = isPromptEditorEmpty(el)
+  patch({ prompt: serialized })
+  void nextTick(() => {
+    suppressHydrate = false
+  })
+}
+
+function hydrateIfNeeded(raw: string) {
+  const el = promptEl.value
+  if (!el || suppressHydrate || promptFocused.value) return
+  if (serializePromptRoot(el) === raw) return
+  hydratePromptRoot(el, raw)
+  promptEmpty.value = isPromptEditorEmpty(el)
+}
+
+function onPromptInput() {
+  syncPromptFromEditor()
+  void nextTick(() => checkMentionFromInput())
+}
+
+function onPromptKeyup(ev: KeyboardEvent) {
+  if (ev.isComposing) return
+  if (ev.key === '@' || ev.key === '＠' || ev.key.length === 1 || ev.key === 'Process') {
+    checkMentionFromInput()
+  }
+}
+
+function onPromptKeydown(ev: KeyboardEvent) {
+  if (ev.isComposing) return
+  if (ev.key === 'Escape' && mentionOpen.value) {
+    ev.preventDefault()
+    mentionOpen.value = false
+    mentionFromInput.value = false
     return
   }
-  patch({ thumbUrl: undefined }, true)
+  if (ev.key === '@' || ev.key === '＠') {
+    void nextTick(() => checkMentionFromInput())
+  }
+}
+
+function refreshMentionAnchor(fromPrompt = false) {
+  const el = fromPrompt ? promptEl.value : mentionBtn.value
+  mentionAnchor.value = el?.getBoundingClientRect() ?? null
+}
+
+function openMentionPicker(opts: {
+  fromInput?: boolean
+  seed?: string
+  fromPrompt?: boolean
+  autoFocusSearch?: boolean
+}) {
+  mentionFromInput.value = !!opts.fromInput
+  mentionSeed.value = opts.seed ?? ''
+  mentionAutoFocusSearch.value = opts.autoFocusSearch !== false
+  refreshMentionAnchor(!!opts.fromPrompt)
+  mentionOpen.value = true
+  closeMenus()
+}
+
+function toggleMention() {
+  if (mentionOpen.value && !mentionFromInput.value) {
+    mentionOpen.value = false
+    return
+  }
+  openMentionPicker({ fromInput: false, autoFocusSearch: true })
+}
+
+function checkMentionFromInput() {
+  const el = promptEl.value
+  if (!el) return
+  const plainBefore = getPlainBeforeCaret(el)
+  const hit = matchIncompleteMention(plainBefore)
+  if (hit) {
+    mentionFromInput.value = true
+    mentionSeed.value = hit.partial
+    mentionAutoFocusSearch.value = false
+    refreshMentionAnchor(true)
+    if (!mentionOpen.value) mentionOpen.value = true
+    return
+  }
+  if (mentionOpen.value && mentionFromInput.value) {
+    mentionOpen.value = false
+    mentionFromInput.value = false
+    mentionSeed.value = ''
+  }
+}
+
+function insertMentionChip(asset: CanvasMentionAsset) {
+  const el = promptEl.value
+  if (!el) return
+  const chip = createMentionChip(asset.name, asset.thumb)
+
+  if (mentionFromInput.value) {
+    const plainBefore = getPlainBeforeCaret(el)
+    const hit = matchIncompleteMention(plainBefore)
+    if (hit) {
+      deletePlainCharsBeforeCaret(hit.length)
+    }
+  } else {
+    el.focus()
+    const sel = window.getSelection()
+    if (sel) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      range.collapse(false)
+      sel.removeAllRanges()
+      sel.addRange(range)
+    }
+    const cur = serializePromptRoot(el)
+    if (cur && !/\s$/.test(cur)) {
+      insertNodeAtCaret(el, document.createTextNode(' '), false)
+    }
+  }
+
+  insertNodeAtCaret(el, chip)
+  syncPromptFromEditor()
+}
+
+function onMentionSelect(asset: CanvasMentionAsset) {
+  insertMentionChip(asset)
+  mentionFromInput.value = false
+  mentionSeed.value = ''
+}
+
+function onMentionClose() {
+  mentionOpen.value = false
+  mentionFromInput.value = false
+  mentionSeed.value = ''
+}
+
+function onWindowChange() {
+  if (!mentionOpen.value) return
+  refreshMentionAnchor(mentionFromInput.value)
+}
+
+function onChipAtClick(item: RefView) {
+  const el = promptEl.value
+  if (!el) return
+  el.focus()
+  const sel = window.getSelection()
+  if (sel) {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    range.collapse(false)
+    sel.removeAllRanges()
+    sel.addRange(range)
+  }
+  const cur = serializePromptRoot(el)
+  if (cur && !/\s$/.test(cur)) {
+    insertNodeAtCaret(el, document.createTextNode(' '), false)
+  }
+  insertNodeAtCaret(el, createMentionChip(item.title, item.mediaUrl))
+  syncPromptFromEditor()
 }
 
 function pickStyle(id: string) {
@@ -219,20 +420,54 @@ function commitSeed() {
 
 function insertCameraHint() {
   const hint = t('canvas.videoConsole.cameraHint')
-  const cur = config.value.prompt || ''
+  const el = promptEl.value
+  const cur = el ? serializePromptRoot(el) : config.value.prompt || ''
   const next = cur.trim() ? `${cur.trim()}，${hint}` : hint
   patch({ prompt: next }, true)
+  if (el) {
+    hydratePromptRoot(el, next)
+    promptEmpty.value = isPromptEditorEmpty(el)
+  }
 }
 
 function onGenerate() {
   void bridge?.onGenerate()
 }
 
+watch(
+  () => props.node.data.prompt,
+  (raw) => {
+    hydrateIfNeeded(raw || '')
+  },
+)
+
+watch(
+  () => props.node.id,
+  () => {
+    void nextTick(() => {
+      const el = promptEl.value
+      if (!el) return
+      hydratePromptRoot(el, props.node.data.prompt || '')
+      promptEmpty.value = isPromptEditorEmpty(el)
+    })
+  },
+)
+
 onMounted(() => {
   document.addEventListener('pointerdown', onDocPointerDown, true)
+  window.addEventListener('resize', onWindowChange)
+  window.addEventListener('scroll', onWindowChange, true)
+  void nextTick(() => {
+    const el = promptEl.value
+    if (!el) return
+    hydratePromptRoot(el, props.node.data.prompt || '')
+    promptEmpty.value = isPromptEditorEmpty(el)
+  })
 })
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocPointerDown, true)
+  window.removeEventListener('resize', onWindowChange)
+  window.removeEventListener('scroll', onWindowChange, true)
 })
 </script>
 
@@ -242,42 +477,85 @@ onBeforeUnmount(() => {
     kind="video"
     :enabled="true"
     frame-class="is-video"
-    :hide-when-masks="['.ff-text-fs-mask', '.ff-image-fs-mask']"
+    :hide-when-masks="['.ff-text-fs-mask', '.ff-image-fs-mask', '.ff-video-fs-mask']"
   >
     <template #default="{ promptHeight }">
-      <div class="ff-edit-top">
-        <div v-if="showRef" class="ff-ref">
-          <img :src="refThumb" :alt="config.title || ''" />
-          <button
-            type="button"
-            class="ff-ref-x"
-            :title="t('canvas.videoConsole.removeRef')"
-            @click="onClearRef"
-          >
-            ×
-          </button>
+      <div
+        v-if="refViews.length"
+        class="ff-video-refs"
+        :aria-label="t('canvas.characterConsole.refs')"
+      >
+        <div
+          v-for="item in refViews"
+          :key="item.edgeId"
+          class="ff-video-ref"
+          :class="{
+            'is-media': item.isMedia,
+            'is-text': item.isText,
+            'is-script': item.isScript,
+            'is-empty': item.isMedia && !item.mediaUrl,
+          }"
+          :title="item.title"
+        >
+          <div class="ff-video-ref-card">
+            <img
+              v-if="item.mediaUrl"
+              class="ff-video-ref-img"
+              :src="item.mediaUrl"
+              alt=""
+            />
+            <span v-else class="ff-video-ref-placeholder" aria-hidden="true">
+              <NavIcon :name="kindIcon(item.kind)" />
+            </span>
+            <button
+              type="button"
+              class="ff-video-ref-x"
+              :title="t('canvas.videoConsole.removeRef')"
+              @click.stop="removeRef(item.edgeId)"
+            >
+              ×
+            </button>
+            <button
+              v-if="item.canMention"
+              type="button"
+              class="ff-video-ref-at"
+              :title="t('canvas.videoConsole.mention')"
+              @click.stop="onChipAtClick(item)"
+            >
+              <NavIcon name="at" />
+            </button>
+          </div>
         </div>
+      </div>
 
-        <div class="ff-prompt-wrap">
-          <textarea
-            :value="config.prompt"
-            rows="2"
-            :placeholder="t('canvas.videoConsole.promptPlaceholder')"
-            autocomplete="off"
-            :style="{ height: `${Math.max(promptHeight, 64)}px` }"
-            @mousedown.stop
-            @input="patch({ prompt: ($event.target as HTMLTextAreaElement).value })"
-          />
-          <button
-            type="button"
-            class="ff-expand-hint"
-            :title="t('canvas.videoConsole.utils.expand')"
-            tabindex="-1"
-            @click="soon"
-          >
-            <NavIcon name="expand" />
-          </button>
-        </div>
+      <div class="ff-prompt-wrap">
+        <div
+          ref="promptEl"
+          class="ff-video-prompt"
+          data-ff-mention-prompt
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          :data-placeholder="t('canvas.videoConsole.promptPlaceholder')"
+          :data-empty="promptEmpty ? '1' : '0'"
+          :style="{ minHeight: `${Math.max(promptHeight, 64)}px` }"
+          spellcheck="false"
+          @mousedown.stop
+          @focus="promptFocused = true"
+          @blur="promptFocused = false"
+          @input="onPromptInput"
+          @keydown="onPromptKeydown"
+          @keyup="onPromptKeyup"
+        />
+        <button
+          type="button"
+          class="ff-expand-hint"
+          :title="t('canvas.videoConsole.utils.expand')"
+          tabindex="-1"
+          @click="soon"
+        >
+          <NavIcon name="expand" />
+        </button>
       </div>
 
       <div class="ff-edit-foot" @click.stop>
@@ -290,10 +568,13 @@ onBeforeUnmount(() => {
           <NavIcon name="plus" />
         </button>
         <button
+          ref="mentionBtn"
           type="button"
           class="ff-ico"
+          data-ff-mention-trigger
           :title="t('canvas.videoConsole.mention')"
-          @click="soon"
+          :aria-expanded="mentionOpen"
+          @click="toggleMention"
         >
           <NavIcon name="at" />
         </button>
@@ -587,6 +868,15 @@ onBeforeUnmount(() => {
       </div>
     </template>
   </EditBarShell>
+
+  <CanvasRefMentionPicker
+    :open="mentionOpen"
+    :anchor-rect="mentionAnchor"
+    :seed-query="mentionSeed"
+    :auto-focus-search="mentionAutoFocusSearch"
+    @close="onMentionClose"
+    @select="onMentionSelect"
+  />
 </template>
 
 <style scoped>
@@ -597,54 +887,122 @@ onBeforeUnmount(() => {
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
   max-width: min(960px, calc(100vw - 16px));
 }
-.ff-edit-top {
+.ff-video-refs {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 10px;
+  max-width: 100%;
 }
-.ff-ref {
+.ff-video-ref {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 52px;
+  flex: 0 0 auto;
+}
+.ff-video-ref-card {
   position: relative;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: 999px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   overflow: hidden;
   background: #f4f4f5;
-  border: 1px solid #e8e8ec;
+  border: 1px solid #e4e4e7;
 }
-.ff-ref img {
+:root[data-theme='dark'] .ff-video-ref-card {
+  background: #2a3140;
+  border-color: #3f4654;
+}
+.ff-video-ref-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.ff-ref-x {
+.ff-video-ref-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #a1a1aa;
+  background: #f4f4f5;
+}
+:root[data-theme='dark'] .ff-video-ref-placeholder {
+  background: #2a3140;
+}
+.ff-video-ref-placeholder :deep(.icon) {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+}
+.ff-video-ref-placeholder :deep(svg) {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.ff-video-ref-x {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 3px;
+  right: 3px;
   width: 16px;
   height: 16px;
-  border: none;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: rgba(63, 63, 70, 0.72);
+  background: rgba(24, 24, 27, 0.72);
   color: #fff;
   font-size: 12px;
   line-height: 1;
   display: grid;
   place-items: center;
   cursor: pointer;
+  z-index: 1;
+}
+.ff-video-ref-x:hover {
+  background: rgba(24, 24, 27, 0.92);
+}
+.ff-video-ref-at {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
   padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(24, 24, 27, 0.78);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 1;
+}
+.ff-video-ref-at:hover {
+  background: #6366f1;
+}
+.ff-video-ref-at :deep(.icon) {
+  width: 11px;
+  height: 11px;
+  display: inline-flex;
+}
+.ff-video-ref-at :deep(svg) {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 .ff-prompt-wrap {
   position: relative;
-  flex: 1;
   min-width: 0;
 }
-.ff-prompt-wrap textarea {
+.ff-video-prompt {
   display: block;
   width: 100%;
   box-sizing: border-box;
-  resize: none;
   min-height: 64px;
   max-height: 360px;
   border: none;
@@ -652,12 +1010,76 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--text);
   font: inherit;
+  font-size: 13px;
   line-height: 1.55;
   padding-right: 28px;
   overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
-.ff-prompt-wrap textarea::placeholder {
+.ff-video-prompt[data-empty='1']:before {
+  content: attr(data-placeholder);
   color: #a1a1aa;
+  pointer-events: none;
+}
+.ff-video-prompt :deep(.ff-mention-chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 0 2px;
+  padding: 1px 8px 1px 3px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #f4f4f5;
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  user-select: none;
+  cursor: default;
+}
+.ff-video-prompt :deep(.ff-mention-chip-img) {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e4e4e7;
+}
+.ff-video-prompt :deep(.ff-mention-chip-img img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ff-video-prompt :deep(.ff-mention-chip-ph) {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: #e4e4e7;
+  color: #a1a1aa;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.ff-video-prompt :deep(.ff-mention-chip-name) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+:root[data-theme='dark'] .ff-video-prompt :deep(.ff-mention-chip) {
+  border-color: #3f4654;
+  background: #2a3140;
+  color: #f4f4f5;
+}
+:root[data-theme='dark'] .ff-video-prompt :deep(.ff-mention-chip-img),
+:root[data-theme='dark'] .ff-video-prompt :deep(.ff-mention-chip-ph) {
+  background: #3f4654;
 }
 .ff-expand-hint {
   position: absolute;

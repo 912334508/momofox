@@ -6,14 +6,17 @@ import { useVueFlow } from '@vue-flow/core'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
 import { useCanvasMinimap } from '@/canvas/useCanvasMinimap'
+import type { NavOrigin } from '@/utils/navOrigin'
+import { mergeOrigin, originBackLocation } from '@/utils/navOrigin'
 
 const FLOW_ID = 'filmflow-canvas'
 
 const props = defineProps<{
   projectId?: string
   episodeId?: string
-  /** 画布模式项目：底部 CTA 回到项目库而非三段式工作区 */
+  /** 画布模式项目：底部 CTA 回到来源页（首页或项目库） */
   canvasProjectMode?: boolean
+  navOrigin?: NavOrigin
 }>()
 
 const { t } = useI18n()
@@ -87,17 +90,20 @@ async function onCta() {
   await canvas.persist({ flush: true })
   const projectId = resolvedProjectId.value
   if (props.canvasProjectMode || !projectId) {
-    await router.push({ name: 'studio', query: { mode: 'canvas' } })
+    await router.push(originBackLocation(props.navOrigin ?? 'studio', 'canvas'))
     return
   }
   const episodeId = resolvedEpisodeId.value
   await router.push({
     name: 'project-workspace',
     params: { id: projectId },
-    query: {
-      ...(episodeId ? { episodeId } : {}),
-      stage: 'storyboard',
-    },
+    query: mergeOrigin(
+      {
+        ...(episodeId ? { episodeId } : {}),
+        stage: 'storyboard',
+      },
+      props.navOrigin ?? 'studio',
+    ),
   })
 }
 </script>

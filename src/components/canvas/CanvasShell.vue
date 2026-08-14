@@ -5,6 +5,7 @@ import CanvasLeftRail from '@/components/canvas/CanvasLeftRail.vue'
 import CanvasBottomBar from '@/components/canvas/CanvasBottomBar.vue'
 import CanvasBoard from '@/components/canvas/CanvasBoard.vue'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
+import type { NavOrigin } from '@/utils/navOrigin'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
 
 defineProps<{
@@ -15,11 +16,11 @@ defineProps<{
   episodeName?: string
   episodes?: ProjectTreeNode[]
   canvasProjectMode?: boolean
+  navOrigin?: NavOrigin
 }>()
 
 const emit = defineEmits<{
   switchEpisode: [id: string]
-  addEpisode: []
 }>()
 
 const canvas = useCanvasDocument()
@@ -67,14 +68,15 @@ onUnmounted(() => {
       :episode-name="episodeName"
       :episodes="episodes"
       :canvas-project-mode="canvasProjectMode"
+      :nav-origin="navOrigin"
       @switch-episode="emit('switchEpisode', $event)"
-      @add-episode="emit('addEpisode')"
     />
     <CanvasLeftRail @add="onAddToggle" @assets="onAssets" @help="onHelp" />
     <CanvasBottomBar
       :project-id="returnProjectId"
       :episode-id="returnEpisodeId"
       :canvas-project-mode="canvasProjectMode"
+      :nav-origin="navOrigin"
     />
   </div>
 </template>

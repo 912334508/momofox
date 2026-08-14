@@ -7,7 +7,7 @@ import {
 } from '@/canvas/workflow'
 
 const FREE_STORAGE_KEY = 'filmflow-canvas-doc-v3'
-const EPISODE_STORAGE_PREFIX = 'filmflow-canvas-ep-v1:'
+const EPISODE_STORAGE_PREFIX = 'filmflow-canvas-ep-v2:'
 
 export type CanvasDocScope =
   | { mode: 'free' }

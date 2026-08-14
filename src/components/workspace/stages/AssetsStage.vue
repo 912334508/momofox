@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useEpisodeAssets } from '@/composables/useEpisodeAssets'
 import type {
@@ -16,6 +16,7 @@ import {
   episodeCanvasRoute,
   loadEpisodeAssetPack,
 } from '@/canvas/projectCanvasAdapter'
+import { readNavOrigin } from '@/utils/navOrigin'
 import NavIcon from '@/components/shared/NavIcon.vue'
 
 /** 资产阶段 — 列表投影自剧集画布；其他资产 = 图片/音频/视频 */
@@ -30,6 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const { getPack, setPack } = useEpisodeAssets()
 
@@ -206,6 +208,7 @@ async function openAsset(item: EpisodeAssetItem) {
       episodeCanvasRoute(canvasKey.value, {
         nodeId: item.id,
         from: 'assets',
+        origin: readNavOrigin(route.query),
       }),
     )
   } finally {
@@ -222,6 +225,7 @@ async function openCreate() {
       episodeCanvasRoute(canvasKey.value, {
         nodeId,
         from: 'assets',
+        origin: readNavOrigin(route.query),
       }),
     )
   } catch (err) {

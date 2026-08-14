@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
 import StageEmpty from '@/components/workspace/stages/StageEmpty.vue'
 import ScriptStage from '@/components/workspace/stages/ScriptStage.vue'
@@ -9,9 +10,10 @@ import StoryboardStage from '@/components/workspace/stages/StoryboardStage.vue'
  * 工作流阶段宿主 — 按 stage 切换独立模块
  * 新增阶段：注册到 stageMap 即可，互不影响
  */
-defineProps<{
+const props = defineProps<{
   stage: WorkflowStageId
   episode: ProjectTreeNode | null
+  episodes: ProjectTreeNode[]
   projectName: string
   projectId: string
 }>()
@@ -19,6 +21,8 @@ defineProps<{
 const emit = defineEmits<{
   scriptImported: []
   nextStep: []
+  selectEpisode: [id: string]
+  episodesChanged: []
 }>()
 
 const stageMap = {
@@ -32,6 +36,16 @@ const STAGE_TITLE: Record<WorkflowStageId, string> = {
   assets: '资产',
   storyboard: '分镜制作',
 }
+
+const stageBinds = computed(() => {
+  const base = {
+    episode: props.episode,
+    projectName: props.projectName,
+    projectId: props.projectId,
+  }
+  if (props.stage === 'storyboard') return { ...base, episodes: props.episodes }
+  return base
+})
 </script>
 
 <template>
@@ -43,10 +57,10 @@ const STAGE_TITLE: Record<WorkflowStageId, string> = {
   <component
     :is="stageMap[stage]"
     v-else
-    :episode="episode"
-    :project-name="projectName"
-    :project-id="projectId"
+    v-bind="stageBinds"
     @imported="emit('scriptImported')"
     @next-step="emit('nextStep')"
+    @select-episode="emit('selectEpisode', $event)"
+    @episodes-changed="emit('episodesChanged')"
   />
 </template>

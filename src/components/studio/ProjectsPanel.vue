@@ -126,8 +126,16 @@ function parseModeQuery(raw: unknown): CreateMode | '' {
 
 function applyRouteQuery() {
   const mode = parseModeQuery(route.query.mode)
-  // mode 只预填「新建」默认模式，不筛列表、不自动弹窗
+  // mode 只预填落地视图，不筛列表
   if (mode) createMode.value = mode
+}
+
+async function applyCreateQuery() {
+  if (route.query.create !== '1' && route.query.create !== 'true') return
+  await openCreate()
+  const nextQuery = { ...route.query }
+  delete nextQuery.create
+  await router.replace({ query: nextQuery })
 }
 
 onMounted(async () => {
@@ -140,12 +148,20 @@ onMounted(async () => {
   createStyleId.value = styles[0]?.id ?? ''
   loading.value = false
   applyRouteQuery()
+  await applyCreateQuery()
 })
 
 watch(
   () => route.query.mode,
   () => {
     if (!loading.value) applyRouteQuery()
+  },
+)
+
+watch(
+  () => route.query.create,
+  () => {
+    if (!loading.value) void applyCreateQuery()
   },
 )
 
@@ -208,7 +224,9 @@ const moveTargets = computed(() =>
 )
 
 const hasActiveFilter = computed(() => !!modeFilter.value)
-const canSubmitCreate = computed(() => !!createStyleId.value && !!createMode.value)
+const canSubmitCreate = computed(
+  () => !!createName.value.trim() && !!createStyleId.value,
+)
 
 function toggleMenu(menu: Exclude<OpenMenu, null>) {
   openMenu.value = openMenu.value === menu ? null : menu
@@ -238,8 +256,7 @@ function setSort(by: ProjectSort, asc: boolean) {
 }
 
 async function openCreate() {
-  const qMode = parseModeQuery(route.query.mode)
-  createMode.value = qMode || createMode.value || 'pipeline'
+  createMode.value = 'pipeline'
   createName.value = ''
   createStyleId.value = styleOptions.value[0]?.id ?? ''
   createAspect.value = '16:9'
@@ -284,11 +301,12 @@ async function createProject() {
   const style = selectedStyle.value
   const name = createName.value.trim()
   const note = createNote.value.trim()
-  const untitled = !name
   const item = await projectsService.createProject({
     name,
-    untitled,
-    mode: createMode.value,
+    untitled: false,
+    mode: 'pipeline',
+    contentSource: 'blank',
+    episodeCount: 1,
     cover: style?.cover ?? null,
     styleId: style?.id,
     styleLabel: style?.label,
@@ -301,10 +319,11 @@ async function createProject() {
         aspect: createAspect.value,
       }),
     tags: style?.label ? [style.label] : [],
-    stageLabel:
-      createMode.value === 'canvas' ? t('projects.stageCanvas') : t('projects.stageScript'),
+    stageLabel: t('projects.stageScript'),
   })
-  projects.value = await projectsService.getProjects()
+  if (!projectsService.isDraft(item.id)) {
+    projects.value = await projectsService.getProjects()
+  }
   closeCreate()
   statusTab.value = 'all'
   await openProject(item)
@@ -317,6 +336,8 @@ async function quickCreate(mode?: CreateMode) {
   const item = await projectsService.createProject({
     untitled: true,
     mode: m,
+    contentSource: 'blank',
+    persist: m === 'canvas',
     cover: style?.cover ?? null,
     styleId: style?.id,
     styleLabel: style?.label,
@@ -328,7 +349,9 @@ async function quickCreate(mode?: CreateMode) {
     tags: style?.label ? [style.label] : [],
     stageLabel: m === 'canvas' ? t('projects.stageCanvas') : t('projects.stageScript'),
   })
-  projects.value = await projectsService.getProjects()
+  if (m === 'canvas') {
+    projects.value = await projectsService.getProjects()
+  }
   statusTab.value = 'all'
   await openProject(item)
 }
@@ -671,6 +694,9 @@ function onModalKeydown(e: KeyboardEvent) {
               <span class="project-untitled-tag">{{ t('projects.untitledBadge') }}</span>
             </div>
             <p class="project-meta">
+              <template v-if="project.episodeCount">
+                {{ t('create.episodeCount', { n: project.episodeCount }) }} ·
+              </template>
               <template v-if="project.styleLabel">{{ project.styleLabel }} · </template>
               <template v-if="project.aspectRatio">{{ project.aspectRatio }} · </template>
               {{ formatRelativeTime(project.updatedAt) }}
@@ -751,6 +777,9 @@ function onModalKeydown(e: KeyboardEvent) {
             <span v-if="project.pinned" class="project-pin">{{ t('projects.pin') }}</span>
           </div>
           <p class="project-meta">
+            <template v-if="project.episodeCount">
+              {{ t('create.episodeCount', { n: project.episodeCount }) }} ·
+            </template>
             <template v-if="project.styleLabel">{{ project.styleLabel }} · </template>
             <template v-if="project.aspectRatio">{{ project.aspectRatio }} · </template>
             {{ formatRelativeTime(project.updatedAt) }}
@@ -810,40 +839,16 @@ function onModalKeydown(e: KeyboardEvent) {
           </header>
 
           <div class="project-modal-body">
-            <div class="project-form-field">
-              <span class="project-form-label">{{ t('projects.formMode') }}</span>
-              <div class="project-aspect-row">
-                <button
-                  type="button"
-                  class="project-aspect-btn"
-                  :class="{ active: createMode === 'pipeline' }"
-                  @click="createMode = 'pipeline'"
-                >
-                  {{ t('projects.filterPipeline') }}
-                </button>
-                <button
-                  type="button"
-                  class="project-aspect-btn"
-                  :class="{ active: createMode === 'canvas' }"
-                  @click="createMode = 'canvas'"
-                >
-                  {{ t('projects.filterCanvas') }}
-                </button>
-              </div>
-            </div>
-
             <label class="project-form-field">
-              <span class="project-form-label">
-                {{ t('projects.formName') }}
-                <em>{{ t('projects.formNameOptional') }}</em>
-              </span>
+              <span class="project-form-label">{{ t('projects.formName') }}</span>
               <input
                 ref="nameInputRef"
                 v-model="createName"
                 type="text"
                 class="project-form-input"
-                :placeholder="t('projects.formNamePlaceholderOptional')"
+                :placeholder="t('projects.formNamePlaceholder')"
                 maxlength="40"
+                required
                 @keydown.enter.prevent="createProject"
               />
             </label>

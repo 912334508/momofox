@@ -13,6 +13,8 @@ import {
   type CanvasStyleCat,
 } from '@/types/canvas'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
+import type { NavOrigin } from '@/utils/navOrigin'
+import { mergeOrigin, originBackLocation } from '@/utils/navOrigin'
 
 type MenuKey = 'style' | 'ratio' | 'episode' | null
 
@@ -24,11 +26,11 @@ const props = defineProps<{
   episodeName?: string
   episodes?: ProjectTreeNode[]
   canvasProjectMode?: boolean
+  navOrigin?: NavOrigin
 }>()
 
 const emit = defineEmits<{
   switchEpisode: [id: string]
-  addEpisode: []
 }>()
 
 const { t } = useI18n()
@@ -73,6 +75,8 @@ const canReturnStudio = computed(
 const returnLabel = computed(() => {
   if (props.returnFrom === 'assets') return t('canvas.returnToAssets')
   if (props.returnFrom === 'script') return t('canvas.returnToScript')
+  if (props.returnFrom === 'storyboard') return t('canvas.returnToWorkspace')
+  if (props.navOrigin === 'home') return t('common.backHome')
   if (props.canvasProjectMode || !props.returnFrom) return t('canvas.returnToProjects')
   return t('canvas.returnToWorkspace')
 })
@@ -149,7 +153,7 @@ function goHome() {
 
 async function goBackStudio() {
   await canvas.persist({ flush: true })
-  await router.push({ name: 'studio', query: { mode: 'canvas' } })
+  await router.push(originBackLocation(props.navOrigin ?? 'studio', 'canvas'))
 }
 
 async function goBackWorkspace() {
@@ -158,10 +162,13 @@ async function goBackWorkspace() {
     await router.push({
       name: 'project-workspace',
       params: { id: props.returnProjectId },
-      query: {
-        episodeId: props.returnEpisodeId,
-        stage: props.returnFrom ?? 'assets',
-      },
+      query: mergeOrigin(
+        {
+          episodeId: props.returnEpisodeId,
+          stage: props.returnFrom ?? 'assets',
+        },
+        props.navOrigin ?? 'studio',
+      ),
     })
     return
   }
@@ -173,11 +180,6 @@ async function goBackWorkspace() {
 function onPickEpisode(id: string) {
   openMenu.value = null
   emit('switchEpisode', id)
-}
-
-function onAddEpisode() {
-  openMenu.value = null
-  emit('addEpisode')
 }
 
 async function onTitleBlur() {
@@ -243,9 +245,6 @@ onBeforeUnmount(() => {
                 @click="onPickEpisode(ep.id)"
               >
                 {{ ep.name?.trim() || t('projects.untitledEpisode') }}
-              </button>
-              <button type="button" class="ff-ep-item" @click="onAddEpisode">
-                + {{ t('projects.addEpisode') }}
               </button>
             </div>
           </div>

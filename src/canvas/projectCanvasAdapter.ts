@@ -1,3 +1,4 @@
+import { API_CONFIG } from '@/api/client'
 import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
 import { canvasAssetService } from '@/api/services/canvasAssetService'
 import type {
@@ -14,6 +15,7 @@ import type {
   WorkflowStageId,
 } from '@/types'
 import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
+import { mergeOrigin, type NavOrigin } from '@/utils/navOrigin'
 
 export type EpisodeCanvasKey = {
   projectId: string
@@ -49,6 +51,7 @@ export function episodeCanvasRoute(
   options?: {
     nodeId?: string
     from?: WorkflowStageId
+    origin?: NavOrigin
   },
 ): RouteLocationRaw {
   const query: LocationQueryRaw = {
@@ -57,7 +60,7 @@ export function episodeCanvasRoute(
   }
   if (options?.nodeId) query.nodeId = options.nodeId
   if (options?.from) query.from = options.from
-  return { name: 'canvas', query }
+  return { name: 'canvas', query: mergeOrigin(query, options?.origin ?? 'studio') }
 }
 
 export function findPrimaryScriptNode(doc: CanvasDocument): CanvasFlowNode | undefined {
@@ -263,27 +266,30 @@ function spawnAssetGraphOntoDoc(
         ratio: item.ratio,
         styleLabel: item.styleLabel,
       }
-      if (
-        (kind === 'character' ||
-          kind === 'scene' ||
-          kind === 'prop' ||
-          kind === 'image') &&
-        !data.mediaUrl &&
-        !data.thumbUrl
-      ) {
-        const category =
-          kind === 'character'
-            ? 'character'
-            : kind === 'scene'
-              ? 'scene'
-              : kind === 'prop'
-                ? 'prop'
-                : undefined
-        const { url } = randomCanvasTestImage(category)
-        data.mediaUrl = url
-        data.thumbUrl = url
-        data.status = 'ready'
+      if (!data.mediaUrl && !data.thumbUrl) {
+        if (kind === 'character' || kind === 'scene' || kind === 'prop' || kind === 'image') {
+          const category =
+            kind === 'character'
+              ? 'character'
+              : kind === 'scene'
+                ? 'scene'
+                : kind === 'prop'
+                  ? 'prop'
+                  : undefined
+          const { url } = randomCanvasTestImage(category)
+          data.mediaUrl = url
+          data.thumbUrl = url
+        } else if (kind === 'audio') {
+          data.thumbUrl =
+            'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80'
+        } else if (kind === 'video') {
+          const { url } = randomCanvasTestImage('scene')
+          data.thumbUrl = url
+          data.mediaUrl =
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+        }
       }
+      if (data.mediaUrl || data.thumbUrl) data.status = 'ready'
       const itemNode: CanvasFlowNode = {
         id: uid(kind),
         type: kind,
@@ -319,7 +325,7 @@ export async function ensureEpisodeAssetsDecomposed(
   }
 
   const plain = plainFromHtml(scriptNode.data.bodyText)
-  if (!plain) {
+  if (!plain && !API_CONFIG.useMock) {
     return listAssetsFromDoc(doc, key.episodeId)
   }
 

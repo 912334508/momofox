@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { projectsService } from '@/api'
-import type { ProjectTreeNode, ProjectWorkspace, WorkflowStageId } from '@/types'
+import type {
+  ProjectAspectRatio,
+  ProjectStyleOption,
+  ProjectTreeNode,
+  ProjectWorkspace,
+  WorkflowStageId,
+} from '@/types'
 import { useTheme } from '@/composables/useTheme'
 import NavIcon from '@/components/shared/NavIcon.vue'
-import EpisodeSwitcher from '@/components/workspace/EpisodeSwitcher.vue'
 import WorkflowNav from '@/components/workspace/WorkflowNav.vue'
 import WorkflowStageHost from '@/components/workspace/WorkflowStageHost.vue'
+import { originBackLocation, readNavOrigin } from '@/utils/navOrigin'
 
-/** 项目制作工作台 — 剧集目录 + 三段工作流 */
+/** 项目制作工作台 — 截图式顶栏 + 可编辑项目名 */
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -23,10 +30,38 @@ const nodes = ref<ProjectTreeNode[]>([])
 const activeNodeId = ref<string | null>(null)
 const activeStage = ref<WorkflowStageId>('script')
 
+const styleOptions = ref<ProjectStyleOption[]>([])
+const styleMenuOpen = ref(false)
+const aspectMenuOpen = ref(false)
+const prefsRef = ref<HTMLElement | null>(null)
+
+const editingName = ref(false)
+const nameDraft = ref('')
+const nameSaving = ref(false)
+const nameInputRef = ref<HTMLInputElement | null>(null)
+
+const ASPECT_IDS: ProjectAspectRatio[] = ['16:9', '9:16', '1:1', '4:3', '3:4']
+const ASPECT_KEY: Record<ProjectAspectRatio, string> = {
+  '16:9': 'projects.aspect_16_9',
+  '9:16': 'projects.aspect_9_16',
+  '1:1': 'projects.aspect_1_1',
+  '4:3': 'projects.aspect_4_3',
+  '3:4': 'projects.aspect_3_4',
+}
+
+onClickOutside(prefsRef, () => {
+  styleMenuOpen.value = false
+  aspectMenuOpen.value = false
+})
+
 const projectId = computed(() => String(route.params.id || ''))
 
 const activeEpisode = computed(
   () => nodes.value.find((n) => n.id === activeNodeId.value && n.type === 'episode') ?? null,
+)
+
+const episodes = computed(() =>
+  nodes.value.filter((n) => n.type === 'episode').sort((a, b) => a.order - b.order),
 )
 
 const projectDisplayName = computed(() => {
@@ -36,9 +71,16 @@ const projectDisplayName = computed(() => {
   return p.name
 })
 
-const episodeCount = computed(
-  () => nodes.value.filter((n) => n.type === 'episode').length,
-)
+const selectedStyle = computed(() => {
+  const id = workspace.value?.project.styleId
+  return styleOptions.value.find((s) => s.id === id) ?? styleOptions.value[0] ?? null
+})
+
+const aspectLabel = computed(() => {
+  const ratio = workspace.value?.project.aspectRatio ?? '16:9'
+  if (ratio === '16:9') return t('projects.aspectDefault')
+  return t(ASPECT_KEY[ratio] ?? 'projects.aspectDefault')
+})
 
 async function persistWorkspace() {
   if (!projectId.value) return
@@ -53,8 +95,12 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const data = await projectsService.getWorkspace(projectId.value)
+    const [data, styles] = await Promise.all([
+      projectsService.getWorkspace(projectId.value),
+      projectsService.getStyles(),
+    ])
     workspace.value = data
+    styleOptions.value = styles
     nodes.value = [...data.nodes]
     const qEpisode = typeof route.query.episodeId === 'string' ? route.query.episodeId : ''
     const qStage = route.query.stage
@@ -78,23 +124,17 @@ onMounted(load)
 watch(projectId, load)
 
 function goBack() {
-  router.push({ name: 'studio', query: { mode: 'pipeline' } })
+  void (async () => {
+    if (projectsService.isDraft(projectId.value)) {
+      await projectsService.discardDraft(projectId.value)
+    }
+    router.push(originBackLocation(readNavOrigin(route.query), 'pipeline'))
+  })()
 }
 
-async function selectNode(id: string) {
-  const node = nodes.value.find((n) => n.id === id)
-  if (!node || node.type !== 'episode') return
-  activeNodeId.value = id
-  if (node.stage) activeStage.value = node.stage
-  await persistWorkspace()
-}
-
-async function addEpisode(name: string) {
-  const node = await projectsService.addEpisode(projectId.value, name)
-  nodes.value = [...nodes.value, node]
-  activeNodeId.value = node.id
-  activeStage.value = 'script'
-}
+const backLabel = computed(() =>
+  readNavOrigin(route.query) === 'home' ? t('common.backHome') : t('projects.backToLibrary'),
+)
 
 function onScriptImported() {
   const node = nodes.value.find((n) => n.id === activeNodeId.value)
@@ -121,28 +161,74 @@ async function onNextStep() {
   await persistWorkspace()
 }
 
-async function renameEpisode(id: string, name: string) {
-  const node = await projectsService.renameEpisode(projectId.value, id, name)
-  const local = nodes.value.find((n) => n.id === id)
-  if (local) local.name = node.name
+async function startEditName() {
+  if (!workspace.value) return
+  nameDraft.value = workspace.value.project.untitled ? '' : workspace.value.project.name
+  editingName.value = true
+  await nextTick()
+  nameInputRef.value?.focus()
+  nameInputRef.value?.select()
 }
 
-async function deleteEpisode(id: string) {
+async function saveName() {
+  if (!workspace.value || nameSaving.value || !editingName.value) return
+  nameSaving.value = true
   try {
-    await projectsService.deleteEpisode(projectId.value, id)
-  } catch (e) {
-    alert(e instanceof Error ? e.message : t('projects.deleteEpisodeFailed'))
-    return
+    const updated = await projectsService.renameProject(projectId.value, nameDraft.value)
+    workspace.value = { ...workspace.value, project: updated }
+    editingName.value = false
+  } finally {
+    nameSaving.value = false
   }
-  const idx = nodes.value.findIndex((n) => n.id === id)
-  if (idx < 0) return
-  nodes.value.splice(idx, 1)
-  if (activeNodeId.value === id) {
-    const next = nodes.value.find((n) => n.type === 'episode')
-    activeNodeId.value = next?.id ?? null
-    if (next?.stage) activeStage.value = next.stage
-  }
+}
+
+function cancelEditName() {
+  editingName.value = false
+}
+
+async function selectStyle(style: ProjectStyleOption) {
+  if (!workspace.value) return
+  styleMenuOpen.value = false
+  const updated = await projectsService.updateProject(projectId.value, {
+    styleId: style.id,
+    styleLabel: style.label,
+    cover: style.cover,
+  })
+  workspace.value = { ...workspace.value, project: updated }
+}
+
+async function selectAspect(ratio: ProjectAspectRatio) {
+  if (!workspace.value) return
+  aspectMenuOpen.value = false
+  const updated = await projectsService.updateProject(projectId.value, { aspectRatio: ratio })
+  workspace.value = { ...workspace.value, project: updated }
+}
+
+function toggleStyleMenu() {
+  styleMenuOpen.value = !styleMenuOpen.value
+  if (styleMenuOpen.value) aspectMenuOpen.value = false
+}
+
+function toggleAspectMenu() {
+  aspectMenuOpen.value = !aspectMenuOpen.value
+  if (aspectMenuOpen.value) styleMenuOpen.value = false
+}
+
+async function onStageChange(stage: WorkflowStageId) {
+  activeStage.value = stage
   await persistWorkspace()
+}
+
+function onSelectEpisode(id: string) {
+  activeNodeId.value = id
+  void persistWorkspace()
+}
+
+async function onEpisodesChanged() {
+  if (!projectId.value) return
+  const data = await projectsService.getWorkspace(projectId.value)
+  nodes.value = [...data.nodes]
+  workspace.value = data
 }
 </script>
 
@@ -153,54 +239,121 @@ async function deleteEpisode(id: string) {
     <div v-else-if="error" class="ws-boot">
       <p>{{ error }}</p>
       <button type="button" class="asset-btn primary" @click="goBack">
-        {{ t('projects.backToLibrary') }}
+        {{ backLabel }}
       </button>
     </div>
 
     <template v-else-if="workspace">
-      <header class="ws-topbar">
-        <div class="ws-topbar-left">
-          <button type="button" class="ws-back" @click="goBack">
+      <header class="ws-chrome">
+        <div class="ws-chrome-left">
+          <button type="button" class="ws-back" :title="backLabel" @click="goBack">
             <NavIcon name="back" />
-            {{ t('projects.title') }}
           </button>
-          <div class="ws-project-title">
-            <h1>{{ projectDisplayName }}</h1>
-            <p>
-              <span v-if="workspace.project.styleLabel">{{ workspace.project.styleLabel }}</span>
-              <span v-if="workspace.project.aspectRatio"> · {{ workspace.project.aspectRatio }}</span>
-            </p>
+
+          <div class="ws-name-block">
+            <input
+              v-if="editingName"
+              ref="nameInputRef"
+              v-model="nameDraft"
+              type="text"
+              class="ws-name-input"
+              maxlength="40"
+              :placeholder="t('projects.formNamePlaceholderOptional')"
+              :disabled="nameSaving"
+              @keydown.enter.prevent="saveName"
+              @keydown.esc.prevent="cancelEditName"
+              @blur="saveName"
+            />
+            <button
+              v-else
+              type="button"
+              class="ws-name-btn"
+              :title="t('projects.renameHint')"
+              @click="startEditName"
+            >
+              <span class="ws-name-text">{{ projectDisplayName }}</span>
+            </button>
           </div>
-          <EpisodeSwitcher
-            :nodes="nodes"
-            :active-node-id="activeNodeId"
-            :compact="episodeCount <= 1"
-            @select="selectNode"
-            @add-episode="addEpisode"
-            @rename-episode="renameEpisode"
-            @delete-episode="deleteEpisode"
-          />
         </div>
-        <button
-          type="button"
-          class="assets-icon-btn"
-          :title="t('common.theme')"
-          @click="toggleTheme($event.clientX, $event.clientY)"
-        >
-          <NavIcon :name="themeIconKey" />
-        </button>
+
+        <WorkflowNav :active-stage="activeStage" @change="onStageChange" />
+
+        <div ref="prefsRef" class="ws-chrome-right">
+          <div class="ws-prefs">
+            <button type="button" class="ws-pref-style" @click="toggleStyleMenu">
+              <img
+                v-if="selectedStyle?.cover"
+                class="ws-pref-thumb"
+                :src="selectedStyle.cover"
+                :alt="selectedStyle.label"
+              />
+              <span class="ws-pref-label">{{
+                selectedStyle?.label ?? t('projects.formSelectStyle')
+              }}</span>
+              <span class="ws-pref-caret">▾</span>
+            </button>
+            <span class="ws-pref-divider" aria-hidden="true" />
+            <button type="button" class="ws-pref-aspect" @click="toggleAspectMenu">
+              <span class="ws-pref-label">{{ aspectLabel }}</span>
+              <span class="ws-pref-caret">▾</span>
+            </button>
+
+            <div v-if="styleMenuOpen" class="ws-pref-menu ws-pref-menu-style">
+              <button
+                v-for="style in styleOptions"
+                :key="style.id"
+                type="button"
+                class="ws-pref-option"
+                :class="{ active: selectedStyle?.id === style.id }"
+                @click="selectStyle(style)"
+              >
+                <img class="ws-pref-thumb" :src="style.cover" :alt="style.label" />
+                <span>
+                  <strong>{{ style.label }}</strong>
+                  <small>{{ style.desc }}</small>
+                </span>
+              </button>
+            </div>
+
+            <div v-if="aspectMenuOpen" class="ws-pref-menu ws-pref-menu-aspect">
+              <button
+                v-for="id in ASPECT_IDS"
+                :key="id"
+                type="button"
+                class="ws-pref-option"
+                :class="{ active: workspace.project.aspectRatio === id }"
+                @click="selectAspect(id)"
+              >
+                <strong>{{ t(ASPECT_KEY[id]) }}</strong>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="assets-icon-btn"
+            :title="t('common.theme')"
+            @click="toggleTheme($event.clientX, $event.clientY)"
+          >
+            <NavIcon :name="themeIconKey" />
+          </button>
+        </div>
       </header>
+
+      <div id="ws-flow-actions" class="ws-flow-extra" />
 
       <div class="ws-body ws-body-full">
         <div class="ws-main">
-          <WorkflowNav :active-stage="activeStage" @change="activeStage = $event" />
           <WorkflowStageHost
             :stage="activeStage"
             :episode="activeEpisode"
+            :episodes="episodes"
             :project-name="projectDisplayName"
             :project-id="projectId"
             @script-imported="onScriptImported"
             @next-step="onNextStep"
+            @select-episode="onSelectEpisode"
+            @episodes-changed="onEpisodesChanged"
           />
         </div>
       </div>

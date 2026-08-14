@@ -4,8 +4,8 @@
       "id": "start",
       "variant": "start",
       "badge": { "dot": "pink", "text": "全链路" },
-      "title": "开始创作",
-      "description": "Agent 三阶段引导，从剧本到成片一气呵成",
+      "title": "短剧Agent",
+      "description": "一键新建未命名项目，直接进入剧本 → 资产 → 分镜",
       "images": [
         "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=120&q=80",
         "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=100&q=80",
@@ -13,39 +13,26 @@
       ]
     },
     {
-      "id": "free",
-      "variant": "free",
-      "badge": { "dot": "blue", "text": "Agent 驱动" },
-      "title": "自由创作",
-      "description": "跳过流程约束，自由组合模型与镜头语言",
-      "images": [
-        "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=120&q=80",
-        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=100&q=80"
-      ]
-    },
-    {
       "id": "canvas",
       "variant": "canvas",
       "badge": { "dot": "green", "text": "无限画布" },
-      "title": "画布创作",
-      "description": "节点画布串起文本、图片、视频，连线编排生成链路",
+      "title": "自由画布",
+      "description": "一键新建未命名项目，直接进入无限画布创作",
       "images": [
         "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=120&q=80",
         "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=100&q=80"
       ]
     },
     {
-      "id": "space",
-      "variant": "space",
-      "badge": { "dot": "yellow", "text": "工作台" },
-      "title": "创作空间",
-      "description": "管理项目、资产与草稿，随时回溯修改",
-      "projects": [
-        { "name": "樱花日记", "active": true },
-        { "name": "暗夜猎人.ep2", "active": false },
-        { "name": "节点实验·光影", "active": false }
-      ],
-      "activeCount": 4
+      "id": "free",
+      "variant": "free",
+      "badge": { "dot": "blue", "text": "沙盒" },
+      "title": "自由创作",
+      "description": "不写入项目库的对话沙盒，适合快速试玩",
+      "images": [
+        "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=120&q=80",
+        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=100&q=80"
+      ]
     }
   ],
   "hero": {
@@ -53,8 +40,8 @@
     "highlight": "到一部片",
     "tagline": "AI 驱动 · 影视级生成",
     "descriptions": [
-      "Agent 替你跑完整个片场，剧本、资产、分镜全程编排。",
-      "导演级建议伴随每一步，随时回溯修改。"
+      "项目管作品，集管创作；短剧Agent与自由画布是同一项目的两种工作方式。",
+      "首页可直接新建或打开最近项目，随时回溯修改。"
     ]
   }
 }

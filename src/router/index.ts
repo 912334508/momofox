@@ -52,6 +52,12 @@ const router = createRouter({
       meta: { hideParticles: true },
     },
     {
+      path: '/studio/projects/:id/storyboard',
+      name: 'storyboard-editor',
+      component: () => import('@/views/StoryboardPage.vue'),
+      meta: { hideParticles: true },
+    },
+    {
       path: '/studio/projects/:id',
       name: 'project-workspace',
       component: () => import('@/views/ProjectWorkspacePage.vue'),
