@@ -186,6 +186,25 @@
       "comingSoon": "近日公開",
       "addAsset": "アセット追加"
     },
+    "scriptConsole": {
+      "placeholderScreenplay": "既存の脚本を直接読み込む",
+      "placeholderNovel": "既存の小説／原文を脚本にする",
+      "screenplay": "脚本",
+      "novelOriginal": "小説/原文",
+      "uploadFile": "ファイルをアップロード",
+      "clearFile": "削除",
+      "fileTypeError": ".txt / .docx のみ対応",
+      "importFailed": "文書を読み込めません。TXTまたはDOCXファイルを選択してください",
+      "episodeCountLabel": "{n} 話",
+      "episodeUnit": "話",
+      "episodeCustom": "カスタム",
+      "outlineTitle": "脚本アウトライン",
+      "viewOutline": "アウトラインを見る",
+      "enterEdit": "編集する",
+      "noOutlineYet": "先に脚本を読み込み、確定でアウトラインを生成してください",
+      "parsing": "脚本アウトラインを解析中…",
+      "manualFile": "貼り付け.txt"
+    },
     "assetGroup": {
       "tabsAria": "アセット分類",
       "cat": {
@@ -982,6 +1001,11 @@
     "originalIdea": "オリジナル案",
     "summary": "脚本要約",
     "episodeScripts": "話別脚本",
+    "episodeOutline": "話別アウトライン",
+    "scriptBody": "脚本本文",
+    "emptyIdea": "オリジナル案はまだありません",
+    "emptySummary": "要約はまだありません（既存脚本の場合は不要なことがあります）",
+    "emptyBody": "脚本本文はまだありません",
     "customCount": "話数",
     "storyType": "物語タイプ",
     "audience": "想定視聴者",

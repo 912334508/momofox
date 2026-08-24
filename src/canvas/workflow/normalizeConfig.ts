@@ -14,6 +14,7 @@ import {
   type CanvasNodeData,
   type CanvasNodeKind,
   type CanvasScriptAssetStatus,
+  type CanvasScriptSourceKind,
   type CanvasTextStyle,
 } from '@/types/canvas'
 import type {
@@ -32,6 +33,7 @@ import type {
 const STATUSES: readonly CanvasGenStatus[] = ['idle', 'running', 'ready', 'error']
 const TEXT_STYLES: readonly CanvasTextStyle[] = ['paragraph', 'h1', 'h2', 'h3']
 const ASSET_STATUSES: readonly CanvasScriptAssetStatus[] = ['idle', 'running', 'ready', 'error']
+const SCRIPT_SOURCE_KINDS: readonly CanvasScriptSourceKind[] = ['screenplay', 'novel']
 const NODE_KINDS: readonly CanvasNodeKind[] = [
   'character', 'scene', 'director3d', 'text', 'script', 'image', 'prop',
   'video', 'audio', 'assetGroup', 'assetCategory',
@@ -61,6 +63,12 @@ function asAssetStatus(v: unknown): CanvasScriptAssetStatus {
   return ASSET_STATUSES.includes(v as CanvasScriptAssetStatus)
     ? (v as CanvasScriptAssetStatus)
     : 'idle'
+}
+
+function optionalScriptSourceKind(v: unknown): CanvasScriptSourceKind | undefined {
+  return SCRIPT_SOURCE_KINDS.includes(v as CanvasScriptSourceKind)
+    ? (v as CanvasScriptSourceKind)
+    : undefined
 }
 
 function asNodeKind(v: unknown, fallback: CanvasNodeKind): CanvasNodeKind {
@@ -145,6 +153,12 @@ export function normalizeScriptConfig(raw: unknown, fallbackTitle = 'script'): S
     textStyle: asTextStyle(r.textStyle ?? defaults.textStyle),
     cardColor: optionalString(r.cardColor),
     assetStatus: asAssetStatus(r.assetStatus),
+    sourceKind: optionalScriptSourceKind(r.sourceKind),
+    sourceFileName: optionalString(r.sourceFileName),
+    episodeCount: (() => {
+      const n = asNumber(r.episodeCount, 0)
+      return n >= 1 ? Math.min(n, 200) : undefined
+    })(),
     deepThinking: optionalBoolean(r.deepThinking) ?? false,
   }
 }

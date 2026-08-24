@@ -3,7 +3,7 @@
  *
  * 生命周期约定（操作栏 / 编辑栏各自独立）：
  * - 图片类（character / scene / image / prop）共用 MediaImageEditPanel
- * - 文本类（text / script）共用 TextEditPanel（文本编辑栏）
+ * - 文本节点使用 TextEditPanel；剧本节点使用独立 ScriptEditPanel
  * - 新增其它 kind：再建独立 EditPanel；图片类 / 文本类分别挂共用面板即可
  * - Board 只挂通用 Host，禁止出现 if (kind === 'image') 业务分支
  * - 新增节点：新建 *TopConsole / *EditPanel → registry 登记 → 不动其它 kind 文件
@@ -13,7 +13,7 @@
  * 2. canvas/workflow/types.ts 补对应 *NodeConfig 判别联合分支
  * 3. canvas/workflow/normalizeConfig.ts 补 normalize*
  * 4. 本文件加一条：component / editPanel? / topConsole? / menus / models
- *    若是图片类，editPanel 用 MediaImageEditPanel；文本/剧本用 TextEditPanel
+ *    若是图片类，editPanel 用 MediaImageEditPanel
  * 5. i18n 五语种补 kind 文案
  * 6. 不要改其它 kind 的面板文件；serialize / Board 主流程无需改
  */
@@ -24,6 +24,7 @@ import ImageNode from '@/components/canvas/ImageNode.vue'
 import AssetGroupNode from '@/components/canvas/AssetGroupNode.vue'
 import AssetCategoryNode from '@/components/canvas/AssetCategoryNode.vue'
 import TextEditPanel from '@/components/canvas/edit/TextEditPanel.vue'
+import ScriptEditPanel from '@/components/canvas/edit/ScriptEditPanel.vue'
 import MediaImageEditPanel from '@/components/canvas/edit/MediaImageEditPanel.vue'
 import AudioEditPanel from '@/components/canvas/edit/AudioEditPanel.vue'
 import ImageTopConsole from '@/components/canvas/ImageTopConsole.vue'
@@ -90,6 +91,7 @@ const assetGroup = markRaw(AssetGroupNode)
 const assetCategory = markRaw(AssetCategoryNode)
 /** 编辑栏 / 操作栏不进 Vue Flow 响应式节点，勿 markRaw 成「空壳」以免 <component :is> 解析失败 */
 const textEdit = TextEditPanel
+const scriptEdit = ScriptEditPanel
 const textTop = TextTopConsole
 /** 角色 / 场景 / 图片 / 道具 共用图片类编辑栏 */
 const mediaImageEdit = MediaImageEditPanel
@@ -200,9 +202,8 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
   {
     kind: 'script',
     component: text,
-    /** 与 text 共用 TextEditPanel（文本编辑栏） */
-    editPanel: textEdit,
-    topConsole: textTop,
+    editPanel: scriptEdit,
+    topConsole: null,
     fullscreenMaskClass: 'ff-text-fs-mask',
     quickAdd: { icon: 'script', order: 55, enabled: true },
     inAddPanel: true,

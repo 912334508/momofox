@@ -186,6 +186,25 @@
       "comingSoon": "जल्द आ रहा है",
       "addAsset": "एसेट जोड़ें"
     },
+    "scriptConsole": {
+      "placeholderScreenplay": "मौजूदा पटकथा सीधे आयात करें",
+      "placeholderNovel": "मौजूदा उपन्यास/मूल पाठ को पटकथा बनाएँ",
+      "screenplay": "पटकथा",
+      "novelOriginal": "उपन्यास/मूल पाठ",
+      "uploadFile": "फ़ाइल अपलोड करें",
+      "clearFile": "हटाएँ",
+      "fileTypeError": "केवल .txt / .docx समर्थित",
+      "importFailed": "दस्तावेज़ पढ़ा नहीं जा सका। TXT या DOCX फ़ाइल चुनें",
+      "episodeCountLabel": "{n} एप.",
+      "episodeUnit": "एप.",
+      "episodeCustom": "कस्टम",
+      "outlineTitle": "पटकथा रूपरेखा",
+      "viewOutline": "रूपरेखा देखें",
+      "enterEdit": "संपादित करें",
+      "noOutlineYet": "पहले पटकथा आयात कर पुष्टि से रूपरेखा बनाएँ",
+      "parsing": "पटकथा रूपरेखा बनाई जा रही है…",
+      "manualFile": "pasted.txt"
+    },
     "assetGroup": {
       "tabsAria": "एसेट श्रेणियाँ",
       "cat": {
@@ -982,6 +1001,11 @@
     "originalIdea": "मूल विचार",
     "summary": "स्क्रिप्ट सारांश",
     "episodeScripts": "एपिसोड स्क्रिप्ट",
+    "episodeOutline": "एपिसोड रूपरेखा",
+    "scriptBody": "स्क्रिप्ट मुख्य पाठ",
+    "emptyIdea": "अभी कोई मूल विचार नहीं",
+    "emptySummary": "अभी कोई सारांश नहीं (मौजूदा पटकथा में छोड़ा जा सकता है)",
+    "emptyBody": "अभी कोई मुख्य पाठ नहीं",
     "customCount": "एपिसोड संख्या",
     "storyType": "कहानी प्रकार",
     "audience": "दर्शक",

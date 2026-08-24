@@ -186,6 +186,25 @@
       "comingSoon": "暂未开放",
       "addAsset": "新增资产"
     },
+    "scriptConsole": {
+      "placeholderScreenplay": "已有剧本直接导入",
+      "placeholderNovel": "已有小说/原文需要制作成剧本",
+      "screenplay": "剧本",
+      "novelOriginal": "小说/原文",
+      "uploadFile": "上传文件",
+      "clearFile": "删除",
+      "fileTypeError": "仅支持 .txt / .docx",
+      "importFailed": "文档读取失败，请上传 TXT 或 DOCX 文件",
+      "episodeCountLabel": "{n} 集",
+      "episodeUnit": "集",
+      "episodeCustom": "自定义",
+      "outlineTitle": "剧本大纲",
+      "viewOutline": "查看大纲",
+      "enterEdit": "进入编辑",
+      "noOutlineYet": "请先导入剧本并点击确定生成大纲",
+      "parsing": "正在解析剧本大纲…",
+      "manualFile": "粘贴导入.txt"
+    },
     "assetGroup": {
       "tabsAria": "资产分类",
       "cat": {
@@ -982,6 +1001,11 @@
     "originalIdea": "原始创意",
     "summary": "剧本摘要",
     "episodeScripts": "分集剧本",
+    "episodeOutline": "分集大纲",
+    "scriptBody": "剧本正文",
+    "emptyIdea": "暂无原始创意内容",
+    "emptySummary": "暂无剧本摘要（已有剧本导入可不生成摘要）",
+    "emptyBody": "暂无剧本正文",
     "customCount": "自定义集数",
     "storyType": "故事类型",
     "audience": "目标受众",

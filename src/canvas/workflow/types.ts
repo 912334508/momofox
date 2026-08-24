@@ -9,6 +9,7 @@ import type {
   CanvasGenStatus,
   CanvasNodeKind,
   CanvasScriptAssetStatus,
+  CanvasScriptSourceKind,
   CanvasTextStyle,
 } from '@/types/canvas'
 
@@ -47,6 +48,9 @@ export interface ScriptNodeConfig extends NodeConfigBase {
   textStyle: CanvasTextStyle
   cardColor?: string
   assetStatus: CanvasScriptAssetStatus
+  sourceKind?: CanvasScriptSourceKind
+  sourceFileName?: string
+  episodeCount?: number
   deepThinking?: boolean
 }
 

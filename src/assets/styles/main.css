@@ -3697,7 +3697,7 @@ body {
 
 .sa-more-menu {
   position: fixed;
-  z-index: 80;
+  z-index: 1300;
   min-width: 220px;
   padding: 6px;
   border-radius: 14px;
@@ -3749,6 +3749,114 @@ body {
 
 [data-theme='light'] .sa-card {
   background: rgba(255, 255, 255, 0.72);
+}
+
+.sa-card-tabs {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sa-page.is-embed .sa-card-tabs {
+  padding-bottom: 0;
+}
+
+.sa-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  overflow-x: auto;
+}
+
+[data-theme='light'] .sa-tabs {
+  background: #eef0f5;
+  border-bottom-color: #e2e5ec;
+}
+
+[data-theme='dark'] .sa-tabs {
+  background: #1a1c24;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.sa-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 14px 14px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sa-tab:hover {
+  color: var(--text);
+}
+
+.sa-tab.active {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.sa-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: #7c3aed;
+}
+
+.sa-tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: color-mix(in srgb, var(--bg, #fff) 88%, transparent);
+}
+
+[data-theme='light'] .sa-tab-panel {
+  background: #f7f8fc;
+}
+
+[data-theme='dark'] .sa-tab-panel {
+  background: #101218;
+}
+
+.sa-tab-body {
+  padding: 18px 20px 28px;
+}
+
+.sa-page:not(.is-embed) .sa-tab-body {
+  padding-bottom: 100px;
+}
+
+.sa-doc-title {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sa-empty {
+  margin: 24px 0;
+  color: var(--text3);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.sa-ep-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 .sa-block {

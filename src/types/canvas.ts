@@ -16,6 +16,7 @@ export type CanvasNodeKind =
 
 export type CanvasScriptAssetStatus = 'idle' | 'running' | 'ready' | 'error'
 export type CanvasScriptAssetAction = 'aiDecompose' | 'assetGroup'
+export type CanvasScriptSourceKind = 'screenplay' | 'novel'
 
 /** 后台返回的资产分类节点定义；分类内容由接口数据驱动 */
 export interface CanvasAssetCategoryNodeDef {
@@ -137,6 +138,12 @@ export interface CanvasNodeData {
   activeAssetCategoryId?: string
   /** 剧本 AI 资产拆解状态 */
   scriptAssetStatus?: CanvasScriptAssetStatus
+  /** 剧本导入来源：标准剧本或小说/原文 */
+  scriptSourceKind?: CanvasScriptSourceKind
+  /** 剧本导入文件名，仅用于界面反馈 */
+  scriptSourceFileName?: string
+  /** 小说/原文导入时的目标集数 */
+  scriptEpisodeCount?: number
   /** 资产分类节点的后台定义 */
   assetCategory?: CanvasAssetCategoryNodeDef
 }
@@ -422,6 +429,8 @@ export function createEmptyNodeData(kind: CanvasNodeKind, title: string): Canvas
     assetEntities: kind === 'assetGroup' ? [] : undefined,
     activeAssetCategoryId: kind === 'assetGroup' ? 'character' : undefined,
     scriptAssetStatus: kind === 'script' ? 'idle' : undefined,
+    scriptSourceKind: kind === 'script' ? 'screenplay' : undefined,
+    scriptEpisodeCount: kind === 'script' ? 10 : undefined,
     width: size.width,
     height: size.height,
   }

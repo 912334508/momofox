@@ -9,6 +9,7 @@ import CanvasNodeShell from '@/components/canvas/CanvasNodeShell.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { cardForeground, type TextToolbarActionId } from '@/canvas/textToolbar'
 import { registerTextNodeToolbar } from '@/canvas/useTextNodeToolbar'
+import { requestOpenScriptOutline } from '@/canvas/useScriptOutline'
 import {
   defaultSizeFor,
   type CanvasNodeData,
@@ -38,10 +39,25 @@ const nodeKind = computed<CanvasNodeKind>(() =>
   props.type === 'script' ? 'script' : 'text',
 )
 const scriptAssetRunning = computed(() => props.data.scriptAssetStatus === 'running')
+const isScriptNode = computed(() => nodeKind.value === 'script')
+/** 已导入/解析后显示「进入编辑」，关闭大纲弹窗后可再次进入 */
+const canEnterScriptOutline = computed(
+  () =>
+    isScriptNode.value &&
+    (props.data.status === 'ready' ||
+      !!props.data.scriptSourceFileName?.trim() ||
+      !!props.data.bodyText?.trim()),
+)
 
 const isActive = computed(
   () => props.selected === true || bridge?.selectedNodeId.value === props.id,
 )
+
+function onEnterScriptOutline(ev: MouseEvent) {
+  ev.stopPropagation()
+  bridge?.onSelect(props.id)
+  requestOpenScriptOutline(props.id)
+}
 
 /** 驱动工具栏 isActive 随选区刷新 */
 const editorTick = ref(0)
@@ -245,7 +261,7 @@ function onTextPointerDown(ev: PointerEvent) {
   const target = ev.target
   if (
     target instanceof Element &&
-    target.closest('.ff-delete, .ff-handle-plus-anchor, .ff-node-resize')
+    target.closest('.ff-delete, .ff-script-enter, .ff-handle-plus-anchor, .ff-node-resize')
   ) {
     return
   }
@@ -422,6 +438,16 @@ onBeforeUnmount(() => {
         <span v-if="scriptAssetRunning" class="ff-script-status">
           {{ t('canvas.scriptAssets.decomposing') }}
         </span>
+        <button
+          v-if="canEnterScriptOutline"
+          type="button"
+          class="ff-script-enter nodrag nopan"
+          :title="t('canvas.scriptConsole.enterEdit')"
+          @click="onEnterScriptOutline"
+        >
+          <NavIcon name="pencil" />
+          <span>{{ t('canvas.scriptConsole.enterEdit') }}</span>
+        </button>
         <button
           type="button"
           class="ff-delete nodrag nopan"
@@ -686,10 +712,45 @@ onBeforeUnmount(() => {
 .ff-text-editor-shell :deep(.ff-text-tiptap em) {
   font-style: italic;
 }
-.ff-delete {
+.ff-script-enter {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text2);
+  font-size: 0.78em;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ff-script-enter:hover {
+  color: #fff;
+  border-color: transparent;
+  background: var(--nav-item-active, linear-gradient(90deg, #ec4899, #8b5cf6));
+  box-shadow: 0 4px 12px var(--nav-item-shadow, rgba(139, 92, 246, 0.35));
+}
+.ff-script-enter :deep(.icon) {
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+}
+.ff-script-enter :deep(svg) {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.ff-delete {
   width: 22px;
   height: 22px;
+  margin-left: 4px;
+  padding: 0;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -697,9 +758,11 @@ onBeforeUnmount(() => {
   cursor: pointer;
   line-height: 1;
   font-size: 1.1em;
-  padding: 0;
   opacity: 0;
   transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.ff-text-drag:not(:has(.ff-script-enter)) .ff-delete {
+  margin-left: auto;
 }
 .ff-text-node:hover .ff-delete,
 .ff-text-node.selected .ff-delete {

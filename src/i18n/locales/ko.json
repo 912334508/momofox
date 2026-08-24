@@ -186,6 +186,25 @@
       "comingSoon": "준비 중",
       "addAsset": "에셋 추가"
     },
+    "scriptConsole": {
+      "placeholderScreenplay": "기존 각본 바로 가져오기",
+      "placeholderNovel": "기존 소설/원문을 각본으로 만들기",
+      "screenplay": "각본",
+      "novelOriginal": "소설/원문",
+      "uploadFile": "파일 업로드",
+      "clearFile": "삭제",
+      "fileTypeError": ".txt / .docx만 지원",
+      "importFailed": "문서를 읽지 못했습니다. TXT 또는 DOCX 파일을 선택하세요",
+      "episodeCountLabel": "{n}화",
+      "episodeUnit": "화",
+      "episodeCustom": "직접 입력",
+      "outlineTitle": "각본 개요",
+      "viewOutline": "개요 보기",
+      "enterEdit": "편집하기",
+      "noOutlineYet": "먼저 각본을 가져와 확인으로 개요를 생성하세요",
+      "parsing": "각본 개요 분석 중…",
+      "manualFile": "붙여넣기.txt"
+    },
     "assetGroup": {
       "tabsAria": "에셋 분류",
       "cat": {
@@ -982,6 +1001,11 @@
     "originalIdea": "원작 아이디어",
     "summary": "대본 요약",
     "episodeScripts": "회차 대본",
+    "episodeOutline": "회차 개요",
+    "scriptBody": "대본 본문",
+    "emptyIdea": "원작 아이디어가 없습니다",
+    "emptySummary": "요약이 없습니다(기존 각본은 생성을 건너뛸 수 있음)",
+    "emptyBody": "대본 본문이 없습니다",
     "customCount": "회차 수",
     "storyType": "장르",
     "audience": "타깃",

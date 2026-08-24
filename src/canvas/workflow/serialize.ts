@@ -55,6 +55,9 @@ export function dataToConfig(type: CanvasNodeKind, data: CanvasNodeData): Workfl
     entities: data.assetEntities,
     activeCategoryId: data.activeAssetCategoryId,
     assetStatus: data.scriptAssetStatus,
+    sourceKind: data.scriptSourceKind,
+    sourceFileName: data.scriptSourceFileName,
+    episodeCount: data.scriptEpisodeCount,
     category: data.assetCategory,
   })
 }
@@ -92,6 +95,9 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         textStyle: config.textStyle,
         cardColor: config.cardColor,
         scriptAssetStatus: config.assetStatus,
+        scriptSourceKind: config.sourceKind,
+        scriptSourceFileName: config.sourceFileName,
+        scriptEpisodeCount: config.episodeCount,
         deepThinking: config.deepThinking,
       }
     case 'image':

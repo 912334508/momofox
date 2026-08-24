@@ -186,6 +186,25 @@
       "comingSoon": "Coming soon",
       "addAsset": "Add asset"
     },
+    "scriptConsole": {
+      "placeholderScreenplay": "Import an existing screenplay",
+      "placeholderNovel": "Turn an existing novel/original text into a screenplay",
+      "screenplay": "Screenplay",
+      "novelOriginal": "Novel/Original",
+      "uploadFile": "Upload file",
+      "clearFile": "Remove",
+      "fileTypeError": "Only .txt / .docx are supported",
+      "importFailed": "Could not read the document. Upload a TXT or DOCX file",
+      "episodeCountLabel": "{n} eps",
+      "episodeUnit": "eps",
+      "episodeCustom": "Custom",
+      "outlineTitle": "Script outline",
+      "viewOutline": "View outline",
+      "enterEdit": "Edit",
+      "noOutlineYet": "Import a script and confirm to build the outline first",
+      "parsing": "Building script outline…",
+      "manualFile": "pasted.txt"
+    },
     "assetGroup": {
       "tabsAria": "Asset categories",
       "cat": {
@@ -982,6 +1001,11 @@
     "originalIdea": "Original idea",
     "summary": "Script summary",
     "episodeScripts": "Episode scripts",
+    "episodeOutline": "Episode outline",
+    "scriptBody": "Script body",
+    "emptyIdea": "No original idea yet",
+    "emptySummary": "No summary yet (screenplay import may skip this)",
+    "emptyBody": "No script body yet",
     "customCount": "Episode count",
     "storyType": "Story type",
     "audience": "Audience",

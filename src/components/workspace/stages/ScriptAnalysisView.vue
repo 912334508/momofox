@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import type { NovelAnalysisResult, NovelEpisodeDraft } from '@/types'
@@ -8,12 +8,17 @@ import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/uti
 import NavIcon from '@/components/shared/NavIcon.vue'
 import ScriptEpisodeBody from '@/components/workspace/stages/ScriptEpisodeBody.vue'
 
-type SectionId = 'idea' | 'summary' | 'episodes'
+type TabId = 'idea' | 'summary' | 'episodes' | 'body'
 
-/** 剧本大纲 — novel 含 AI 解析摘要；screenplay 仅分集剧本 */
-const props = defineProps<{
-  analysis: NovelAnalysisResult
-}>()
+/** 剧本大纲 — Tab：原始创意 / 剧本摘要 / 分集大纲 / 剧本正文 */
+const props = withDefaults(
+  defineProps<{
+    analysis: NovelAnalysisResult
+    /** 画布弹窗嵌入：隐藏底部「下一步」坞 */
+    hideDock?: boolean
+  }>(),
+  { hideDock: false },
+)
 
 const emit = defineEmits<{
   next: []
@@ -24,9 +29,20 @@ const { t } = useI18n()
 
 const isScreenplay = computed(() => props.analysis.sourceKind === 'screenplay')
 
-const openSections = ref<Set<SectionId>>(
-  new Set(props.analysis.sourceKind === 'screenplay' ? ['episodes'] : ['idea']),
+const activeTab = ref<TabId>(
+  props.analysis.sourceKind === 'screenplay' ? 'episodes' : 'idea',
 )
+
+const tabs = computed(() => {
+  const all: { id: TabId; label: string }[] = [
+    { id: 'idea', label: t('scriptAnalysis.originalIdea') },
+    { id: 'summary', label: t('scriptAnalysis.summary') },
+    { id: 'episodes', label: t('scriptAnalysis.episodeOutline') },
+    { id: 'body', label: t('scriptAnalysis.scriptBody') },
+  ]
+  return all
+})
+
 const openEpisodeIds = ref<Set<string>>(
   new Set(
     props.analysis.sourceKind === 'screenplay' && props.analysis.episodes[0]
@@ -52,6 +68,18 @@ onClickOutside(
   { ignore: [moreMenuRef] },
 )
 
+watch(
+  () => props.analysis.id,
+  () => {
+    activeTab.value = props.analysis.sourceKind === 'screenplay' ? 'episodes' : 'idea'
+    openEpisodeIds.value = new Set(
+      props.analysis.sourceKind === 'screenplay' && props.analysis.episodes[0]
+        ? [props.analysis.episodes[0].id]
+        : [],
+    )
+  },
+)
+
 async function placeMoreMenu() {
   await nextTick()
   const btn = moreRef.value?.querySelector('.sa-more-btn') as HTMLElement | null
@@ -75,16 +103,9 @@ const allEpisodesCollapsed = computed(() =>
   doc.value.episodes.every((ep) => !openEpisodeIds.value.has(ep.id)),
 )
 
-function isSectionOpen(id: SectionId) {
-  return openSections.value.has(id)
-}
-
-function toggleSection(id: SectionId) {
-  const next = new Set(openSections.value)
-  if (next.has(id)) next.delete(id)
-  else next.add(id)
-  openSections.value = next
-  if (id === 'episodes' && next.has(id) && openEpisodeIds.value.size === 0) {
+function selectTab(id: TabId) {
+  activeTab.value = id
+  if (id === 'episodes' && openEpisodeIds.value.size === 0) {
     const first = doc.value.episodes[0]
     if (first) openEpisodeIds.value = new Set([first.id])
   }
@@ -148,7 +169,7 @@ async function onExtraFile(e: Event) {
       episodes,
       summary: { ...doc.value.summary, episodeCount: episodes.length },
     })
-    openSections.value = new Set([...openSections.value, 'episodes'])
+    activeTab.value = 'episodes'
     openEpisodeIds.value = new Set([...openEpisodeIds.value, ep.id])
   } finally {
     busy.value = false
@@ -186,7 +207,7 @@ async function confirmAddEpisode() {
       episodes,
       summary: { ...doc.value.summary, episodeCount: episodes.length },
     })
-    openSections.value = new Set([...openSections.value, 'episodes'])
+    activeTab.value = 'episodes'
     openEpisodeIds.value = new Set([ep.id])
     showAddModal.value = false
     titleDraft.value = ''
@@ -219,10 +240,36 @@ const originalParagraphs = computed(() =>
     .map((p) => p.trim())
     .filter(Boolean),
 )
+
+/** 剧本正文：优先原文，否则拼接分集 */
+const scriptBodyText = computed(() => {
+  const raw = doc.value.originalText?.trim()
+  if (raw) return raw
+  return doc.value.episodes
+    .map((ep) => {
+      const title = episodeTitle(ep)
+      const body = ep.body?.trim() || ''
+      return body ? `## ${title}\n\n${body}` : `## ${title}`
+    })
+    .join('\n\n')
+})
+
+const scriptBodyParagraphs = computed(() =>
+  scriptBodyText.value
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean),
+)
+
+const summaryTitle = computed(() => {
+  const name = doc.value.fileName.replace(/\.(txt|docx)$/i, '').trim()
+  return name ? `《${name}》` : t('scriptAnalysis.summary')
+})
 </script>
 
 <template>
-  <div class="sa-page">
+  <div class="sa-page" :class="{ 'is-embed': hideDock }">
     <header class="sa-head">
       <h2>{{ t('scriptAnalysis.totalEpisodes', { n: episodeTotal }) }}</h2>
       <div ref="moreRef" class="sa-more">
@@ -261,24 +308,35 @@ const originalParagraphs = computed(() =>
       />
     </header>
 
-    <div class="sa-card">
-      <template v-if="!isScreenplay">
-        <section class="sa-block">
-          <button type="button" class="sa-block-head" @click="toggleSection('idea')">
-            <NavIcon :name="isSectionOpen('idea') ? 'chevronDown' : 'chevronRight'" />
-            <span>{{ t('scriptAnalysis.originalIdea') }}</span>
-          </button>
-          <div v-if="isSectionOpen('idea')" class="sa-block-body">
-            <p v-for="(p, i) in originalParagraphs" :key="i" class="sa-prose">{{ p }}</p>
-          </div>
-        </section>
+    <div class="sa-card sa-card-tabs">
+      <nav class="sa-tabs" role="tablist" :aria-label="t('canvas.scriptConsole.outlineTitle')">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          class="sa-tab"
+          :class="{ active: activeTab === tab.id }"
+          :aria-selected="activeTab === tab.id"
+          @click="selectTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      </nav>
 
-        <section class="sa-block">
-          <button type="button" class="sa-block-head" @click="toggleSection('summary')">
-            <NavIcon :name="isSectionOpen('summary') ? 'chevronDown' : 'chevronRight'" />
-            <span>{{ t('scriptAnalysis.summary') }}</span>
-          </button>
-          <div v-if="isSectionOpen('summary')" class="sa-block-body">
+      <div class="sa-tab-panel" role="tabpanel">
+        <!-- 原始创意 -->
+        <div v-if="activeTab === 'idea'" class="sa-tab-body">
+          <template v-if="originalParagraphs.length">
+            <p v-for="(p, i) in originalParagraphs" :key="i" class="sa-prose">{{ p }}</p>
+          </template>
+          <p v-else class="sa-empty">{{ t('scriptAnalysis.emptyIdea') }}</p>
+        </div>
+
+        <!-- 剧本摘要 -->
+        <div v-else-if="activeTab === 'summary'" class="sa-tab-body">
+          <template v-if="!isScreenplay || doc.summary.logline || doc.summary.outline">
+            <h3 class="sa-doc-title"># {{ summaryTitle }}</h3>
             <dl class="sa-meta">
               <div>
                 <dt>{{ t('scriptAnalysis.customCount') }}</dt>
@@ -286,23 +344,23 @@ const originalParagraphs = computed(() =>
               </div>
               <div>
                 <dt>{{ t('scriptAnalysis.storyType') }}</dt>
-                <dd>{{ doc.summary.storyType }}</dd>
+                <dd>{{ doc.summary.storyType || '—' }}</dd>
               </div>
               <div>
                 <dt>{{ t('scriptAnalysis.audience') }}</dt>
-                <dd>{{ doc.summary.audience }}</dd>
+                <dd>{{ doc.summary.audience || '—' }}</dd>
               </div>
             </dl>
-            <div class="sa-field">
+            <div v-if="doc.summary.coreHook" class="sa-field">
               <h4>{{ t('scriptAnalysis.coreHook') }}</h4>
               <p>{{ doc.summary.coreHook }}</p>
             </div>
-            <div class="sa-field">
+            <div v-if="doc.summary.logline" class="sa-field">
               <h4>{{ t('scriptAnalysis.logline') }}</h4>
               <p>{{ doc.summary.logline }}</p>
             </div>
             <div v-for="ch in doc.summary.characters" :key="ch.id" class="sa-char">
-              <h4>{{ t('scriptAnalysis.bio') }} · {{ ch.name }}</h4>
+              <h4>{{ ch.name }}</h4>
               <p>
                 <span class="sa-k">{{ t('scriptAnalysis.roleType') }}：</span>{{ ch.roleType }}
               </p>
@@ -310,51 +368,55 @@ const originalParagraphs = computed(() =>
                 <span class="sa-k">{{ f.label }}：</span>{{ f.value }}
               </p>
             </div>
-            <div class="sa-field">
+            <div v-if="doc.summary.outline" class="sa-field">
               <h4>{{ t('scriptAnalysis.outline') }}</h4>
               <p>{{ doc.summary.outline }}</p>
             </div>
-          </div>
-        </section>
-      </template>
-
-      <section class="sa-block">
-        <div class="sa-block-head-row">
-          <button type="button" class="sa-block-head" @click="toggleSection('episodes')">
-            <NavIcon :name="isSectionOpen('episodes') ? 'chevronDown' : 'chevronRight'" />
-            <span>{{ t('scriptAnalysis.episodeScripts') }}</span>
-          </button>
-          <button
-            v-if="isSectionOpen('episodes')"
-            type="button"
-            class="sa-collapse-all"
-            @click="allEpisodesCollapsed ? expandAllEpisodes() : collapseAllEpisodes()"
-          >
-            {{
-              allEpisodesCollapsed
-                ? t('scriptAnalysis.expandAll')
-                : t('scriptAnalysis.collapseAll')
-            }}
-          </button>
+          </template>
+          <p v-else class="sa-empty">{{ t('scriptAnalysis.emptySummary') }}</p>
         </div>
 
-        <div v-if="isSectionOpen('episodes')" class="sa-ep-list">
-          <article v-for="ep in doc.episodes" :key="ep.id" class="sa-ep">
-            <button type="button" class="sa-ep-head" @click="toggleEpisode(ep.id)">
-              <NavIcon :name="isEpisodeOpen(ep.id) ? 'chevronDown' : 'chevronRight'" />
-              <span class="sa-ep-title">{{ episodeTitle(ep) }}</span>
-              <span v-if="ep.status === 'undecomposed'" class="sa-ep-badge">
-                {{ t('scriptAnalysis.undecomposed') }}
-              </span>
-              <NavIcon v-else-if="ep.status === 'locked'" name="lock" />
+        <!-- 分集大纲 -->
+        <div v-else-if="activeTab === 'episodes'" class="sa-tab-body">
+          <div class="sa-ep-toolbar">
+            <button
+              type="button"
+              class="sa-collapse-all"
+              @click="allEpisodesCollapsed ? expandAllEpisodes() : collapseAllEpisodes()"
+            >
+              {{
+                allEpisodesCollapsed
+                  ? t('scriptAnalysis.expandAll')
+                  : t('scriptAnalysis.collapseAll')
+              }}
             </button>
-            <ScriptEpisodeBody v-if="isEpisodeOpen(ep.id)" :body="ep.body" />
-          </article>
+          </div>
+          <div class="sa-ep-list">
+            <article v-for="ep in doc.episodes" :key="ep.id" class="sa-ep">
+              <button type="button" class="sa-ep-head" @click="toggleEpisode(ep.id)">
+                <NavIcon :name="isEpisodeOpen(ep.id) ? 'chevronDown' : 'chevronRight'" />
+                <span class="sa-ep-title">{{ episodeTitle(ep) }}</span>
+                <span v-if="ep.status === 'undecomposed'" class="sa-ep-badge">
+                  {{ t('scriptAnalysis.undecomposed') }}
+                </span>
+                <NavIcon v-else-if="ep.status === 'locked'" name="lock" />
+              </button>
+              <ScriptEpisodeBody v-if="isEpisodeOpen(ep.id)" :body="ep.body" />
+            </article>
+          </div>
         </div>
-      </section>
+
+        <!-- 剧本正文 -->
+        <div v-else class="sa-tab-body">
+          <template v-if="scriptBodyParagraphs.length">
+            <p v-for="(p, i) in scriptBodyParagraphs" :key="i" class="sa-prose">{{ p }}</p>
+          </template>
+          <p v-else class="sa-empty">{{ t('scriptAnalysis.emptyBody') }}</p>
+        </div>
+      </div>
     </div>
 
-    <div class="sa-dock">
+    <div v-if="!hideDock" class="sa-dock">
       <div class="sa-dock-status">
         <span class="sa-dock-logo" aria-hidden="true">
           <NavIcon name="sparkle" />
