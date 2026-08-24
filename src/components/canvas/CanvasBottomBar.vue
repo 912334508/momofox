@@ -14,7 +14,7 @@ const FLOW_ID = 'filmflow-canvas'
 const props = defineProps<{
   projectId?: string
   episodeId?: string
-  /** 画布模式项目：底部 CTA 回到来源页（首页或项目库） */
+  /** 自由画布项目：需有剧本资产组才可进入分镜 */
   canvasProjectMode?: boolean
   navOrigin?: NavOrigin
 }>()
@@ -46,6 +46,32 @@ const toolItems = [
   { id: 'layout', icon: 'layout', titleKey: 'canvas.toolLayout' },
   { id: 'pin', icon: 'pin', titleKey: 'canvas.toolLocate' },
 ] as const
+
+/** 剧本下游可视为「资产」的节点（资产组 / 分类 / 角色场景道具等） */
+const SCRIPT_ASSET_KINDS = new Set([
+  'assetGroup',
+  'assetCategory',
+  'character',
+  'scene',
+  'prop',
+  'image',
+])
+
+/** 自由画布：剧本已挂资产即可进分镜；短剧流水线不强制 */
+const canEnterStoryboard = computed(() => {
+  if (!props.canvasProjectMode) return true
+  const list = canvas.nodes.value
+  if (list.some((node) => node.type === 'assetGroup')) return true
+  const scriptIds = new Set(
+    list.filter((node) => node.type === 'script').map((node) => node.id),
+  )
+  if (!scriptIds.size) return false
+  return canvas.edges.value.some((edge) => {
+    if (!scriptIds.has(edge.source)) return false
+    const target = list.find((node) => node.id === edge.target)
+    return !!target && SCRIPT_ASSET_KINDS.has(target.type)
+  })
+})
 
 function onZoomIn() {
   zoomIn({ duration: 120 })
@@ -89,8 +115,12 @@ async function onTool(id: string) {
 async function onCta() {
   await canvas.persist({ flush: true })
   const projectId = resolvedProjectId.value
-  if (props.canvasProjectMode || !projectId) {
+  if (!projectId) {
     await router.push(originBackLocation(props.navOrigin ?? 'studio', 'canvas'))
+    return
+  }
+  if (!canEnterStoryboard.value) {
+    window.alert(t('canvas.ctaNeedAssetGroup'))
     return
   }
   const episodeId = resolvedEpisodeId.value
@@ -143,7 +173,13 @@ async function onCta() {
       </div>
     </div>
 
-    <button type="button" class="ff-cta" @click="onCta">
+    <button
+      type="button"
+      class="ff-cta"
+      :class="{ 'is-muted': !canEnterStoryboard }"
+      :title="canEnterStoryboard ? undefined : t('canvas.ctaNeedAssetGroup')"
+      @click="onCta"
+    >
       <NavIcon name="produce" />
       <span>{{ t('canvas.ctaStoryboard') }}</span>
       <NavIcon name="chevronRight" />
@@ -242,6 +278,9 @@ async function onCta() {
 }
 .ff-cta:hover {
   background: var(--card);
+}
+.ff-cta.is-muted {
+  opacity: 0.72;
 }
 .ff-cta span {
   flex: 0 1 auto;

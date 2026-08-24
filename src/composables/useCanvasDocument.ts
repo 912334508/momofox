@@ -380,6 +380,33 @@ export function useCanvasDocument() {
     if (firstCategoryId) selectedNodeId.value = firstCategoryId
   }
 
+  function spawnScriptAssetGroup(sourceId: string, at?: { x: number; y: number }) {
+    const source = nodes.value.find((node) => node.id === sourceId)
+    if (!source || source.type !== 'script') return
+
+    const existing = edges.value.find((edge) => {
+      if (edge.source !== sourceId) return false
+      const target = nodes.value.find((node) => node.id === edge.target)
+      return target?.type === 'assetGroup'
+    })
+    if (existing) {
+      selectedNodeId.value = existing.target
+      return
+    }
+
+    const size = defaultSizeFor('assetGroup')
+    const position = at
+      ? { x: at.x - size.width / 2, y: at.y - size.height / 2 }
+      : {
+          x: source.position.x + besideOffsetX(source.type, source.data.width),
+          y: source.position.y,
+        }
+    const group = addNode('assetGroup', position)
+    if (!group) return
+    connect(source.id, group.id)
+    selectedNodeId.value = group.id
+  }
+
   async function runScriptAssetAction(
     sourceId: string,
     action: CanvasScriptAssetAction,
@@ -389,32 +416,31 @@ export function useCanvasDocument() {
     if (!source || source.type !== 'script') return
     if (source.data.scriptAssetStatus === 'running') return
 
-    if (action === 'aiDecompose') {
-      updateNodeData(sourceId, {
-        scriptAssetStatus: 'running',
-        errorMessage: undefined,
-      })
+    if (action === 'assetGroup') {
+      spawnScriptAssetGroup(sourceId, at)
       await persist({ flush: true })
+      return
     }
 
+    updateNodeData(sourceId, {
+      scriptAssetStatus: 'running',
+      errorMessage: undefined,
+    })
+    await persist({ flush: true })
+
     try {
-      const response =
-        action === 'aiDecompose'
-          ? await canvasAssetService.decomposeScript(plainFromHtml(source.data.bodyText))
-          : await canvasAssetService.getCategoryTemplate()
-      spawnAssetGraph(sourceId, response, action === 'aiDecompose', at)
-      if (action === 'aiDecompose') {
-        updateNodeData(sourceId, { scriptAssetStatus: 'ready' })
-      }
+      const response = await canvasAssetService.decomposeScript(
+        plainFromHtml(source.data.bodyText),
+      )
+      spawnAssetGraph(sourceId, response, true, at)
+      updateNodeData(sourceId, { scriptAssetStatus: 'ready' })
       await persist({ flush: true })
     } catch (error) {
-      if (action === 'aiDecompose') {
-        updateNodeData(sourceId, {
-          scriptAssetStatus: 'error',
-          errorMessage: error instanceof Error ? error.message : 'asset decompose failed',
-        })
-        await persist({ flush: true })
-      }
+      updateNodeData(sourceId, {
+        scriptAssetStatus: 'error',
+        errorMessage: error instanceof Error ? error.message : 'asset decompose failed',
+      })
+      await persist({ flush: true })
     }
   }
 

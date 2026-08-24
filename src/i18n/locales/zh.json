@@ -122,6 +122,7 @@
     "toolLocate": "定位",
     "toolComment": "批注",
     "ctaStoryboard": "确认资产进入分镜生视频",
+    "ctaNeedAssetGroup": "请先从剧本节点生成资产（资产组或 AI 拆解）后再进入分镜",
     "badge": {
       "new": "New"
     },

@@ -122,6 +122,7 @@
     "toolLocate": "位置へ移動",
     "toolComment": "コメント",
     "ctaStoryboard": "アセット確定後、分鏡で動画生成へ",
+    "ctaNeedAssetGroup": "分鏡に進む前に、脚本ノードからアセット（アセットグループまたは AI 分解）を生成してください",
     "badge": {
       "new": "New"
     },

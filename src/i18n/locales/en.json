@@ -122,6 +122,7 @@
     "toolLocate": "Locate",
     "toolComment": "Comment",
     "ctaStoryboard": "Confirm assets, enter storyboard video",
+    "ctaNeedAssetGroup": "Generate assets from a script node (asset group or AI decompose) before entering storyboard",
     "badge": {
       "new": "New"
     },
