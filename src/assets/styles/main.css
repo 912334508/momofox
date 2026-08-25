@@ -775,6 +775,220 @@ body {
   }
 }
 
+.home-skills {
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 40px;
+  text-align: left;
+}
+
+.home-skills-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.home-skills-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.home-skills-all {
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.home-skills-all:hover {
+  color: var(--text);
+}
+
+.home-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.home-skill-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  text-align: left;
+  color: #fff;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.home-skill-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.home-skill-card.tone-violet {
+  background: linear-gradient(125deg, #1a1224 0%, #2a1a3d 55%, #3b2458 100%);
+}
+
+.home-skill-card.tone-sky {
+  background: linear-gradient(125deg, #0c1524 0%, #12243a 55%, #1a3552 100%);
+}
+
+.home-skill-card.tone-amber {
+  background: linear-gradient(125deg, #1a1410 0%, #2a1e14 55%, #3d2a18 100%);
+}
+
+.home-skill-card.tone-magenta {
+  background: linear-gradient(125deg, #1a1018 0%, #2c1628 55%, #3d1f38 100%);
+}
+
+.home-skill-card.tone-teal {
+  background: linear-gradient(125deg, #0c1818 0%, #122826 55%, #1a3a36 100%);
+}
+
+.home-skill-card.tone-rose {
+  background: linear-gradient(125deg, #1a1014 0%, #2a1620 55%, #3d1f2c 100%);
+}
+
+.home-skill-body {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 96px;
+}
+
+.home-skill-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.home-skill-bolt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.home-skill-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.home-skill-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.home-skill-desc {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-skill-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-skill-usage {
+  margin: 0;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.7);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.home-skill-usage-icon {
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.home-skill-use {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.home-skill-use:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.home-skill-cover {
+  flex: 0 0 68px;
+  width: 68px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.home-skill-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 1100px) {
+  .home-skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .home-skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-skill-cover {
+    flex-basis: 60px;
+    width: 60px;
+  }
+}
+
 .create-card {
   position: relative;
   border-radius: 14px;

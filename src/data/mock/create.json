@@ -43,5 +43,43 @@
       "项目管作品，集管创作；短剧Agent与自由画布是同一项目的两种工作方式。",
       "首页可直接新建或打开最近项目，随时回溯修改。"
     ]
-  }
+  },
+  "skills": [
+    {
+      "id": "script-planner",
+      "tone": "violet",
+      "usageLabel": "14.4k",
+      "cover": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=320&q=80"
+    },
+    {
+      "id": "character-designer",
+      "tone": "sky",
+      "usageLabel": "9.2k",
+      "cover": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=320&q=80"
+    },
+    {
+      "id": "storyboard-director",
+      "tone": "amber",
+      "usageLabel": "7.8k",
+      "cover": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=320&q=80"
+    },
+    {
+      "id": "wan-prompt",
+      "tone": "magenta",
+      "usageLabel": "6",
+      "cover": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=320&q=80"
+    },
+    {
+      "id": "scene-builder",
+      "tone": "teal",
+      "usageLabel": "5.1k",
+      "cover": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=320&q=80"
+    },
+    {
+      "id": "video-polish",
+      "tone": "rose",
+      "usageLabel": "3.6k",
+      "cover": "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=320&q=80"
+    }
+  ]
 }

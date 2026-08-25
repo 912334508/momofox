@@ -49,7 +49,40 @@
     "viewAll": "查看全部",
     "newProjectTile": "新建项目",
     "noProjectsHint": "还没有项目，点左侧新建，或从上方入口直接开干",
-    "episodeCount": "{n} 集"
+    "episodeCount": "{n} 集",
+    "skills": {
+      "title": "官方精选技能",
+      "viewAll": "查看全部",
+      "usageCount": "使用次数",
+      "use": "使用",
+      "author": "FilmFlow 官方",
+      "items": {
+        "script-planner": {
+          "title": "剧本策划助手",
+          "description": "对剧本、故事梗概、角色设定或原始想法做诊断、策划、结构优化、大纲扩写和正文改写。"
+        },
+        "character-designer": {
+          "title": "角色设计助手",
+          "description": "根据人设与剧情生成角色形象、三视图与妆造建议，保持全片角色一致性。"
+        },
+        "storyboard-director": {
+          "title": "分镜导演助手",
+          "description": "把场次拆成可执行分镜：景别、运镜、构图与节奏建议，直接对接后续生成。"
+        },
+        "wan-prompt": {
+          "title": "Wan3.0提示词优化大师",
+          "description": "将简单创意、脚本或其他模型提示词，转换为结构清晰、时序明确、适配 Wan3.0 的视频生成提示词。"
+        },
+        "scene-builder": {
+          "title": "场景氛围大师",
+          "description": "从场景描述生成空间布局、光影氛围与道具清单，适配写实与风格化多种画风。"
+        },
+        "video-polish": {
+          "title": "成片润色助手",
+          "description": "针对镜头节奏、转场与字幕旁白给出润色建议，帮助短剧成片更快达到可发布质量。"
+        }
+      }
+    }
   },
   "canvas": {
     "untitled": "未命名",

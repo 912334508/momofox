@@ -49,7 +49,40 @@
     "viewAll": "View all",
     "newProjectTile": "New project",
     "noProjectsHint": "No projects yet — create one on the left, or start from an entry above",
-    "episodeCount": "{n} ep."
+    "episodeCount": "{n} ep.",
+    "skills": {
+      "title": "Featured skills",
+      "viewAll": "View all",
+      "usageCount": "Uses",
+      "use": "Use",
+      "author": "FilmFlow Official",
+      "items": {
+        "script-planner": {
+          "title": "Script planning assistant",
+          "description": "Diagnose scripts, outlines, character sheets, or raw ideas—then plan structure, expand outlines, and rewrite drafts."
+        },
+        "character-designer": {
+          "title": "Character design assistant",
+          "description": "Turn character bios into looks, turnarounds, and makeup notes while keeping cast consistency across the series."
+        },
+        "storyboard-director": {
+          "title": "Storyboard director",
+          "description": "Break scenes into actionable boards: shot size, camera moves, framing, and pacing ready for generation."
+        },
+        "wan-prompt": {
+          "title": "Wan 3.0 prompt master",
+          "description": "Rewrite simple ideas or prompts into clear, time-ordered Wan 3.0–ready video generation prompts."
+        },
+        "scene-builder": {
+          "title": "Scene atmosphere master",
+          "description": "Build spatial layouts, lighting moods, and prop lists from scene descriptions—realistic or stylized."
+        },
+        "video-polish": {
+          "title": "Final cut polish",
+          "description": "Refine pacing, transitions, and captions so short-form cuts reach publish-ready quality faster."
+        }
+      }
+    }
   },
   "canvas": {
     "untitled": "Untitled",

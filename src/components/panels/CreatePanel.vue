@@ -3,11 +3,11 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { createService, projectsService } from '@/api'
-import type { CreateCard, ProjectItem, ProjectMode } from '@/types'
+import type { CreateCard, CreateSkill, ProjectItem, ProjectMode } from '@/types'
 import { formatRelativeTime } from '@/utils/format'
 
-/** 创作首页面板 — Hero + 入口卡片 + 最新项目网格 */
-const { t } = useI18n()
+/** 创作首页面板 — Hero + 入口卡片 + 最新项目 + 精选技能 */
+const { t, te } = useI18n()
 const router = useRouter()
 const loading = ref(true)
 const starting = ref(false)
@@ -18,6 +18,7 @@ const hero = ref({
   descriptions: [] as string[],
 })
 const cards = ref<CreateCard[]>([])
+const skills = ref<CreateSkill[]>([])
 const recentProjects = ref<ProjectItem[]>([])
 
 async function refreshRecent() {
@@ -34,8 +35,19 @@ onMounted(async () => {
   cards.value = page.cards
     .filter((card) => card.variant !== 'space')
     .map((card) => card)
+  skills.value = page.skills ?? []
   loading.value = false
 })
+
+function skillTitle(id: string) {
+  const key = `create.skills.items.${id}.title`
+  return te(key) ? t(key) : id
+}
+
+function skillDescription(id: string) {
+  const key = `create.skills.items.${id}.description`
+  return te(key) ? t(key) : ''
+}
 
 /** 卡片 variant 映射到 CSS 类名 */
 function cardClass(variant: string) {
@@ -119,6 +131,14 @@ function onCardClick(card: CreateCard) {
 
 function onViewAll() {
   void router.push({ name: 'studio' })
+}
+
+function onViewAllSkills() {
+  void router.push({ name: 'free-create' })
+}
+
+function onOpenSkill(_skill: CreateSkill) {
+  void router.push({ name: 'free-create' })
 }
 
 function onNewProject() {
@@ -221,6 +241,75 @@ const showEmptyHint = computed(() => recentProjects.value.length === 0)
       </div>
 
       <p v-if="showEmptyHint" class="home-projects-hint">{{ t('create.noProjectsHint') }}</p>
+    </section>
+
+    <section
+      v-if="skills.length"
+      class="home-skills"
+      aria-labelledby="home-skills-title"
+    >
+      <header class="home-skills-head">
+        <h2 id="home-skills-title">{{ t('create.skills.title') }}</h2>
+        <button type="button" class="home-skills-all" @click="onViewAllSkills">
+          {{ t('create.skills.viewAll') }}
+          <span aria-hidden="true"> ›</span>
+        </button>
+      </header>
+
+      <div class="home-skills-grid">
+        <article
+          v-for="skill in skills"
+          :key="skill.id"
+          class="home-skill-card"
+          :class="`tone-${skill.tone}`"
+        >
+          <div class="home-skill-body">
+            <div class="home-skill-main">
+              <span class="home-skill-bolt" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+                  <path
+                    d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <h3 class="home-skill-title">{{ skillTitle(skill.id) }}</h3>
+              <p class="home-skill-author">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M5.5 19c1.2-3 3.5-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                {{ t('create.skills.author') }}
+              </p>
+              <p class="home-skill-desc">{{ skillDescription(skill.id) }}</p>
+            </div>
+            <div class="home-skill-cover">
+              <img :src="skill.cover" :alt="skillTitle(skill.id)" />
+            </div>
+          </div>
+          <div class="home-skill-foot">
+            <p class="home-skill-usage">
+              {{ t('create.skills.usageCount') }}
+              <span class="home-skill-usage-icon" aria-hidden="true">⚡</span>
+              {{ skill.usageLabel }}
+            </p>
+            <button
+              type="button"
+              class="home-skill-use"
+              @click="onOpenSkill(skill)"
+            >
+              {{ t('create.skills.use') }}
+            </button>
+          </div>
+        </article>
+      </div>
     </section>
   </div>
 </template>

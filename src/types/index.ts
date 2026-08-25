@@ -97,6 +97,23 @@ export interface CreateCard {
   activeCount?: number
 }
 
+/** 创作首页精选技能卡片（文案走 i18n `create.skills.items.{id}`） */
+export type CreateSkillTone =
+  | 'violet'
+  | 'sky'
+  | 'amber'
+  | 'magenta'
+  | 'teal'
+  | 'rose'
+
+export interface CreateSkill {
+  id: string
+  tone: CreateSkillTone
+  cover: string
+  /** 展示用使用次数，如 14.4k / 6 */
+  usageLabel: string
+}
+
 /** 聊天/交流群信息 */
 export interface ChatInfo {
   title: string

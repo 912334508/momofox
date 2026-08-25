@@ -8,6 +8,7 @@ import type {
   PricingPlan,
   UserProfile,
   CreateCard,
+  CreateSkill,
   ChatInfo,
 } from '@/types'
 
@@ -89,6 +90,7 @@ export const profileService = {
 /** 创作首页服务 */
 export interface CreatePageData {
   cards: CreateCard[]
+  skills: CreateSkill[]
   hero: {
     title: string
     highlight: string

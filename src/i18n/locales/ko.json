@@ -49,7 +49,40 @@
     "viewAll": "전체 보기",
     "newProjectTile": "새 프로젝트",
     "noProjectsHint": "아직 없습니다. 왼쪽에서 만들거나 위 진입점으로 시작하세요",
-    "episodeCount": "{n}화"
+    "episodeCount": "{n}화",
+    "skills": {
+      "title": "공식 추천 스킬",
+      "viewAll": "전체 보기",
+      "usageCount": "사용 횟수",
+      "use": "사용",
+      "author": "FilmFlow 공식",
+      "items": {
+        "script-planner": {
+          "title": "대본 기획 어시스턴트",
+          "description": "대본·줄거리·캐릭터 설정이나 아이디어를 진단하고 구조 최적화, 아웃라인 확장, 본문 개작을 돕습니다."
+        },
+        "character-designer": {
+          "title": "캐릭터 디자인 어시스턴트",
+          "description": "인물 설정으로 비주얼·삼면도·메이크업 제안을 만들고 전편 일관성을 유지합니다."
+        },
+        "storyboard-director": {
+          "title": "스토리보드 디렉터",
+          "description": "장면을 실행 가능한 콘티로 분해—샷 사이즈, 카메라, 구도, 리듬을 생성 단계에 바로 연결합니다."
+        },
+        "wan-prompt": {
+          "title": "Wan3.0 프롬프트 마스터",
+          "description": "간단한 아이디어나 다른 모델 프롬프트를 시퀀스가 분명한 Wan3.0 영상 프롬프트로 변환합니다."
+        },
+        "scene-builder": {
+          "title": "장면 분위기 마스터",
+          "description": "장면 설명에서 공간 배치·조명 분위기·소품 목록을 생성—사실적·스타일화 모두 지원."
+        },
+        "video-polish": {
+          "title": "완성본 폴리시 어시스턴트",
+          "description": "리듬·전환·자막 나레이션을 다듬어 숏폼을 게시 가능한 품질로 빠르게 끌어올립니다."
+        }
+      }
+    }
   },
   "canvas": {
     "untitled": "제목 없음",

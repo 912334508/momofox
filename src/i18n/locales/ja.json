@@ -49,7 +49,40 @@
     "viewAll": "すべて見る",
     "newProjectTile": "新規プロジェクト",
     "noProjectsHint": "まだありません。左で新規作成、または上の入口から始められます",
-    "episodeCount": "{n} 話"
+    "episodeCount": "{n} 話",
+    "skills": {
+      "title": "公式おすすめスキル",
+      "viewAll": "すべて見る",
+      "usageCount": "利用回数",
+      "use": "使う",
+      "author": "FilmFlow 公式",
+      "items": {
+        "script-planner": {
+          "title": "脚本企画アシスタント",
+          "description": "脚本・あらすじ・キャラ設定やアイデアを診断し、構成最適化・アウトライン拡張・本文リライトを行います。"
+        },
+        "character-designer": {
+          "title": "キャラクターデザイン助手",
+          "description": "設定からビジュアル・三面図・メイク案を生成し、作品全体のキャラ一貫性を保ちます。"
+        },
+        "storyboard-director": {
+          "title": "絵コンテ監督助手",
+          "description": "場面を実行可能な絵コンテに分解。サイズ・カメラワーク・構図・リズムを後工程へ直結。"
+        },
+        "wan-prompt": {
+          "title": "Wan3.0プロンプト最適化",
+          "description": "簡単なアイデアや他モデルのプロンプトを、時系列が明確な Wan3.0 向け動画プロンプトに変換します。"
+        },
+        "scene-builder": {
+          "title": "シーン雰囲気マスター",
+          "description": "場面描写から空間配置・光影・小道具リストを生成。写実からスタイル化まで対応。"
+        },
+        "video-polish": {
+          "title": "完成稿ポリッシュ助手",
+          "description": "テンポ・トランジション・字幕ナレを整え、短尺作品を公開品質へ近づけます。"
+        }
+      }
+    }
   },
   "canvas": {
     "untitled": "名称未設定",
