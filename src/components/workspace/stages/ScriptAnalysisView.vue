@@ -4,13 +4,14 @@ import { onClickOutside } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import type { NovelAnalysisResult, NovelEpisodeDraft } from '@/types'
 import { scriptAnalysisService } from '@/api/services/scriptAnalysisService'
+import { syncAnalysisEpisodesToCanvas } from '@/canvas/projectCanvasAdapter'
 import { isSupportedScriptFile, readDocumentText, scriptAcceptAttr } from '@/utils/readDocument'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import ScriptEpisodeBody from '@/components/workspace/stages/ScriptEpisodeBody.vue'
 
 type TabId = 'idea' | 'summary' | 'episodes' | 'body'
 
-/** 剧本大纲 — Tab：原始创意 / 剧本摘要 / 分集大纲 / 剧本正文 */
+/** 剧本大纲 — Tab：原始创意 / 故事设定 / 分集大纲 / 剧本正文 */
 const props = withDefaults(
   defineProps<{
     analysis: NovelAnalysisResult
@@ -30,7 +31,7 @@ const { t } = useI18n()
 const isScreenplay = computed(() => props.analysis.sourceKind === 'screenplay')
 
 const activeTab = ref<TabId>(
-  props.analysis.sourceKind === 'screenplay' ? 'episodes' : 'idea',
+  props.analysis.sourceKind === 'screenplay' ? 'body' : 'idea',
 )
 
 const tabs = computed(() => {
@@ -71,7 +72,7 @@ onClickOutside(
 watch(
   () => props.analysis.id,
   () => {
-    activeTab.value = props.analysis.sourceKind === 'screenplay' ? 'episodes' : 'idea'
+    activeTab.value = props.analysis.sourceKind === 'screenplay' ? 'body' : 'idea'
     openEpisodeIds.value = new Set(
       props.analysis.sourceKind === 'screenplay' && props.analysis.episodes[0]
         ? [props.analysis.episodes[0].id]
@@ -103,9 +104,13 @@ const allEpisodesCollapsed = computed(() =>
   doc.value.episodes.every((ep) => !openEpisodeIds.value.has(ep.id)),
 )
 
+const hasEpisodeBodies = computed(() =>
+  doc.value.episodes.some((ep) => Boolean(ep.body?.trim())),
+)
+
 function selectTab(id: TabId) {
   activeTab.value = id
-  if (id === 'episodes' && openEpisodeIds.value.size === 0) {
+  if (id === 'body' && openEpisodeIds.value.size === 0) {
     const first = doc.value.episodes[0]
     if (first) openEpisodeIds.value = new Set([first.id])
   }
@@ -136,7 +141,8 @@ function episodeTitle(ep: NovelEpisodeDraft) {
 }
 
 function persist(next: NovelAnalysisResult) {
-  return scriptAnalysisService.saveAnalysis(next).then((saved) => {
+  return scriptAnalysisService.saveAnalysis(next).then(async (saved) => {
+    await syncAnalysisEpisodesToCanvas(saved.projectId, saved, { overwrite: false })
     emit('change', saved)
     return saved
   })
@@ -161,6 +167,7 @@ async function onExtraFile(e: Event) {
       index: doc.value.episodes.length + 1,
       title: file.name.replace(/\.(txt|docx)$/i, ''),
       status: 'undecomposed',
+      outline: '',
       body: text.trim(),
     }
     const episodes = [...doc.value.episodes, ep]
@@ -169,7 +176,7 @@ async function onExtraFile(e: Event) {
       episodes,
       summary: { ...doc.value.summary, episodeCount: episodes.length },
     })
-    activeTab.value = 'episodes'
+    activeTab.value = 'body'
     openEpisodeIds.value = new Set([...openEpisodeIds.value, ep.id])
   } finally {
     busy.value = false
@@ -199,6 +206,7 @@ async function confirmAddEpisode() {
       index: doc.value.episodes.length + 1,
       title: titleDraft.value.trim(),
       status: 'undecomposed',
+      outline: '',
       body: '',
     }
     const episodes = [...doc.value.episodes, ep]
@@ -207,7 +215,7 @@ async function confirmAddEpisode() {
       episodes,
       summary: { ...doc.value.summary, episodeCount: episodes.length },
     })
-    activeTab.value = 'episodes'
+    activeTab.value = 'body'
     openEpisodeIds.value = new Set([ep.id])
     showAddModal.value = false
     titleDraft.value = ''
@@ -235,27 +243,6 @@ function downloadScript() {
 
 const originalParagraphs = computed(() =>
   doc.value.originalText
-    .replace(/\r\n/g, '\n')
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean),
-)
-
-/** 剧本正文：优先原文，否则拼接分集 */
-const scriptBodyText = computed(() => {
-  const raw = doc.value.originalText?.trim()
-  if (raw) return raw
-  return doc.value.episodes
-    .map((ep) => {
-      const title = episodeTitle(ep)
-      const body = ep.body?.trim() || ''
-      return body ? `## ${title}\n\n${body}` : `## ${title}`
-    })
-    .join('\n\n')
-})
-
-const scriptBodyParagraphs = computed(() =>
-  scriptBodyText.value
     .replace(/\r\n/g, '\n')
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -376,40 +363,51 @@ const summaryTitle = computed(() => {
           <p v-else class="sa-empty">{{ t('scriptAnalysis.emptySummary') }}</p>
         </div>
 
-        <!-- 分集大纲 -->
+        <!-- 分集大纲：标题 + 叙事摘要（参考图样式） -->
         <div v-else-if="activeTab === 'episodes'" class="sa-tab-body">
-          <div class="sa-ep-toolbar">
-            <button
-              type="button"
-              class="sa-collapse-all"
-              @click="allEpisodesCollapsed ? expandAllEpisodes() : collapseAllEpisodes()"
+          <template v-if="doc.episodes.length">
+            <section
+              v-for="ep in doc.episodes"
+              :key="ep.id"
+              class="sa-outline-ep"
             >
-              {{
-                allEpisodesCollapsed
-                  ? t('scriptAnalysis.expandAll')
-                  : t('scriptAnalysis.collapseAll')
-              }}
-            </button>
-          </div>
-          <div class="sa-ep-list">
-            <article v-for="ep in doc.episodes" :key="ep.id" class="sa-ep">
-              <button type="button" class="sa-ep-head" @click="toggleEpisode(ep.id)">
-                <NavIcon :name="isEpisodeOpen(ep.id) ? 'chevronDown' : 'chevronRight'" />
-                <span class="sa-ep-title">{{ episodeTitle(ep) }}</span>
-                <span v-if="ep.status === 'undecomposed'" class="sa-ep-badge">
-                  {{ t('scriptAnalysis.undecomposed') }}
-                </span>
-                <NavIcon v-else-if="ep.status === 'locked'" name="lock" />
-              </button>
-              <ScriptEpisodeBody v-if="isEpisodeOpen(ep.id)" :body="ep.body" />
-            </article>
-          </div>
+              <h3 class="sa-outline-title">{{ episodeTitle(ep) }}</h3>
+              <p v-if="ep.outline?.trim()" class="sa-outline-text">{{ ep.outline }}</p>
+              <p v-else class="sa-outline-empty">{{ t('scriptAnalysis.emptyEpisodeOutline') }}</p>
+            </section>
+          </template>
+          <p v-else class="sa-empty">{{ t('scriptAnalysis.emptyEpisodeOutline') }}</p>
         </div>
 
-        <!-- 剧本正文 -->
+        <!-- 剧本正文：分集剧本（原「分集大纲」内容） -->
         <div v-else class="sa-tab-body">
-          <template v-if="scriptBodyParagraphs.length">
-            <p v-for="(p, i) in scriptBodyParagraphs" :key="i" class="sa-prose">{{ p }}</p>
+          <template v-if="hasEpisodeBodies || doc.episodes.length">
+            <div class="sa-ep-toolbar">
+              <button
+                type="button"
+                class="sa-collapse-all"
+                @click="allEpisodesCollapsed ? expandAllEpisodes() : collapseAllEpisodes()"
+              >
+                {{
+                  allEpisodesCollapsed
+                    ? t('scriptAnalysis.expandAll')
+                    : t('scriptAnalysis.collapseAll')
+                }}
+              </button>
+            </div>
+            <div class="sa-ep-list">
+              <article v-for="ep in doc.episodes" :key="ep.id" class="sa-ep">
+                <button type="button" class="sa-ep-head" @click="toggleEpisode(ep.id)">
+                  <NavIcon :name="isEpisodeOpen(ep.id) ? 'chevronDown' : 'chevronRight'" />
+                  <span class="sa-ep-title">{{ episodeTitle(ep) }}</span>
+                  <span v-if="ep.status === 'undecomposed'" class="sa-ep-badge">
+                    {{ t('scriptAnalysis.undecomposed') }}
+                  </span>
+                  <NavIcon v-else-if="ep.status === 'locked'" name="lock" />
+                </button>
+                <ScriptEpisodeBody v-if="isEpisodeOpen(ep.id)" :body="ep.body" />
+              </article>
+            </div>
           </template>
           <p v-else class="sa-empty">{{ t('scriptAnalysis.emptyBody') }}</p>
         </div>

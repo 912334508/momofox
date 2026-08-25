@@ -1,10 +1,13 @@
 import { API_CONFIG } from '@/api/client'
 import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
 import { canvasAssetService } from '@/api/services/canvasAssetService'
+import { projectsService } from '@/api/services/projectsService'
+import { scriptAnalysisService } from '@/api/services/scriptAnalysisService'
 import type {
   CanvasDocument,
   CanvasFlowNode,
   CanvasNodeKind,
+  CanvasScriptSourceKind,
 } from '@/types/canvas'
 import { createEmptyNodeData, defaultSizeFor } from '@/types/canvas'
 import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
@@ -12,6 +15,7 @@ import type {
   EpisodeAssetCategory,
   EpisodeAssetItem,
   EpisodeAssetPack,
+  NovelAnalysisResult,
   WorkflowStageId,
 } from '@/types'
 import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
@@ -105,13 +109,36 @@ export async function readEpisodeScriptBody(key: EpisodeCanvasKey): Promise<stri
 export async function writeEpisodeScriptBody(
   key: EpisodeCanvasKey,
   bodyText: string,
-  options?: { title?: string },
+  options?: {
+    title?: string
+    scriptSourceKind?: CanvasScriptSourceKind
+    scriptSourceFileName?: string
+    markReady?: boolean
+    /** 默认会把正文回写到 Agent 大纲对应分集 */
+    syncAnalysis?: boolean
+  },
 ): Promise<CanvasDocument> {
   const scope = scopeOf(key)
   const { doc, scriptNode } = await ensureEpisodeCanvas(key, options)
   const nextNodes = doc.nodes.map((n) =>
     n.id === scriptNode.id
-      ? { ...n, data: { ...n.data, bodyText, title: n.data.title || '剧本' } }
+      ? {
+          ...n,
+          data: {
+            ...n.data,
+            bodyText,
+            title: n.data.title || '剧本',
+            ...(options?.scriptSourceKind
+              ? { scriptSourceKind: options.scriptSourceKind }
+              : {}),
+            ...(options?.scriptSourceFileName !== undefined
+              ? { scriptSourceFileName: options.scriptSourceFileName }
+              : {}),
+            ...(options?.markReady
+              ? { status: 'ready' as const, errorMessage: undefined }
+              : {}),
+          },
+        }
       : n,
   )
   const next: CanvasDocument = {
@@ -121,7 +148,107 @@ export async function writeEpisodeScriptBody(
     updatedAt: new Date().toISOString(),
   }
   await canvasService.save(next, scope)
+  if (options?.syncAnalysis !== false) {
+    await syncEpisodeCanvasBodyToAnalysis(key, bodyText)
+  }
   return next
+}
+
+/** 画布剧本正文 → Agent 大纲对应分集（按集顺序对齐） */
+export async function syncEpisodeCanvasBodyToAnalysis(
+  key: EpisodeCanvasKey,
+  bodyText: string,
+): Promise<void> {
+  const analysis = await scriptAnalysisService.getAnalysis(key.projectId)
+  if (!analysis?.episodes.length) return
+
+  const ws = await projectsService.getWorkspace(key.projectId)
+  const episodes = ws.nodes.filter((n) => n.type === 'episode')
+  const index = episodes.findIndex((e) => e.id === key.episodeId)
+  if (index < 0 || !analysis.episodes[index]) return
+
+  const plain = plainFromHtml(bodyText).replace(/\r\n/g, '\n')
+  if ((analysis.episodes[index]!.body ?? '').replace(/\r\n/g, '\n') === plain) return
+
+  const nextEpisodes = analysis.episodes.map((ep, i) =>
+    i === index ? { ...ep, body: plain } : ep,
+  )
+  await scriptAnalysisService.saveAnalysis({ ...analysis, episodes: nextEpisodes })
+}
+
+/**
+ * Agent 大纲分集正文 → 各集画布主剧本节点。
+ * overwrite=false 时仅填充空节点（用于资产/画布懒同步）。
+ */
+export async function syncAnalysisEpisodesToCanvas(
+  projectId: string,
+  analysis: NovelAnalysisResult,
+  options?: { title?: string; overwrite?: boolean },
+): Promise<void> {
+  const ws = await projectsService.getWorkspace(projectId)
+  const episodes = ws.nodes.filter((n) => n.type === 'episode')
+  if (!episodes.length) return
+
+  const overwrite = options?.overwrite === true
+  const sourceKind =
+    analysis.sourceKind === 'novel' || analysis.sourceKind === 'screenplay'
+      ? analysis.sourceKind
+      : undefined
+  const fileName = analysis.fileName?.trim() || undefined
+
+  for (let i = 0; i < episodes.length; i++) {
+    const ep = episodes[i]!
+    const body = analysis.episodes[i]?.body?.trim() ?? ''
+    if (!body) continue
+
+    const key = { projectId, episodeId: ep.id }
+    const { scriptNode } = await ensureEpisodeCanvas(key, { title: options?.title })
+    const current = plainFromHtml(scriptNode.data.bodyText)
+    if (!overwrite && current) continue
+
+    await writeEpisodeScriptBody(key, body, {
+      title: options?.title,
+      scriptSourceKind: sourceKind,
+      scriptSourceFileName: fileName,
+      markReady: true,
+      syncAnalysis: false,
+    })
+  }
+}
+
+/** 打开单集画布/资产页时：若主剧本为空则从 Agent 大纲回填 */
+export async function seedEpisodeScriptFromAnalysis(
+  key: EpisodeCanvasKey,
+  options?: { title?: string; overwrite?: boolean },
+): Promise<boolean> {
+  const analysis = await scriptAnalysisService.getAnalysis(key.projectId)
+  if (!analysis?.episodes.length) return false
+
+  const { scriptNode } = await ensureEpisodeCanvas(key, { title: options?.title })
+  const current = plainFromHtml(scriptNode.data.bodyText)
+  if (!options?.overwrite && current) return false
+
+  const ws = await projectsService.getWorkspace(key.projectId)
+  const episodes = ws.nodes.filter((n) => n.type === 'episode')
+  const index = episodes.findIndex((e) => e.id === key.episodeId)
+  if (index < 0) return false
+
+  const body = analysis.episodes[index]?.body?.trim() ?? ''
+  if (!body) return false
+
+  const sourceKind =
+    analysis.sourceKind === 'novel' || analysis.sourceKind === 'screenplay'
+      ? analysis.sourceKind
+      : undefined
+
+  await writeEpisodeScriptBody(key, body, {
+    title: options?.title,
+    scriptSourceKind: sourceKind,
+    scriptSourceFileName: analysis.fileName?.trim() || undefined,
+    markReady: true,
+    syncAnalysis: false,
+  })
+  return true
 }
 
 function categoryOfKind(kind: CanvasNodeKind): EpisodeAssetCategory | null {
@@ -318,6 +445,7 @@ export async function ensureEpisodeAssetsDecomposed(
   options?: { force?: boolean; title?: string },
 ): Promise<EpisodeAssetPack> {
   const scope = scopeOf(key)
+  await seedEpisodeScriptFromAnalysis(key, { title: options?.title })
   let { doc, scriptNode } = await ensureEpisodeCanvas(key, options)
 
   if (!options?.force && hasAssetNodes(doc)) {

@@ -2009,6 +2009,11 @@ body {
   flex-direction: column;
 }
 
+.project-card.menu-open {
+  overflow: visible;
+  z-index: 20;
+}
+
 .project-card:hover {
   transform: translateY(-4px);
   border-color: rgba(139, 92, 246, 0.35);
@@ -2026,6 +2031,7 @@ body {
   background: var(--bg);
   overflow: hidden;
   isolation: isolate;
+  border-radius: 14px 14px 0 0;
 }
 
 .project-cover img {
@@ -2096,6 +2102,7 @@ body {
 }
 
 .project-card:hover .project-more,
+.project-card.menu-open .project-more,
 .project-more:focus-visible {
   opacity: 1;
 }
@@ -2114,11 +2121,34 @@ body {
   stroke-width: 0;
 }
 
+.project-card-menu.assets-pop,
 .project-card-menu {
   left: auto;
   right: 8px;
   top: 44px;
   min-width: 140px;
+  z-index: 40;
+  /* --card 本身半透明，弹窗改用不透明底色 */
+  background: #141824;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1;
+}
+
+[data-theme='light'] .project-card-menu.assets-pop,
+[data-theme='light'] .project-card-menu {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme='dark'] .project-card-menu.assets-pop,
+[data-theme='dark'] .project-card-menu {
+  background: #141824;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
 }
 
 .projects-section-label {
@@ -3944,6 +3974,39 @@ body {
 
 .sa-ep-list {
   padding: 0 4px 8px 8px;
+}
+
+.sa-outline-ep {
+  padding: 4px 8px 20px;
+}
+
+.sa-outline-ep + .sa-outline-ep {
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  padding-top: 18px;
+}
+
+.sa-outline-title {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.sa-outline-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: var(--text3, #6b7280);
+  white-space: pre-wrap;
+}
+
+.sa-outline-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text3, #9ca3af);
+  opacity: 0.85;
 }
 
 .sa-ep {

@@ -64,6 +64,7 @@ function padEpisodes(base: NovelEpisodeDraft[], count: number): NovelEpisodeDraf
       index: i + 1,
       title: '',
       status: 'undecomposed',
+      outline: '',
       body: '',
     })
   }
@@ -80,6 +81,7 @@ function splitScreenplayEpisodes(rawText: string, fileName: string): NovelEpisod
         index: 1,
         title: fileName.replace(/\.(txt|docx)$/i, '') || '',
         status: 'ready',
+        outline: '',
         body: '',
       },
     ]
@@ -94,6 +96,7 @@ function splitScreenplayEpisodes(rawText: string, fileName: string): NovelEpisod
         index: 1,
         title: fileName.replace(/\.(txt|docx)$/i, '') || '',
         status: 'ready',
+        outline: '',
         body: text,
       },
     ]
@@ -110,6 +113,7 @@ function splitScreenplayEpisodes(rawText: string, fileName: string): NovelEpisod
       index: i + 1,
       title,
       status: 'ready' as const,
+      outline: '',
       body: block,
     }
   })

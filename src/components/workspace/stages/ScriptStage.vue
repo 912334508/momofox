@@ -18,6 +18,8 @@ import {
   readEpisodeScriptBody,
   writeEpisodeScriptBody,
   ensureEpisodeCanvas,
+  syncAnalysisEpisodesToCanvas,
+  seedEpisodeScriptFromAnalysis,
 } from '@/canvas/projectCanvasAdapter'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import ScriptTiptapEditor from '@/components/workspace/stages/ScriptTiptapEditor.vue'
@@ -138,6 +140,10 @@ async function hydrateFromCanvas() {
   canvasReady.value = false
   try {
     let body = await readEpisodeScriptBody(canvasKey.value)
+    if (!body.trim()) {
+      await seedEpisodeScriptFromAnalysis(canvasKey.value, { title: props.projectName })
+      body = await readEpisodeScriptBody(canvasKey.value)
+    }
     if (
       !body.trim() &&
       !isEpisodeScriptCleared(props.projectId, props.episode.id)
@@ -313,6 +319,10 @@ async function confirmImport() {
         episodeCount: episodeCount.value,
         file: file ?? undefined,
       })
+      await syncAnalysisEpisodesToCanvas(props.projectId, analysis.value, {
+        title: props.projectName,
+        overwrite: true,
+      })
       await projectsService.commitDraft(props.projectId, { contentSource: 'novel' })
       resetPending(true)
       markEpisodeScriptCleared(props.projectId, props.episode.id, false)
@@ -328,8 +338,12 @@ async function confirmImport() {
       file: file ?? undefined,
     })
     await ensureEpisodeSlots(analysis.value.episodes.length, 'screenplay')
+    await syncAnalysisEpisodesToCanvas(props.projectId, analysis.value, {
+      title: props.projectName,
+      overwrite: true,
+    })
     clearScript(props.episode.id)
-    bodyText.value = ''
+    bodyText.value = analysis.value.episodes[0]?.body ?? ''
     await projectsService.commitDraft(props.projectId, { contentSource: 'screenplay' })
     resetPending(true)
     markEpisodeScriptCleared(props.projectId, props.episode.id, false)

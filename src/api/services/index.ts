@@ -46,7 +46,13 @@ export interface AssetsResponse {
 
 export const assetsService = {
   async getAssets(): Promise<AssetsResponse> {
-    if (API_CONFIG.useMock) return mockDelay(assetsData as AssetsResponse)
+    if (API_CONFIG.useMock) {
+      const data = assetsData as AssetsResponse
+      // 项目库清空后资产库同步为空，仅保留分类目录
+      const items: Record<string, AssetItem[]> = {}
+      for (const folder of data.folders) items[folder.id] = []
+      return mockDelay({ folders: data.folders, items })
+    }
     return apiRequest<AssetsResponse>('/assets')
   },
 }

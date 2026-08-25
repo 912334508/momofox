@@ -227,7 +227,9 @@ export interface NovelEpisodeDraft {
   index: number
   title: string
   status: NovelEpisodeStatus
-  /** 原始分集正文；展开时再解析渲染 */
+  /** 分集大纲摘要（叙事梗概，非剧本格式） */
+  outline?: string
+  /** 剧本正文；展开时再解析渲染 */
   body: string
 }
 

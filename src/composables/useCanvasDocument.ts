@@ -17,6 +17,7 @@ import { canvasService, type CanvasDocScope } from '@/api/services/canvasService
 import { canvasAssetService } from '@/api/services/canvasAssetService'
 import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
 import { layoutCanvasNodes, type CanvasLayoutDirection } from '@/canvas/layoutCanvas'
+import { syncEpisodeCanvasBodyToAnalysis } from '@/canvas/projectCanvasAdapter'
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -497,6 +498,16 @@ export function useCanvasDocument() {
   async function persistNow() {
     if (!doc.value) return
     await canvasService.save(doc.value, docScope.value)
+    const scope = docScope.value
+    if (scope.mode === 'episode') {
+      const script = doc.value.nodes.find((n) => n.type === 'script')
+      if (script && script.data.bodyText != null) {
+        void syncEpisodeCanvasBodyToAnalysis(
+          { projectId: scope.projectId, episodeId: scope.episodeId },
+          script.data.bodyText,
+        ).catch(() => {})
+      }
+    }
   }
 
   /** 合并写入；flush=true 立即落盘（拖拽结束 / 生成结束） */

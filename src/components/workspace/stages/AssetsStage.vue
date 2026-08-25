@@ -15,6 +15,7 @@ import {
   ensureEpisodeAssetsDecomposed,
   episodeCanvasRoute,
   loadEpisodeAssetPack,
+  seedEpisodeScriptFromAnalysis,
 } from '@/canvas/projectCanvasAdapter'
 import { readNavOrigin } from '@/utils/navOrigin'
 import NavIcon from '@/components/shared/NavIcon.vue'
@@ -160,6 +161,7 @@ async function ensurePack() {
   loading.value = true
   errorMsg.value = ''
   try {
+    await seedEpisodeScriptFromAnalysis(canvasKey.value, { title: props.projectName })
     let next = await loadEpisodeAssetPack(canvasKey.value)
     const assetCount =
       next.characters.length +

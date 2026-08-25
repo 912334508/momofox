@@ -646,7 +646,10 @@ function onModalKeydown(e: KeyboardEvent) {
           v-for="project in untitledProjects"
           :key="'u-' + project.id"
           class="project-card"
-          :class="{ selected: selected.has(project.id) }"
+          :class="{
+            selected: selected.has(project.id),
+            'menu-open': cardMenuId === project.id,
+          }"
           @click="openProject(project)"
         >
           <div class="asset-check">{{ selected.has(project.id) ? '✓' : '' }}</div>
@@ -665,28 +668,28 @@ function onModalKeydown(e: KeyboardEvent) {
             >
               <NavIcon name="more" />
             </button>
-            <div v-if="cardMenuId === project.id" class="assets-pop project-card-menu" @click.stop>
-              <button type="button" class="assets-pop-item" @click="openProject(project)">
-                {{ t('projects.open') }}
-              </button>
-              <button type="button" class="assets-pop-item" @click="openRename(project)">
-                {{ t('projects.rename') }}
-              </button>
-              <button type="button" class="assets-pop-item" @click="openMove(project)">
-                {{ t('projects.moveAsEpisode') }}
-              </button>
-              <button type="button" class="assets-pop-item" @click="duplicateProject(project)">
-                {{ t('projects.copy') }}
-                <NavIcon name="copy" />
-              </button>
-              <button type="button" class="assets-pop-item" @click="archiveProject(project)">
-                {{ project.status === 'archived' ? t('projects.unarchive') : t('projects.archive') }}
-              </button>
-              <button type="button" class="assets-pop-item danger" @click="deleteProject(project)">
-                {{ t('common.delete') }}
-                <NavIcon name="trash" />
-              </button>
-            </div>
+          </div>
+          <div v-if="cardMenuId === project.id" class="assets-pop project-card-menu" @click.stop>
+            <button type="button" class="assets-pop-item" @click="openProject(project)">
+              {{ t('projects.open') }}
+            </button>
+            <button type="button" class="assets-pop-item" @click="openRename(project)">
+              {{ t('projects.rename') }}
+            </button>
+            <button type="button" class="assets-pop-item" @click="openMove(project)">
+              {{ t('projects.moveAsEpisode') }}
+            </button>
+            <button type="button" class="assets-pop-item" @click="duplicateProject(project)">
+              {{ t('projects.copy') }}
+              <NavIcon name="copy" />
+            </button>
+            <button type="button" class="assets-pop-item" @click="archiveProject(project)">
+              {{ project.status === 'archived' ? t('projects.unarchive') : t('projects.archive') }}
+            </button>
+            <button type="button" class="assets-pop-item danger" @click="deleteProject(project)">
+              {{ t('common.delete') }}
+              <NavIcon name="trash" />
+            </button>
           </div>
           <div class="project-body">
             <div class="project-title-row">
@@ -729,7 +732,10 @@ function onModalKeydown(e: KeyboardEvent) {
         v-for="project in namedProjects"
         :key="'n-' + project.id"
         class="project-card"
-        :class="{ selected: selected.has(project.id) }"
+        :class="{
+          selected: selected.has(project.id),
+          'menu-open': cardMenuId === project.id,
+        }"
         @click="openProject(project)"
       >
         <div class="asset-check">{{ selected.has(project.id) ? '✓' : '' }}</div>
@@ -748,28 +754,28 @@ function onModalKeydown(e: KeyboardEvent) {
           >
             <NavIcon name="more" />
           </button>
-          <div v-if="cardMenuId === project.id" class="assets-pop project-card-menu" @click.stop>
-            <button type="button" class="assets-pop-item" @click="openProject(project)">
-              {{ t('projects.open') }}
-            </button>
-            <button type="button" class="assets-pop-item" @click="openRename(project)">
-              {{ t('projects.rename') }}
-            </button>
-            <button type="button" class="assets-pop-item" @click="openMove(project)">
-              {{ t('projects.moveAsEpisode') }}
-            </button>
-            <button type="button" class="assets-pop-item" @click="duplicateProject(project)">
-              {{ t('projects.copy') }}
-              <NavIcon name="copy" />
-            </button>
-            <button type="button" class="assets-pop-item" @click="archiveProject(project)">
-              {{ project.status === 'archived' ? t('projects.unarchive') : t('projects.archive') }}
-            </button>
-            <button type="button" class="assets-pop-item danger" @click="deleteProject(project)">
-              {{ t('common.delete') }}
-              <NavIcon name="trash" />
-            </button>
-          </div>
+        </div>
+        <div v-if="cardMenuId === project.id" class="assets-pop project-card-menu" @click.stop>
+          <button type="button" class="assets-pop-item" @click="openProject(project)">
+            {{ t('projects.open') }}
+          </button>
+          <button type="button" class="assets-pop-item" @click="openRename(project)">
+            {{ t('projects.rename') }}
+          </button>
+          <button type="button" class="assets-pop-item" @click="openMove(project)">
+            {{ t('projects.moveAsEpisode') }}
+          </button>
+          <button type="button" class="assets-pop-item" @click="duplicateProject(project)">
+            {{ t('projects.copy') }}
+            <NavIcon name="copy" />
+          </button>
+          <button type="button" class="assets-pop-item" @click="archiveProject(project)">
+            {{ project.status === 'archived' ? t('projects.unarchive') : t('projects.archive') }}
+          </button>
+          <button type="button" class="assets-pop-item danger" @click="deleteProject(project)">
+            {{ t('common.delete') }}
+            <NavIcon name="trash" />
+          </button>
         </div>
         <div class="project-body">
           <div class="project-title-row">

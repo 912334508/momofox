@@ -11,14 +11,14 @@ import type {
 } from '@/types'
 import seedScripts from '@/data/mock/seed-scripts.json'
 
-import projectsSeed from '@/data/mock/projects.json'
 import projectStylesData from '@/data/mock/project-styles.json'
-import projectWorkspacesSeed from '@/data/mock/project-workspaces.json'
 
 const PROJECTS_KEY = 'filmflow-projects-v2'
 const WORKSPACES_KEY = 'filmflow-project-workspaces-v2'
 const ANALYSIS_KEY = 'filmflow-novel-analysis-v2'
 const CANVAS_EP_PREFIX = 'filmflow-canvas-ep-v2:'
+/** 一次性清空项目库标记：刷新后对本机旧数据生效 */
+const EMPTY_ONCE_KEY = 'filmflow-projects-emptied-v3'
 const LEGACY_KEYS = [
   'filmflow-projects-v1',
   'filmflow-project-workspaces-v1',
@@ -48,6 +48,32 @@ function purgeLegacyStorage() {
   }
   stale.forEach((k) => localStorage.removeItem(k))
   localStorage.setItem('filmflow-storage-purged-v2', '1')
+}
+
+/** 清空项目库及相关画布 / 分析缓存（一次性，避免旧 mock 残留） */
+function emptyProjectLibraryOnce() {
+  if (typeof localStorage === 'undefined') return
+  if (localStorage.getItem(EMPTY_ONCE_KEY)) return
+  writeJson(PROJECTS_KEY, [])
+  writeJson(WORKSPACES_KEY, {})
+  writeJson(ANALYSIS_KEY, {})
+  const stale: string[] = []
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (!k) continue
+    if (
+      k.startsWith(CANVAS_EP_PREFIX) ||
+      k.startsWith('filmflow-canvas-ep-v1:') ||
+      k === 'filmflow-canvas-doc-v3' ||
+      k === 'filmflow-canvas-doc-v2' ||
+      k === 'filmflow-canvas-doc'
+    ) {
+      stale.push(k)
+    }
+  }
+  stale.forEach((k) => localStorage.removeItem(k))
+  draftStore.clear()
+  localStorage.setItem(EMPTY_ONCE_KEY, '1')
 }
 
 function readJson<T>(key: string): T | null {
@@ -154,18 +180,19 @@ function purgeScriptlessUntitled(list: ProjectItem[]): ProjectItem[] {
 function loadWorkspacesRaw(): WorkspaceStore {
   purgeLegacyStorage()
   const stored = readJson<WorkspaceStore>(WORKSPACES_KEY)
-  if (stored && Object.keys(stored).length) return stored
+  // 已写入过（含空对象）则不再灌种子，便于清空项目库后保持为空
+  if (stored) return stored
   const seed = seedWorkspaces()
   writeJson(WORKSPACES_KEY, seed)
   return seed
 }
 
 function seedProjects(): ProjectItem[] {
-  return structuredClone(projectsSeed as ProjectItem[])
+  return []
 }
 
 function seedWorkspaces(): WorkspaceStore {
-  return structuredClone(projectWorkspacesSeed as WorkspaceStore)
+  return {}
 }
 
 function episodeCountOf(store: WorkspaceStore, projectId: string): number {
@@ -176,9 +203,11 @@ function episodeCountOf(store: WorkspaceStore, projectId: string): number {
 
 function loadProjects(): ProjectItem[] {
   purgeLegacyStorage()
+  emptyProjectLibraryOnce()
   const stored = readJson<ProjectItem[]>(PROJECTS_KEY)
-  let list = stored?.length ? stored : seedProjects()
-  if (!stored?.length) writeJson(PROJECTS_KEY, list)
+  // 已写入过（含空数组）则不再灌种子
+  let list = stored ?? seedProjects()
+  if (!stored) writeJson(PROJECTS_KEY, list)
   list = purgeScriptlessUntitled(list)
   const store = loadWorkspacesRaw()
   return list.map((p) => ({

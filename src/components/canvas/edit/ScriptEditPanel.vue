@@ -13,6 +13,11 @@ import ScriptOutlineModal from '@/components/canvas/edit/ScriptOutlineModal.vue'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import { registerScriptOutline } from '@/canvas/useScriptOutline'
 import { scriptAnalysisService } from '@/api/services/scriptAnalysisService'
+import { projectsService } from '@/api/services/projectsService'
+import {
+  seedEpisodeScriptFromAnalysis,
+  syncAnalysisEpisodesToCanvas,
+} from '@/canvas/projectCanvasAdapter'
 import {
   isSupportedScriptFile,
   readDocumentText,
@@ -140,6 +145,31 @@ onBeforeUnmount(() => {
 async function hydrateAnalysis() {
   try {
     analysis.value = await scriptAnalysisService.getAnalysis(analysisProjectId.value)
+    const projectId =
+      typeof route.query.projectId === 'string' ? route.query.projectId.trim() : ''
+    const episodeId =
+      typeof route.query.episodeId === 'string' ? route.query.episodeId.trim() : ''
+    if (!analysis.value || !projectId || !episodeId || props.node.data.bodyText?.trim()) return
+
+    await seedEpisodeScriptFromAnalysis({ projectId, episodeId })
+
+    const ws = await projectsService.getWorkspace(projectId)
+    const index = ws.nodes
+      .filter((n) => n.type === 'episode')
+      .findIndex((e) => e.id === episodeId)
+    const body = (index >= 0 ? analysis.value.episodes[index]?.body?.trim() : '') || ''
+    if (!body) return
+
+    patch(
+      {
+        bodyText: body,
+        scriptSourceKind: analysis.value.sourceKind === 'novel' ? 'novel' : 'screenplay',
+        scriptSourceFileName: analysis.value.fileName || undefined,
+        status: 'ready',
+        errorMessage: undefined,
+      },
+      true,
+    )
   } catch {
     analysis.value = null
   }
@@ -254,6 +284,11 @@ function closeOutline() {
 
 function onAnalysisChange(next: NovelAnalysisResult) {
   analysis.value = next
+  const projectId =
+    typeof route.query.projectId === 'string' ? route.query.projectId.trim() : ''
+  if (projectId && next.projectId === projectId) {
+    void syncAnalysisEpisodesToCanvas(projectId, next, { overwrite: false })
+  }
 }
 
 async function onConfirm() {
@@ -307,10 +342,33 @@ async function onConfirm() {
     pendingFile.value = null
     draftText.value = ''
 
+    const routeProjectId =
+      typeof route.query.projectId === 'string' ? route.query.projectId.trim() : ''
+    if (routeProjectId && result.projectId === routeProjectId) {
+      await syncAnalysisEpisodesToCanvas(routeProjectId, result, { overwrite: true })
+    }
+
+    const episodeId =
+      typeof route.query.episodeId === 'string' ? route.query.episodeId.trim() : ''
+    let episodeBody = rawText || result.originalText || ''
+    if (routeProjectId && episodeId && result.episodes.length) {
+      try {
+        const ws = await projectsService.getWorkspace(routeProjectId)
+        const index = ws.nodes
+          .filter((n) => n.type === 'episode')
+          .findIndex((e) => e.id === episodeId)
+        if (index >= 0 && result.episodes[index]?.body?.trim()) {
+          episodeBody = result.episodes[index]!.body
+        }
+      } catch {
+        /* keep fallback body */
+      }
+    }
+
     patch(
       {
         prompt: '',
-        bodyText: rawText || result.originalText || '',
+        bodyText: episodeBody,
         scriptSourceKind: sourceKind.value,
         scriptSourceFileName: fileName,
         scriptEpisodeCount: sourceKind.value === 'novel' ? episodeCount.value : undefined,
