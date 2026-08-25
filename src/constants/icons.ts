@@ -86,6 +86,8 @@ export const ICONS: Record<string, string> = {
   waveform: `<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M23 12h-2"/></svg>`,
   director3d: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 20c1.2-3 3.2-4.5 6-4.5s4.8 1.5 6 4.5"/><path d="M19 7a7 7 0 0 0-11-3"/><path d="M16.5 4.5 19 7l-2.5.5"/></svg>`,
   imageFrame: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-4-8 7"/></svg>`,
+  /** 首尾帧参考：取景框 + 加号 */
+  framePlus: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>`,
   textLines: `<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h10"/></svg>`,
   videoPlay: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9z"/></svg>`,
   /** 纯播放三角（节点/按钮） */

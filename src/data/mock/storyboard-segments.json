@@ -67,10 +67,10 @@
       "id": "seg_02",
       "index": 2,
       "duration": 9,
-      "thumb": null,
+      "thumb": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=400&q=80",
       "title": "片段 02",
       "sceneLabel": "萧寒的师门院落…灭门血月夜_火海；青石古道_雨夜_全景",
-      "sceneThumb": null,
+      "sceneThumb": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=120&q=80",
       "assets": [
         {
           "id": "a_scene_2",
@@ -149,7 +149,7 @@
       "id": "seg_03",
       "index": 3,
       "duration": 9,
-      "thumb": null,
+      "thumb": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
       "title": "片段 03",
       "sceneLabel": "荒野客栈门口 · 荒野客栈门口_雨夜远景",
       "sceneThumb": null,

@@ -380,6 +380,7 @@ function onGenerate() {
               <StoryboardDocEditor
                 :key="active.id"
                 :segment="active"
+                :segments="segments"
                 :mention-assets="mentionAssets"
                 :local-references="localMentionReferences"
                 :all-references="allMentionReferences"

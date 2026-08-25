@@ -21,6 +21,8 @@ type RefScope = 'local' | 'all'
 const props = defineProps<{
   segment: StoryboardSegment
   mentionAssets: MentionAsset[]
+  /** 本集全部片段（用于首尾帧参考） */
+  segments?: StoryboardSegment[]
   /** 当前片段（本集范围）已上传的参考主体 */
   localReferences?: MentionAsset[]
   /** 全部（本集各片段汇总）参考主体 */
@@ -42,6 +44,41 @@ const syncing = ref(false)
 const mentionPos = ref({ top: 0, left: 0 })
 const mentionTab = ref<MentionTab>('assets')
 const refScope = ref<RefScope>('local')
+const frameRefOpen = ref(true)
+const frameRefTipOpen = ref(false)
+
+function padSegIndex(n: number) {
+  return String(n).padStart(2, '0')
+}
+
+function resolveSegmentEndThumb(seg: StoryboardSegment): string | null {
+  if (seg.thumb) return seg.thumb
+  if (seg.sceneThumb) return seg.sceneThumb
+  const fromAsset = seg.assets.find((a) => a.thumb)?.thumb
+  return fromAsset ?? null
+}
+
+/** 其他片段的尾帧，供首尾帧参考插入 */
+const endFrameMentions = computed(() => {
+  const list = props.segments ?? []
+  const out: MentionAsset[] = []
+  for (const seg of list) {
+    if (seg.id === props.segment.id) continue
+    const thumb = resolveSegmentEndThumb(seg)
+    if (!thumb && !seg.videoUrl) continue
+    const index = padSegIndex(seg.index)
+    out.push({
+      id: `frame_end_${seg.id}`,
+      name: t('storyboard.toolFrameRefItem', { index }),
+      label: t('storyboard.toolFrameRefItem', { index }),
+      thumb,
+      kind: 'frame',
+      group: t('storyboard.toolFrameRef'),
+      mediaType: 'image',
+    })
+  }
+  return out
+})
 
 function filterByQuery(list: MentionAsset[]) {
   const q = mentionQuery.value.trim().toLowerCase()
@@ -716,6 +753,55 @@ defineExpose({ focusDoc })
                 <small>{{ t('storyboard.toolCameraMoveDesc') }}</small>
               </span>
             </button>
+
+            <div
+              class="sb-frame-ref"
+              @mouseenter="frameRefTipOpen = true"
+              @mouseleave="frameRefTipOpen = false"
+            >
+              <button
+                type="button"
+                class="sb-mention-tool sb-frame-ref-toggle"
+                :aria-expanded="frameRefOpen"
+                @click="frameRefOpen = !frameRefOpen"
+              >
+                <span class="sb-mention-tool-ico">
+                  <NavIcon name="framePlus" />
+                </span>
+                <span class="sb-frame-ref-text">
+                  <strong>{{ t('storyboard.toolFrameRef') }}</strong>
+                  <small>{{ t('storyboard.toolFrameRefDesc') }}</small>
+                </span>
+                <NavIcon
+                  name="chevronDown"
+                  :class="['sb-frame-ref-chevron', { open: frameRefOpen }]"
+                />
+              </button>
+
+              <div v-if="frameRefOpen" class="sb-frame-ref-list">
+                <button
+                  v-for="frame in endFrameMentions"
+                  :key="frame.id"
+                  type="button"
+                  class="sb-frame-ref-item"
+                  @click="insertMention(frame)"
+                >
+                  <span class="sb-frame-ref-thumb">
+                    <img v-if="frame.thumb" :src="frame.thumb" :alt="frame.label" />
+                    <NavIcon v-else name="produce" />
+                  </span>
+                  <span class="sb-frame-ref-label">{{ frame.label }}</span>
+                </button>
+                <p v-if="!endFrameMentions.length" class="sb-mention-empty">
+                  {{ t('storyboard.toolFrameRefEmpty') }}
+                </p>
+              </div>
+
+              <div v-if="frameRefTipOpen" class="sb-frame-ref-tip" role="tooltip">
+                <strong>{{ t('storyboard.toolFrameRefTipTitle') }}</strong>
+                <p>{{ t('storyboard.toolFrameRefTipBody') }}</p>
+              </div>
+            </div>
           </div>
 
           <template v-else-if="mentionTab === 'refs'">
