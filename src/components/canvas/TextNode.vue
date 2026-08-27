@@ -413,6 +413,7 @@ onBeforeUnmount(() => {
   <CanvasNodeShell
     :id="id"
     :kind="nodeKind"
+    :node-data="data"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"
@@ -550,7 +551,6 @@ onBeforeUnmount(() => {
   position: relative;
   flex: 1;
   min-height: 0;
-  height: 100%;
   border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   background: #f9f9f9;
@@ -617,10 +617,19 @@ onBeforeUnmount(() => {
   opacity: 0.85;
   font-size: 1em;
 }
+.ff-text-node :deep(.ff-node-note) {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  z-index: 4;
+  margin: 0;
+  max-width: calc(100% - 48px);
+}
 .ff-text-editor-shell {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  padding-bottom: 22px;
 }
 .ff-text-editor-shell:not(.is-editing) {
   cursor: default;

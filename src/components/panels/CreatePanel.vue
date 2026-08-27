@@ -26,14 +26,14 @@ async function refreshRecent() {
   recentProjects.value = projects
     .filter((p) => p.status !== 'archived')
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, 11)
+    .slice(0, 12)
 }
 
 onMounted(async () => {
   const [page] = await Promise.all([createService.getCreatePage(), refreshRecent()])
   hero.value = page.hero
   cards.value = page.cards
-    .filter((card) => card.variant !== 'space')
+    .filter((card) => card.variant !== 'space' && card.variant !== 'start')
     .map((card) => card)
   skills.value = page.skills ?? []
   loading.value = false
@@ -116,10 +116,6 @@ async function quickStart(mode: Extract<ProjectMode, 'pipeline' | 'canvas'>) {
 }
 
 function onCardClick(card: CreateCard) {
-  if (card.variant === 'start') {
-    void quickStart('pipeline')
-    return
-  }
   if (card.variant === 'canvas') {
     void quickStart('canvas')
     return
@@ -139,10 +135,6 @@ function onViewAllSkills() {
 
 function onOpenSkill(_skill: CreateSkill) {
   void router.push({ name: 'free-create' })
-}
-
-function onNewProject() {
-  void router.push({ name: 'studio', query: { create: '1' } })
 }
 
 async function onOpenProject(project: ProjectItem) {
@@ -214,11 +206,6 @@ const showEmptyHint = computed(() => recentProjects.value.length === 0)
       </header>
 
       <div class="home-projects-grid">
-        <button type="button" class="home-project-tile home-project-new" @click="onNewProject">
-          <span class="home-project-plus" aria-hidden="true">+</span>
-          <span class="home-project-name">{{ t('create.newProjectTile') }}</span>
-        </button>
-
         <button
           v-for="project in recentProjects"
           :key="project.id"

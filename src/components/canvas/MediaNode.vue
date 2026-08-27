@@ -56,26 +56,6 @@ const videoPoster = computed(() => props.data.thumbUrl || '')
 const hasVideo = computed(() => !!videoUrl.value)
 const isPanorama = computed(() => isPanoramaMedia(props.data))
 
-/** 节点底部：优先显示「由哪项功能生成」 */
-const footCaption = computed(() => {
-  const action = props.data.sourceAction
-  if (action) {
-    const key = `canvas.sourceAction.${action}`
-    const translated = t(key)
-    return translated === key ? action : translated
-  }
-  if (
-    (kind.value === 'character' || kind.value === 'scene') &&
-    hasMedia.value &&
-    props.data.title
-  ) {
-    return props.data.title
-  }
-  return ''
-})
-
-const showCaption = computed(() => !!footCaption.value)
-
 const panoramaOpen = ref(false)
 const videoPlayerOpen = ref(false)
 
@@ -129,6 +109,7 @@ onBeforeUnmount(() => {
   <CanvasNodeShell
     :id="id"
     :kind="kind"
+    :node-data="data"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"
@@ -172,8 +153,8 @@ onBeforeUnmount(() => {
 
     <template #body>
       <div
-        class="ff-node-body"
-        :class="{ 'has-caption': showCaption, panorama: isPanorama }"
+        class="ff-node-body has-caption"
+        :class="{ panorama: isPanorama }"
         @dblclick.stop="onBodyDblClick"
       >
         <template v-if="kind === 'video'">
@@ -224,7 +205,6 @@ onBeforeUnmount(() => {
           <div class="ff-empty">{{ placeholderLabel }}</div>
         </template>
       </div>
-      <p v-if="showCaption" class="ff-media-caption">{{ footCaption }}</p>
 
       <PanoramaFullscreen
         :open="panoramaOpen && hasMedia"

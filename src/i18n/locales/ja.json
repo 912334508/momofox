@@ -48,7 +48,7 @@
     "myProjects": "マイプロジェクト",
     "viewAll": "すべて見る",
     "newProjectTile": "新規プロジェクト",
-    "noProjectsHint": "まだありません。左で新規作成、または上の入口から始められます",
+    "noProjectsHint": "まだプロジェクトがありません",
     "episodeCount": "{n} 話",
     "skills": {
       "title": "公式おすすめスキル",
@@ -105,6 +105,8 @@
     "expandLeft": "左に拡張",
     "expandRight": "右に拡張",
     "deleteNode": "ノードを削除",
+    "nodeNote": "メモ",
+    "nodeNotePlaceholder": "ダブルクリックでメモを追加",
     "resizeNode": "ドラッグしてサイズ変更",
     "editBar": {
       "resize": "編集バーの幅・高さをドラッグで変更"

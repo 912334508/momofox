@@ -48,7 +48,7 @@
     "myProjects": "मेरे प्रोजेक्ट",
     "viewAll": "सभी देखें",
     "newProjectTile": "नया प्रोजेक्ट",
-    "noProjectsHint": "अभी कोई प्रोजेक्ट नहीं — बाएँ से बनाएँ या ऊपर से शुरू करें",
+    "noProjectsHint": "अभी कोई प्रोजेक्ट नहीं है",
     "episodeCount": "{n} एप.",
     "skills": {
       "title": "आधिकारिक चुनिंदा स्किल्स",
@@ -105,6 +105,8 @@
     "expandLeft": "बाएँ विस्तार",
     "expandRight": "दाएँ विस्तार",
     "deleteNode": "नोड हटाएँ",
+    "nodeNote": "नोट",
+    "nodeNotePlaceholder": "नोट जोड़ने के लिए डबल-क्लिक करें",
     "resizeNode": "आकार बदलने के लिए खींचें",
     "editBar": {
       "resize": "संपादन पट्टी की चौड़ाई/ऊँचाई खींचकर बदलें"

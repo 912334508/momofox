@@ -125,6 +125,8 @@ export interface CanvasNodeData {
    * 节点底部文案走 i18n `canvas.sourceAction.*`
    */
   sourceAction?: string
+  /** 节点左下角备注，双击编辑 */
+  note?: string
   /** 视频截取起点（秒），供服务端剪辑 */
   clipStart?: number
   /** 视频截取终点（秒） */

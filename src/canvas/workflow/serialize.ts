@@ -38,6 +38,7 @@ export function dataToConfig(type: CanvasNodeKind, data: CanvasNodeData): Workfl
     model: data.model || defaultModelFor(type),
     status: data.status || 'idle',
     errorMessage: data.errorMessage,
+    note: data.note,
     prompt: data.prompt ?? '',
     bodyText: data.bodyText,
     textStyle: data.textStyle,
@@ -73,6 +74,7 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
     model: config.model || defaultModelFor(type),
     status: config.status || 'idle',
     errorMessage: config.errorMessage,
+    note: config.note,
     width,
     height,
   }

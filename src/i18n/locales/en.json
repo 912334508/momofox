@@ -48,7 +48,7 @@
     "myProjects": "My projects",
     "viewAll": "View all",
     "newProjectTile": "New project",
-    "noProjectsHint": "No projects yet — create one on the left, or start from an entry above",
+    "noProjectsHint": "No projects yet",
     "episodeCount": "{n} ep.",
     "skills": {
       "title": "Featured skills",
@@ -105,6 +105,8 @@
     "expandLeft": "Expand left",
     "expandRight": "Expand right",
     "deleteNode": "Delete node",
+    "nodeNote": "Note",
+    "nodeNotePlaceholder": "Double-click to add a note",
     "resizeNode": "Drag to resize",
     "editBar": {
       "resize": "Drag to resize edit bar"

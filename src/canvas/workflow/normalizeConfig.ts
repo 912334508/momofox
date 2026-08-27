@@ -89,6 +89,7 @@ function baseFrom(raw: Record<string, unknown>, type: CanvasNodeKind) {
     model: asString(raw.model, defaultModelFor(type)),
     status: asStatus(raw.status),
     errorMessage: optionalString(raw.errorMessage),
+    note: optionalString(raw.note),
   }
 }
 
@@ -102,6 +103,7 @@ export function normalizeImageConfig(raw: unknown, fallbackTitle = 'image'): Ima
     model: asString(r.model, defaults.model),
     status: asStatus(r.status),
     errorMessage: optionalString(r.errorMessage),
+    note: optionalString(r.note),
     prompt: asString(r.prompt),
     ratio: asString(r.ratio, defaults.ratio ?? '16:9'),
     styleLabel: optionalString(r.styleLabel),
@@ -120,6 +122,7 @@ export function normalizePropConfig(raw: unknown, fallbackTitle = 'prop'): PropN
     model: asString(r.model, defaults.model),
     status: asStatus(r.status),
     errorMessage: optionalString(r.errorMessage),
+    note: optionalString(r.note),
     prompt: asString(r.prompt),
     ratio: asString(r.ratio, defaults.ratio ?? '16:9'),
     styleLabel: optionalString(r.styleLabel),
@@ -231,6 +234,7 @@ export function normalizeAudioConfig(raw: unknown, fallbackTitle = 'audio'): Aud
     model: asString(r.model, defaultModelFor('audio')),
     status: asStatus(r.status),
     errorMessage: optionalString(r.errorMessage),
+    note: optionalString(r.note),
     prompt: asString(r.prompt),
     mediaUrl: optionalString(r.mediaUrl),
   }

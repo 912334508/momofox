@@ -29,6 +29,8 @@ interface NodeConfigBase {
   model: string
   status: CanvasGenStatus
   errorMessage?: string
+  /** 节点左下角备注 */
+  note?: string
 }
 
 export interface TextNodeConfig extends NodeConfigBase {

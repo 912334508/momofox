@@ -48,7 +48,7 @@
     "myProjects": "我的项目",
     "viewAll": "查看全部",
     "newProjectTile": "新建项目",
-    "noProjectsHint": "还没有项目，点左侧新建，或从上方入口直接开干",
+    "noProjectsHint": "还没有项目",
     "episodeCount": "{n} 集",
     "skills": {
       "title": "官方精选技能",
@@ -105,6 +105,8 @@
     "expandLeft": "向左扩展",
     "expandRight": "向右扩展",
     "deleteNode": "删除节点",
+    "nodeNote": "备注",
+    "nodeNotePlaceholder": "双击添加备注",
     "resizeNode": "拖动调整大小",
     "editBar": {
       "resize": "拖动调整编辑栏宽高"

@@ -48,7 +48,7 @@
     "myProjects": "내 프로젝트",
     "viewAll": "전체 보기",
     "newProjectTile": "새 프로젝트",
-    "noProjectsHint": "아직 없습니다. 왼쪽에서 만들거나 위 진입점으로 시작하세요",
+    "noProjectsHint": "아직 프로젝트가 없습니다",
     "episodeCount": "{n}화",
     "skills": {
       "title": "공식 추천 스킬",
@@ -105,6 +105,8 @@
     "expandLeft": "왼쪽으로 확장",
     "expandRight": "오른쪽으로 확장",
     "deleteNode": "노드 삭제",
+    "nodeNote": "메모",
+    "nodeNotePlaceholder": "더블클릭하여 메모 추가",
     "resizeNode": "드래그하여 크기 조절",
     "editBar": {
       "resize": "편집 바 너비·높이를 드래그하여 조절"

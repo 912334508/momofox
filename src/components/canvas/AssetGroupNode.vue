@@ -244,6 +244,7 @@ function seedDemo() {
   <CanvasNodeShell
     :id="id"
     :kind="kind"
+    :node-data="data"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"

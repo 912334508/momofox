@@ -52,19 +52,6 @@ const nodeHeight = computed(() => props.data.height ?? DEFAULT_SIZE.value.height
 const kindIcon = computed(() => (nodeKind.value === 'prop' ? 'star' : 'imageFrame'))
 const kindLabel = computed(() => t(`canvas.kind.${nodeKind.value}`))
 
-/** 底部说明：优先来源功能，其次节点标题 */
-const footCaption = computed(() => {
-  const action = props.data.sourceAction
-  if (action) {
-    const key = `canvas.sourceAction.${action}`
-    const translated = t(key)
-    return translated === key ? action : translated
-  }
-  if (hasImage.value && config.value.title) return config.value.title
-  return ''
-})
-const showCaption = computed(() => !!footCaption.value)
-
 const fullscreen = ref(false)
 const panoramaOpen = ref(false)
 
@@ -98,6 +85,7 @@ onBeforeUnmount(() => {
   <CanvasNodeShell
     :id="id"
     :kind="nodeKind"
+    :node-data="data"
     :selected="isActive"
     :width="nodeWidth"
     :height="nodeHeight"
@@ -126,8 +114,8 @@ onBeforeUnmount(() => {
 
     <template #body>
       <div
-        class="ff-image-body"
-        :class="{ 'has-caption': showCaption, panorama: isPanorama }"
+        class="ff-image-body has-caption"
+        :class="{ panorama: isPanorama }"
         @dblclick.stop="onBodyDblClick"
       >
         <img v-if="hasImage" :src="imageUrl" :alt="config.title || ''" />
@@ -147,8 +135,6 @@ onBeforeUnmount(() => {
           {{ t('canvas.panoramaViewer.dblclickHint') }}
         </span>
       </div>
-
-      <p v-if="showCaption" class="ff-image-caption">{{ footCaption }}</p>
 
       <Teleport to="body">
         <div
