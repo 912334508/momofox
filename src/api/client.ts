@@ -3,10 +3,9 @@
  * 后期对接真实 API 时，只需修改 baseURL 与认证逻辑
  */
 export const API_CONFIG = {
-  /** 后端 API 根路径，开发阶段留空使用 mock */
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '',
-  /** 是否启用 mock 模式（无 baseURL 时默认 true） */
-  useMock: !import.meta.env.VITE_API_BASE_URL,
+  /** 原型分支固定走本地 mock，不读 .env 里残留的对接地址 */
+  baseURL: '',
+  useMock: true,
   /** 请求超时（毫秒） */
   timeout: 15000,
 }

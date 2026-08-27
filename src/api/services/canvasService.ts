@@ -1,5 +1,5 @@
 import type { CanvasDocument } from '@/types/canvas'
-import { apiRequest } from '@/api/client'
+import { API_CONFIG, apiRequest } from '@/api/client'
 import {
   deserializeWorkflow,
   serializeWorkflow,
@@ -56,7 +56,7 @@ export const canvasService = {
     const scope = resolveScope(idOrScope)
     const storageKey = scopeStorageKey(scope)
 
-    if (!import.meta.env.VITE_API_BASE_URL) {
+    if (API_CONFIG.useMock) {
       try {
         const raw = localStorage.getItem(storageKey)
         if (raw) {
@@ -86,7 +86,7 @@ export const canvasService = {
 
   async save(doc: CanvasDocument, scope: CanvasDocScope = { mode: 'free' }): Promise<void> {
     const workflow = serializeWorkflow(doc)
-    if (!import.meta.env.VITE_API_BASE_URL) {
+    if (API_CONFIG.useMock) {
       localStorage.setItem(scopeStorageKey(scope), JSON.stringify(workflow))
       return
     }
@@ -121,7 +121,7 @@ export const canvasService = {
     from: { projectId: string; episodeId: string },
     to: { projectId: string; episodeId: string },
   ): Promise<void> {
-    if (import.meta.env.VITE_API_BASE_URL) return
+    if (!API_CONFIG.useMock) return
     const fromKey = scopeStorageKey({
       mode: 'episode',
       projectId: from.projectId,
