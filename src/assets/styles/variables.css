@@ -1,5 +1,5 @@
 /**
- * 主题设计令牌 — 与原型 user-app.html 完全一致
+ * 主题设计令牌 — 全局主色与语义色（首页 / 画布 / 工作台统一）
  * 通过 html[data-theme] 切换亮/暗色
  */
 :root {
@@ -20,22 +20,43 @@
   --text: #ffffff;
   --text2: #64748b;
   --text3: rgba(255, 255, 255, 0.45);
-  --nav-active: linear-gradient(135deg, #6366f1, #8b5cf6);
-  --nav-active-solid: #6366f1;
-  --nav-item-active: linear-gradient(145deg, #ff5eab, #8b5cf6);
-  --nav-item-shadow: rgba(255, 94, 171, 0.4);
-  /* 发送按钮 / 积分：与左侧 + 同款粉→紫渐变 */
-  --ff-action-bg: var(--nav-item-active);
-  --ff-action-shadow: var(--nav-item-shadow);
-  --ff-credit-fg: #d946ef;
-  --ff-credit-gem: var(--nav-item-active);
   --card: rgba(255, 255, 255, 0.03);
   --border: rgba(255, 255, 255, 0.08);
   --accent: #10b981;
-  --hot: #ec4899;
+  --hot: #f43f5e;
   --shadow: rgba(0, 0, 0, 0.4);
-  --glow: rgba(99, 102, 241, 0.15);
-  --particle: rgba(99, 102, 241, 0.65);
+
+  /* —— 全局主色（按钮 / 高亮 / 选中，与首页 V2 一致） —— */
+  --primary: #ffffff;
+  --primary-fg: #0a0a0c;
+  --primary-muted: rgba(255, 255, 255, 0.12);
+  --primary-ring: rgba(255, 255, 255, 0.24);
+  --primary-border: rgba(255, 255, 255, 0.45);
+
+  /* 控件表面（芯片、输入框底） */
+  --control-bg: rgba(255, 255, 255, 0.04);
+  --control-bg-hover: rgba(255, 255, 255, 0.07);
+  --control-ring: rgba(255, 255, 255, 0.18);
+
+  /* 兼容旧 token → 统一走 --primary */
+  --nav-active: var(--primary);
+  --nav-active-solid: var(--primary);
+  --nav-item-active: var(--primary);
+  --nav-item-shadow: transparent;
+  --ff-action-bg: var(--primary);
+  --ff-action-fg: var(--primary-fg);
+  --ff-action-shadow: transparent;
+  --ff-credit-fg: var(--text2);
+  --ff-credit-gem: var(--primary);
+  --glow: color-mix(in srgb, var(--primary) 15%, transparent);
+  --particle: color-mix(in srgb, var(--primary) 50%, transparent);
+
+  /* 首页 V2 别名 */
+  --home-send-bg: var(--primary);
+  --home-send-fg: var(--primary-fg);
+  --home-item-bg: var(--control-bg);
+  --home-item-bg-hover: var(--control-bg-hover);
+  --home-item-ring: var(--control-ring);
 }
 
 :root[data-theme='light'] {
@@ -49,20 +70,109 @@
   --text: #0f172a;
   --text2: #64748b;
   --text3: rgba(15, 23, 42, 0.55);
-  --nav-active: linear-gradient(135deg, #ff5eab, #8b5cf6);
-  --nav-active-solid: #8b5cf6;
-  --nav-item-active: linear-gradient(145deg, #ff5eab, #7c3aed);
-  --nav-item-shadow: rgba(255, 94, 171, 0.3);
-  /* 发送按钮 / 积分：与左侧 + 同款粉→紫渐变 */
-  --ff-action-bg: var(--nav-item-active);
-  --ff-action-shadow: var(--nav-item-shadow);
-  --ff-credit-fg: #c026d3;
-  --ff-credit-gem: var(--nav-item-active);
   --card: rgba(255, 255, 255, 0.42);
   --border: rgba(15, 23, 42, 0.08);
   --accent: #059669;
   --hot: #db2777;
   --shadow: rgba(15, 23, 42, 0.1);
-  --glow: rgba(139, 92, 246, 0.1);
-  --particle: rgba(99, 102, 241, 0.42);
+
+  --primary: #0f172a;
+  --primary-fg: #ffffff;
+  --primary-muted: rgba(15, 23, 42, 0.08);
+  --primary-ring: rgba(15, 23, 42, 0.12);
+  --primary-border: rgba(15, 23, 42, 0.35);
+
+  --control-bg: rgba(15, 23, 42, 0.04);
+  --control-bg-hover: rgba(15, 23, 42, 0.06);
+  --control-ring: rgba(15, 23, 42, 0.14);
+
+  --nav-active: var(--primary);
+  --nav-active-solid: var(--primary);
+  --nav-item-active: var(--primary);
+  --nav-item-shadow: transparent;
+  --ff-action-bg: var(--primary);
+  --ff-action-fg: var(--primary-fg);
+  --ff-action-shadow: transparent;
+  --ff-credit-fg: var(--text2);
+  --ff-credit-gem: var(--primary);
+  --glow: color-mix(in srgb, var(--primary) 10%, transparent);
+  --particle: color-mix(in srgb, var(--primary) 40%, transparent);
+
+  --home-send-bg: var(--primary);
+  --home-send-fg: var(--primary-fg);
+  --home-item-bg: var(--control-bg);
+  --home-item-bg-hover: var(--control-bg-hover);
+  --home-item-ring: var(--control-ring);
 }
+
+/**
+ * 主色表面统一前景色 — 避免暗色主题「白底白字」
+ * 凡使用 --primary / --ff-action-bg 的按钮、标签、Tab 选中态
+ */
+.asset-btn.primary,
+.project-modal-foot .asset-btn.primary,
+.price-card.featured .pbtn,
+.community-tab.active,
+.assets-tab.active,
+.menu-link.active,
+.auth-tab.active,
+.ff-action-send,
+.ff-action-chip.active,
+.ff-action-chip.is-active,
+.sp-model-badge.new,
+.fc-model-badge.new,
+.fc-mode-icon,
+.ws-tree-text-btn.primary,
+.ws-stage-card.primary .asset-btn,
+.sidebar-main .nav-item.active {
+  color: var(--primary-fg);
+}
+
+.asset-btn.primary .icon,
+.asset-btn.primary .icon svg,
+.asset-btn.primary .icon svg path,
+.asset-btn.primary .icon svg circle,
+.asset-btn.primary .icon svg line,
+.ff-action-send .icon,
+.ff-action-send .icon svg,
+.ff-action-send .icon svg path,
+.ff-action-send .icon svg circle,
+.ff-action-send .icon svg line,
+.ff-action-chip.active .icon,
+.ff-action-chip.is-active .icon,
+.ff-action-chip.active .icon svg,
+.ff-action-chip.is-active .icon svg,
+.ff-action-chip.active .icon svg path,
+.ff-action-chip.is-active .icon svg path {
+  color: var(--primary-fg);
+  stroke: var(--primary-fg);
+  fill: none;
+}
+
+/* 画布：主色底操作按钮 */
+[class^='ff-'][class*='-start'],
+[class^='ff-'][class*='-go'],
+[class^='ff-'][class*='-apply'],
+[class^='ff-'][class*='-confirm'],
+[class^='ff-'][class*='-send'],
+.ff-script-enter:hover,
+.ff-script-outline-close:hover,
+.ff-ref-at,
+.ff-media-ref-at,
+.ff-video-ref-at,
+.ff-mention-item.is-active {
+  color: var(--primary-fg);
+}
+
+[class^='ff-'][class*='-start'] .icon,
+[class^='ff-'][class*='-start'] .icon svg,
+[class^='ff-'][class*='-start'] svg,
+[class^='ff-'][class*='-send'] .icon,
+[class^='ff-'][class*='-send'] svg,
+.ff-script-enter:hover .icon,
+.ff-script-enter:hover svg,
+.ff-script-outline-close:hover .icon svg {
+  color: var(--primary-fg);
+  stroke: var(--primary-fg);
+}
+

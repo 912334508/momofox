@@ -50,6 +50,54 @@
     "newProjectTile": "New project",
     "noProjectsHint": "No projects yet",
     "episodeCount": "{n} ep.",
+    "home": {
+      "promptPlaceholder": "Describe your shot, lighting, or story…",
+      "tabCanvas": "Infinite canvas",
+      "tabSandbox": "Inspiration sandbox",
+      "directCanvas": "Open canvas →",
+      "directSandbox": "Enter sandbox →",
+      "shoot": "Go",
+      "recentTape": "Recent film projects",
+      "lastEdited": "Edited {time}",
+      "noCanvasPreview": "No canvas preview",
+      "exampleClicks": "{n} clicks",
+      "exampleUpdated": "Updated {date}",
+      "enterWorkspace": "Open workspace →",
+      "skillMatrix": "Official AI director skills",
+      "chipCyber": "Cyberpunk rain night",
+      "chipWuxia": "Wuxia long take",
+      "chipCharacter": "Character turnaround",
+      "bannerPrev": "Previous slide",
+      "bannerNext": "Next slide",
+      "heroTitle": "Start your next",
+      "heroHighlight": "blockbuster hit",
+      "banner": {
+        "wan30": {
+          "kicker": "WAN 3.0",
+          "title": "Wan 3.0 is live — more realistic, more personal",
+          "sub": "30s output · 20% off · as low as ¥0.06/s",
+          "cta": "Try now →"
+        },
+        "featured": {
+          "kicker": "FEATURED",
+          "title": "Featured canvases — reuse full workflows in one click",
+          "sub": "Storyboard nodes · character sheets · prompt packs",
+          "cta": "Browse featured →"
+        },
+        "studio": {
+          "kicker": "STUDIO",
+          "title": "From one line to a full film — official director skills",
+          "sub": "Script planning · character design · storyboard · scenes",
+          "cta": "Start creating →"
+        },
+        "canvas": {
+          "kicker": "CANVAS",
+          "title": "Infinite canvas upgrade: shot language on one screen",
+          "sub": "Lighting · character consistency · export",
+          "cta": "Open canvas →"
+        }
+      }
+    },
     "skills": {
       "title": "Featured skills",
       "viewAll": "View all",
@@ -83,6 +131,38 @@
         }
       }
     }
+  },
+  "examples": {
+    "back": "Back",
+    "updatedAt": "Updated: {datetime}",
+    "aiTag": "Contains AI-generated content",
+    "viewProcess": "View production process",
+    "play": "Play",
+    "pause": "Pause",
+    "like": "Like",
+    "share": "Share",
+    "scrollPrev": "Scroll left",
+    "scrollNext": "Scroll right",
+    "slidePrev": "Previous",
+    "slideNext": "Next",
+    "mediaVideo": "Video",
+    "mediaImage": "Image"
+  },
+  "community": {
+    "sortLatest": "Latest",
+    "sortHot": "Popular",
+    "selectTag": "Select tag",
+    "searchPlaceholder": "Search works...",
+    "publish": "Publish",
+    "typeVideo": "Video",
+    "typeImage": "Image",
+    "updated": "Updated {date}",
+    "empty": "No matching works found",
+    "publishPrompt": "Work title",
+    "newTag": "New"
+  },
+  "chat": {
+    "qrAlt": "WeChat group QR code"
   },
   "canvas": {
     "untitled": "Untitled",

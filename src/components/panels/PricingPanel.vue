@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { pricingService } from '@/api'
 import type { PricingPlan } from '@/types'
 
 /** 定价面板 — 四档订阅方案 */
+const { t } = useI18n()
+
 const loading = ref(true)
 const plans = ref<PricingPlan[]>([])
 const disclaimer = ref('')
@@ -15,7 +18,6 @@ onMounted(async () => {
   loading.value = false
 })
 
-/** 鼠标悬停时更新 radial-gradient 中心点 */
 function onMouseMove(e: MouseEvent) {
   const card = e.currentTarget as HTMLElement
   const r = card.getBoundingClientRect()
@@ -25,7 +27,11 @@ function onMouseMove(e: MouseEvent) {
 </script>
 
 <template>
-  <div v-if="!loading">
+  <div v-if="!loading" class="home-v2 pricing-panel">
+    <header class="home-sec-header">
+      <h2 class="home-sec-title">{{ t('navTitle.pricing') }}</h2>
+    </header>
+
     <div class="pricing-grid">
       <div
         v-for="plan in plans"
@@ -42,7 +48,7 @@ function onMouseMove(e: MouseEvent) {
         <ul>
           <li v-for="(feat, i) in plan.features" :key="i">{{ feat }}</li>
         </ul>
-        <button class="pbtn">{{ plan.buttonText }}</button>
+        <button type="button" class="pbtn">{{ plan.buttonText }}</button>
       </div>
     </div>
     <p class="pricing-disclaimer">{{ disclaimer }}</p>

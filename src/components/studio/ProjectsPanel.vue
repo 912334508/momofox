@@ -821,7 +821,7 @@ function onModalKeydown(e: KeyboardEvent) {
     <Teleport to="body">
       <div
         v-if="showCreateModal"
-        class="project-modal-mask"
+        class="project-modal-mask studio-modal"
         tabindex="-1"
         @keydown="onModalKeydown"
         @click.self="closeCreate"
@@ -952,7 +952,7 @@ function onModalKeydown(e: KeyboardEvent) {
     <Teleport to="body">
       <div
         v-if="showRenameModal"
-        class="project-modal-mask"
+        class="project-modal-mask studio-modal"
         tabindex="-1"
         @keydown="onModalKeydown"
         @click.self="closeRename"
@@ -989,7 +989,7 @@ function onModalKeydown(e: KeyboardEvent) {
     <Teleport to="body">
       <div
         v-if="showMoveModal"
-        class="project-modal-mask"
+        class="project-modal-mask studio-modal"
         tabindex="-1"
         @keydown="onModalKeydown"
         @click.self="closeMove"

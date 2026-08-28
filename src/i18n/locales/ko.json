@@ -50,6 +50,54 @@
     "newProjectTile": "새 프로젝트",
     "noProjectsHint": "아직 프로젝트가 없습니다",
     "episodeCount": "{n}화",
+    "home": {
+      "promptPlaceholder": "샷, 조명, 스토리를 설명해 주세요…",
+      "tabCanvas": "무한 캔버스",
+      "tabSandbox": "영감 샌드박스",
+      "directCanvas": "캔버스로 →",
+      "directSandbox": "샌드박스로 →",
+      "shoot": "촬영 시작",
+      "recentTape": "최근 영상 프로젝트",
+      "lastEdited": "마지막 편집 {time}",
+      "noCanvasPreview": "캔버스 미리보기 없음",
+      "exampleClicks": "{n} 클릭",
+      "exampleUpdated": "업데이트 {date}",
+      "enterWorkspace": "워크스페이스로 →",
+      "skillMatrix": "공식 AI 감독 스킬 매트릭스",
+      "chipCyber": "사이버펑크 비 오는 밤",
+      "chipWuxia": "무협 롱테이크",
+      "chipCharacter": "캐릭터 삼면도",
+      "bannerPrev": "이전 슬라이드",
+      "bannerNext": "다음 슬라이드",
+      "heroTitle": "지금 바로 찍어보세요,",
+      "heroHighlight": "다음 히트 영화",
+      "banner": {
+        "wan30": {
+          "kicker": "WAN 3.0",
+          "title": "Wan 3.0 출시! 더 리얼하고, 더 개성 있게",
+          "sub": "30초 출력 · 한시 20% 할인 · 초당 0.06원",
+          "cta": "지금 체험 →"
+        },
+        "featured": {
+          "kicker": "FEATURED",
+          "title": "엄선 캔버스 · 워크플로 원클릭 재사용",
+          "sub": "스토리보드 노드 · 캐릭터 설정 · 프롬프트 팩",
+          "cta": "엄선 보기 →"
+        },
+        "studio": {
+          "kicker": "STUDIO",
+          "title": "한 줄에서 한 편의 영화까지 — 공식 감독 스킬",
+          "sub": "시나리오 기획 · 캐릭터 디자인 · 스토리보드 · 씬 분위기",
+          "cta": "창작 시작 →"
+        },
+        "canvas": {
+          "kicker": "CANVAS",
+          "title": "무한 캔버스 업그레이드: 한 화면에서 샷 언어",
+          "sub": "빛과 구도 · 캐릭터 일관성 ·보내기",
+          "cta": "캔버스 열기 →"
+        }
+      }
+    },
     "skills": {
       "title": "공식 추천 스킬",
       "viewAll": "전체 보기",
@@ -83,6 +131,38 @@
         }
       }
     }
+  },
+  "examples": {
+    "back": "뒤로",
+    "updatedAt": "업데이트: {datetime}",
+    "aiTag": "AI 생성 콘텐츠 포함",
+    "viewProcess": "제작 과정 보기",
+    "play": "재생",
+    "pause": "일시정지",
+    "like": "좋아요",
+    "share": "공유",
+    "scrollPrev": "왼쪽",
+    "scrollNext": "오른쪽",
+    "slidePrev": "이전",
+    "slideNext": "다음",
+    "mediaVideo": "동영상",
+    "mediaImage": "이미지"
+  },
+  "community": {
+    "sortLatest": "최신",
+    "sortHot": "인기",
+    "selectTag": "태그 선택",
+    "searchPlaceholder": "작품 검색...",
+    "publish": "게시",
+    "typeVideo": "동영상",
+    "typeImage": "이미지",
+    "updated": "업데이트 {date}",
+    "empty": "일치하는 작품이 없습니다",
+    "publishPrompt": "작품 제목",
+    "newTag": "신작"
+  },
+  "chat": {
+    "qrAlt": "WeChat 그룹 QR 코드"
   },
   "canvas": {
     "untitled": "제목 없음",

@@ -16,6 +16,7 @@ import type {
   EpisodeAssetItem,
   EpisodeAssetPack,
   NovelAnalysisResult,
+  ProjectWorkspace,
   WorkflowStageId,
 } from '@/types'
 import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
@@ -176,6 +177,100 @@ export async function syncEpisodeCanvasBodyToAnalysis(
   await scriptAnalysisService.saveAnalysis({ ...analysis, episodes: nextEpisodes })
 }
 
+/** 从画布主剧本懒建大纲（无分析数据时） */
+export async function ensureProjectScriptAnalysis(
+  projectId: string,
+): Promise<NovelAnalysisResult | null> {
+  const existing = await scriptAnalysisService.getAnalysis(projectId)
+  if (existing?.episodes.length) return existing
+
+  const ws = await projectsService.getWorkspace(projectId)
+  const episodes = ws.nodes.filter((n) => n.type === 'episode').sort((a, b) => a.order - b.order)
+  const firstEp = episodes[0]
+  if (!firstEp) return existing
+
+  const { scriptNode } = await ensureEpisodeCanvas({
+    projectId,
+    episodeId: firstEp.id,
+  })
+  const rawText = plainFromHtml(scriptNode.data.bodyText)
+  if (!rawText.trim()) return existing
+
+  const fileName =
+    scriptNode.data.scriptSourceFileName?.trim() || scriptNode.data.title?.trim() || 'script'
+  const kind = scriptNode.data.scriptSourceKind ?? 'screenplay'
+
+  if (kind === 'novel') {
+    return scriptAnalysisService.analyzeNovel({
+      projectId,
+      rawText,
+      fileName,
+      episodeCount: scriptNode.data.scriptEpisodeCount ?? 1,
+    })
+  }
+  return scriptAnalysisService.analyzeScreenplay({
+    projectId,
+    rawText,
+    fileName,
+  })
+}
+
+/**
+ * 按大纲分集数量补齐工作区剧集槽位（不重新拉取分析）。
+ */
+async function alignWorkspaceEpisodesToAnalysis(
+  projectId: string,
+  analysis: NovelAnalysisResult,
+): Promise<ProjectWorkspace> {
+  let ws = await projectsService.getWorkspace(projectId)
+  const target = analysis.episodes.length
+  if (!target) return ws
+
+  let existingCount = ws.nodes.filter((n) => n.type === 'episode').length
+  for (let i = existingCount; i < target; i++) {
+    const draft = analysis.episodes[i]
+    const name = draft?.title?.trim() ?? ''
+    await projectsService.addEpisode(projectId, name)
+  }
+
+  ws = await projectsService.getWorkspace(projectId)
+  const eps = ws.nodes
+    .filter((n) => n.type === 'episode')
+    .sort((a, b) => a.order - b.order)
+
+  for (let i = 0; i < eps.length && i < analysis.episodes.length; i++) {
+    const title = analysis.episodes[i]?.title?.trim()
+    const ep = eps[i]!
+    if (title && title !== ep.name?.trim()) {
+      await projectsService.renameEpisode(projectId, ep.id, title)
+    }
+  }
+
+  if (analysis.sourceKind === 'novel' || analysis.sourceKind === 'screenplay') {
+    await projectsService.updateProject(projectId, {
+      episodeCount: target,
+      contentSource: analysis.sourceKind,
+    })
+  } else {
+    await projectsService.updateProject(projectId, { episodeCount: target })
+  }
+
+  return projectsService.getWorkspace(projectId)
+}
+
+/**
+ * 工作区剧集槽位与剧本大纲分集对齐（拆了几集就建几集）。
+ */
+export async function ensureWorkspaceEpisodesMatchAnalysis(
+  projectId: string,
+): Promise<ProjectWorkspace> {
+  const analysis = await ensureProjectScriptAnalysis(projectId)
+  if (!analysis?.episodes.length) {
+    return projectsService.getWorkspace(projectId)
+  }
+  return alignWorkspaceEpisodesToAnalysis(projectId, analysis)
+}
+
 /**
  * Agent 大纲分集正文 → 各集画布主剧本节点。
  * overwrite=false 时仅填充空节点（用于资产/画布懒同步）。
@@ -185,7 +280,7 @@ export async function syncAnalysisEpisodesToCanvas(
   analysis: NovelAnalysisResult,
   options?: { title?: string; overwrite?: boolean },
 ): Promise<void> {
-  const ws = await projectsService.getWorkspace(projectId)
+  const ws = await alignWorkspaceEpisodesToAnalysis(projectId, analysis)
   const episodes = ws.nodes.filter((n) => n.type === 'episode')
   if (!episodes.length) return
 

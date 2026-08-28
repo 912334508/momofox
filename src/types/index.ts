@@ -21,14 +21,27 @@ export type StudioPanelId = 'projects' | 'assets'
 /** 主题模式 */
 export type ThemeMode = 'light' | 'dark'
 
+/** 示例作品媒体 */
+export interface ExampleMediaSlide {
+  type: 'image' | 'video'
+  src: string
+  poster?: string
+}
+
 /** 示例作品 */
 export interface ExampleItem {
+  id: string
   title: string
   author: string
+  authorAvatar?: string
+  verified?: boolean
+  hasAiContent?: boolean
   clicks: number
   updatedAt: string
   img: string
   tags: string[]
+  /** 主展示区轮播；缺省时使用 img */
+  slides?: ExampleMediaSlide[]
 }
 
 /** 资产文件夹 */
@@ -431,6 +444,8 @@ export interface ProjectItem {
   id: string
   name: string
   cover: string | null
+  /** 画布工作流缩略图（首页胶片卡左侧展示） */
+  canvasPreview?: string | null
   mode: ProjectMode
   status: ProjectStatus
   stage: ProjectStage

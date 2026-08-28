@@ -50,6 +50,54 @@
     "newProjectTile": "新規プロジェクト",
     "noProjectsHint": "まだプロジェクトがありません",
     "episodeCount": "{n} 話",
+    "home": {
+      "promptPlaceholder": "ショット、光、物語を描写してください…",
+      "tabCanvas": "無限キャンバス",
+      "tabSandbox": "インスピレーションサンドボックス",
+      "directCanvas": "キャンバスへ →",
+      "directSandbox": "サンドボックスへ →",
+      "shoot": "撮影開始",
+      "recentTape": "最近の映像プロジェクト",
+      "lastEdited": "最終編集 {time}",
+      "noCanvasPreview": "キャンバスプレビューなし",
+      "exampleClicks": "{n} クリック",
+      "exampleUpdated": "更新 {date}",
+      "enterWorkspace": "ワークスペースへ →",
+      "skillMatrix": "公式 AI 監督スキルマトリクス",
+      "chipCyber": "サイバーパンク雨夜",
+      "chipWuxia": "武侠ロングテイク",
+      "chipCharacter": "キャラクター三面図",
+      "bannerPrev": "前のスライド",
+      "bannerNext": "次のスライド",
+      "heroTitle": "今すぐ撮影、あなたの",
+      "heroHighlight": "次のヒット映画",
+      "banner": {
+        "wan30": {
+          "kicker": "WAN 3.0",
+          "title": "Wan 3.0 登場！よりリアルに、より個性的に",
+          "sub": "30秒出力 · 期間限定20%OFF · 0.06元/秒から",
+          "cta": "今すぐ体験 →"
+        },
+        "featured": {
+          "kicker": "FEATURED",
+          "title": "厳選キャンバス · ワークフローをワンクリックで再利用",
+          "sub": "絵コンテノード · キャラ設定 · プロンプトパック",
+          "cta": "厳選を見る →"
+        },
+        "studio": {
+          "kicker": "STUDIO",
+          "title": "一言から一本の映画へ — 公式監督スキル",
+          "sub": "脚本企画 · キャラデザ · 絵コンテ · シーン演出",
+          "cta": "創作を始める →"
+        },
+        "canvas": {
+          "kicker": "CANVAS",
+          "title": "無限キャンバスアップグレード：一画面でショット言語",
+          "sub": "光と構図 · キャラ一貫性 · 書き出し",
+          "cta": "キャンバスを開く →"
+        }
+      }
+    },
     "skills": {
       "title": "公式おすすめスキル",
       "viewAll": "すべて見る",
@@ -83,6 +131,38 @@
         }
       }
     }
+  },
+  "examples": {
+    "back": "戻る",
+    "updatedAt": "更新日時：{datetime}",
+    "aiTag": "AI 生成コンテンツを含む",
+    "viewProcess": "制作過程を見る",
+    "play": "再生",
+    "pause": "一時停止",
+    "like": "いいね",
+    "share": "共有",
+    "scrollPrev": "左へ",
+    "scrollNext": "右へ",
+    "slidePrev": "前へ",
+    "slideNext": "次へ",
+    "mediaVideo": "動画",
+    "mediaImage": "画像"
+  },
+  "community": {
+    "sortLatest": "最新",
+    "sortHot": "人気",
+    "selectTag": "タグを選択",
+    "searchPlaceholder": "作品を検索...",
+    "publish": "投稿",
+    "typeVideo": "動画",
+    "typeImage": "画像",
+    "updated": "更新 {date}",
+    "empty": "該当する作品がありません",
+    "publishPrompt": "作品タイトル",
+    "newTag": "新作"
+  },
+  "chat": {
+    "qrAlt": "WeChatグループQRコード"
   },
   "canvas": {
     "untitled": "名称未設定",

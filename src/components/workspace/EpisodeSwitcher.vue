@@ -43,7 +43,11 @@ const dialogTitle = computed(() => t('projects.renameEpisode'))
 
 function episodeLabel(node: ProjectTreeNode | null) {
   if (!node) return t('projects.selectEpisode')
-  return node.name?.trim() ? node.name : t('projects.untitledEpisode')
+  const name = node.name?.trim()
+  if (name) return name
+  const idx = list.value.findIndex((n) => n.id === node.id)
+  if (idx >= 0) return t('scriptAnalysis.episodeName', { n: idx + 1 })
+  return t('projects.untitledEpisode')
 }
 
 function closeDropdown() {

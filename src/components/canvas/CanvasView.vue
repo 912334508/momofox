@@ -7,7 +7,7 @@ import { useCanvasDocument } from '@/composables/useCanvasDocument'
 import { projectsService } from '@/api'
 import type { CanvasDocScope } from '@/api/services/canvasService'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
-import { seedEpisodeScriptFromAnalysis } from '@/canvas/projectCanvasAdapter'
+import { ensureEpisodeCanvas, seedEpisodeScriptFromAnalysis } from '@/canvas/projectCanvasAdapter'
 import { originBackLocation, readNavOrigin } from '@/utils/navOrigin'
 
 const { t } = useI18n()
@@ -71,10 +71,9 @@ async function loadMeta() {
 
 async function loadDoc() {
   if (isEpisodeCanvas.value) {
-    await seedEpisodeScriptFromAnalysis(
-      { projectId: projectId.value, episodeId: episodeId.value },
-      { title: projectName.value || undefined },
-    )
+    const key = { projectId: projectId.value, episodeId: episodeId.value }
+    await seedEpisodeScriptFromAnalysis(key, { title: projectName.value || undefined })
+    await ensureEpisodeCanvas(key, { title: projectName.value || undefined })
   }
   await canvas.load(scopeFromRoute())
   await loadMeta()

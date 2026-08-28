@@ -41,8 +41,13 @@ const tabs = computed(() => {
     { id: 'episodes', label: t('scriptAnalysis.episodeOutline') },
     { id: 'body', label: t('scriptAnalysis.scriptBody') },
   ]
+  if (isScreenplay.value) {
+    return all.filter((tab) => tab.id === 'body')
+  }
   return all
 })
+
+const showTabNav = computed(() => tabs.value.length > 1)
 
 const openEpisodeIds = ref<Set<string>>(
   new Set(
@@ -296,7 +301,12 @@ const summaryTitle = computed(() => {
     </header>
 
     <div class="sa-card sa-card-tabs">
-      <nav class="sa-tabs" role="tablist" :aria-label="t('canvas.scriptConsole.outlineTitle')">
+      <nav
+        v-if="showTabNav"
+        class="sa-tabs"
+        role="tablist"
+        :aria-label="t('canvas.scriptConsole.outlineTitle')"
+      >
         <button
           v-for="tab in tabs"
           :key="tab.id"

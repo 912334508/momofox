@@ -647,7 +647,7 @@ onBeforeUnmount(() => {
   margin: 0 2px;
   padding: 1px 8px 1px 3px;
   border-radius: 8px;
-  background: color-mix(in srgb, #8b5cf6 14%, #f4f4f5);
+  background: color-mix(in srgb, var(--primary) 14%, #f4f4f5);
   color: #18181b;
   font-weight: 700;
   line-height: 1.4;
@@ -681,7 +681,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 :root[data-theme='dark'] .ff-text-prompt :deep(.ff-mention-chip) {
-  background: color-mix(in srgb, #8b5cf6 22%, #2a3140);
+  background: color-mix(in srgb, var(--primary) 22%, #2a3140);
   color: #f4f4f5;
 }
 :root[data-theme='dark'] .ff-text-prompt :deep(.ff-mention-chip-img),

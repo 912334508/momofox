@@ -596,7 +596,7 @@ onBeforeUnmount(() => {
   z-index: 1;
 }
 .ff-media-ref-at:hover {
-  background: #6366f1;
+  background: var(--primary);
 }
 .ff-media-ref-at :deep(.icon) {
   width: 11px;

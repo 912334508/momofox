@@ -967,7 +967,7 @@ onUnmounted(() => {
 :root[data-theme='dark'] :deep(.vue-flow__handle.ff-handle-plus-anchor.connecting .ff-handle-plus-face),
 :root[data-theme='dark'] :deep(.vue-flow__handle.ff-handle-plus-anchor.valid .ff-handle-plus-face),
 :root[data-theme='dark'] :deep(.vue-flow__node.selected .ff-handle-plus-face) {
-  border-color: #818cf8;
+  border-color: var(--primary-border);
   background: #2a3140;
   color: #e5e7eb;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);

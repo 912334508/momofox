@@ -6,10 +6,10 @@ import type { ThemeMode } from '@/types'
  * 主题切换 composable
  * - 持久化到 localStorage
  * - 支持涟漪动画切换
- * - 默认浅色主题
+ * - 默认暗色主题
  */
 export function useTheme() {
-  const theme = useStorage<ThemeMode>('ai-film-theme', 'light')
+  const theme = useStorage<ThemeMode>('ai-film-theme', 'dark')
 
   /** 当前是否为暗色模式 */
   const isDark = computed(() => theme.value === 'dark')

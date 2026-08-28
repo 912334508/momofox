@@ -50,6 +50,54 @@
     "newProjectTile": "新建项目",
     "noProjectsHint": "还没有项目",
     "episodeCount": "{n} 集",
+    "home": {
+      "promptPlaceholder": "描述你的镜头、光影或故事……",
+      "tabCanvas": "无限画布",
+      "tabSandbox": "灵感沙盒",
+      "directCanvas": "直接接入画布 →",
+      "directSandbox": "直接进入沙盒 →",
+      "shoot": "开拍",
+      "recentTape": "最近影视工程胶片",
+      "lastEdited": "最后编辑 {time}",
+      "noCanvasPreview": "暂无画布预览",
+      "exampleClicks": "{n} 点击",
+      "exampleUpdated": "更新 {date}",
+      "enterWorkspace": "进入工作台 →",
+      "skillMatrix": "官方 AI 导演能力矩阵",
+      "chipCyber": "赛博雨夜",
+      "chipWuxia": "武侠长镜头",
+      "chipCharacter": "角色三视图",
+      "bannerPrev": "上一张",
+      "bannerNext": "下一张",
+      "heroTitle": "即刻开拍你的",
+      "heroHighlight": "下一部爆款电影",
+      "banner": {
+        "wan30": {
+          "kicker": "WAN 3.0",
+          "title": "Wan 3.0 现已上线！千人千面，更真实",
+          "sub": "直出 30s · 限时 8 折 · 低至 0.06 元/秒",
+          "cta": "立即体验 →"
+        },
+        "featured": {
+          "kicker": "FEATURED",
+          "title": "精选画布 · 一键复用完整创作工作流",
+          "sub": "分镜节点 · 角色设定 · 提示词包，开箱即拍",
+          "cta": "逛逛精选 →"
+        },
+        "studio": {
+          "kicker": "STUDIO",
+          "title": "从一句话，到一部片 —— 官方导演技能矩阵",
+          "sub": "剧本策划 · 角色设计 · 分镜导演 · 场景氛围",
+          "cta": "进入创作 →"
+        },
+        "canvas": {
+          "kicker": "CANVAS",
+          "title": "无限画布升级：镜头语言一屏完成",
+          "sub": "光影构图 · 角色一致性 · 成片导出",
+          "cta": "打开画布 →"
+        }
+      }
+    },
     "skills": {
       "title": "官方精选技能",
       "viewAll": "查看全部",
@@ -83,6 +131,38 @@
         }
       }
     }
+  },
+  "examples": {
+    "back": "返回",
+    "updatedAt": "更新时间：{datetime}",
+    "aiTag": "含 AI 生成内容",
+    "viewProcess": "查看制作过程",
+    "play": "播放",
+    "pause": "暂停",
+    "like": "收藏",
+    "share": "分享",
+    "scrollPrev": "向左",
+    "scrollNext": "向右",
+    "slidePrev": "上一张",
+    "slideNext": "下一张",
+    "mediaVideo": "视频",
+    "mediaImage": "图片"
+  },
+  "community": {
+    "sortLatest": "最新",
+    "sortHot": "热度",
+    "selectTag": "选择标签",
+    "searchPlaceholder": "搜索作品...",
+    "publish": "发布",
+    "typeVideo": "视频",
+    "typeImage": "图文",
+    "updated": "更新 {date}",
+    "empty": "没有找到匹配的作品",
+    "publishPrompt": "作品标题",
+    "newTag": "新作"
+  },
+  "chat": {
+    "qrAlt": "微信群二维码"
   },
   "canvas": {
     "untitled": "未命名",

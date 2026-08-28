@@ -271,6 +271,35 @@ function confirmCustomEpisode() {
 
 async function openOutline() {
   if (!analysis.value) await hydrateAnalysis()
+  if (!analysis.value && props.node.data.bodyText?.trim()) {
+    const projectId = analysisProjectId.value
+    if (projectId) {
+      const rawText = props.node.data.bodyText
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .trim()
+      const fileName =
+        props.node.data.scriptSourceFileName?.trim() || t('canvas.scriptConsole.manualFile')
+      const kind = props.node.data.scriptSourceKind ?? sourceKind.value
+      try {
+        analysis.value =
+          kind === 'novel'
+            ? await scriptAnalysisService.analyzeNovel({
+                projectId,
+                rawText,
+                fileName,
+                episodeCount: props.node.data.scriptEpisodeCount ?? episodeCount.value,
+              })
+            : await scriptAnalysisService.analyzeScreenplay({
+                projectId,
+                rawText,
+                fileName,
+              })
+      } catch {
+        analysis.value = null
+      }
+    }
+  }
   if (!analysis.value) {
     errorMsg.value = t('canvas.scriptConsole.noOutlineYet')
     return
@@ -577,7 +606,7 @@ async function onConfirm() {
 
 .ff-script-busy {
   margin: 0;
-  color: var(--nav-active-solid, #8b5cf6);
+  color: var(--primary);
   font-size: 12px;
 }
 

@@ -50,6 +50,54 @@
     "newProjectTile": "नया प्रोजेक्ट",
     "noProjectsHint": "अभी कोई प्रोजेक्ट नहीं है",
     "episodeCount": "{n} एप.",
+    "home": {
+      "promptPlaceholder": "अपना शॉट, प्रकाश या कहानी बताएं…",
+      "tabCanvas": "अनंत कैनवास",
+      "tabSandbox": "प्रेरणा सैंडबॉक्स",
+      "directCanvas": "कैनवास खोलें →",
+      "directSandbox": "सैंडबॉक्स में जाएं →",
+      "shoot": "शूट शुरू",
+      "recentTape": "हाल के फिल्म प्रोजेक्ट",
+      "lastEdited": "अंतिम संपादन {time}",
+      "noCanvasPreview": "कोई कैनवास पूर्वावलोकन नहीं",
+      "exampleClicks": "{n} क्लिक",
+      "exampleUpdated": "अपडेट {date}",
+      "enterWorkspace": "वर्कस्पेस खोलें →",
+      "skillMatrix": "अधिकृत AI निर्देशक स्किल मैट्रिक्स",
+      "chipCyber": "साइबरपंक रैन नाइट",
+      "chipWuxia": "वूशिया लॉन्ग टेक",
+      "chipCharacter": "कैरेक्टर टर्नअराउंड",
+      "bannerPrev": "पिछली स्लाइड",
+      "bannerNext": "अगली स्लाइड",
+      "heroTitle": "अभी शूट करें अपनी",
+      "heroHighlight": "अगली ब्लॉकबस्टर फ़िल्म",
+      "banner": {
+        "wan30": {
+          "kicker": "WAN 3.0",
+          "title": "Wan 3.0 लाइव — अधिक वास्तविक, अधिक व्यक्तिगत",
+          "sub": "30s आउटपुट · 20% छूट · ₹0.06/सेकंड से",
+          "cta": "अभी ट्राई करें →"
+        },
+        "featured": {
+          "kicker": "FEATURED",
+          "title": "चुनिंदा कैनवास — पूरा वर्कफ़्लो एक क्लिक में",
+          "sub": "स्टोरीबोर्ड नोड · कैरेक्टर शीट · प्रॉम्प्ट पैक",
+          "cta": "चुनिंदा देखें →"
+        },
+        "studio": {
+          "kicker": "STUDIO",
+          "title": "एक लाइन से पूरी फिल्म — अधिकृत निर्देशक स्किल",
+          "sub": "स्क्रिप्ट प्लानिंग · कैरेक्टर डिज़ाइन · स्टोरीबोर्ड · सीन",
+          "cta": "बनाना शुरू करें →"
+        },
+        "canvas": {
+          "kicker": "CANVAS",
+          "title": "अनंत कैनवास अपग्रेड: एक स्क्रीन पर शॉट भाषा",
+          "sub": "प्रकाश · कैरेक्टर स्थिरता · एक्सपोर्ट",
+          "cta": "कैनवास खोलें →"
+        }
+      }
+    },
     "skills": {
       "title": "आधिकारिक चुनिंदा स्किल्स",
       "viewAll": "सभी देखें",
@@ -83,6 +131,38 @@
         }
       }
     }
+  },
+  "examples": {
+    "back": "वापस",
+    "updatedAt": "अपडेट: {datetime}",
+    "aiTag": "AI जनित सामग्री शामिल",
+    "viewProcess": "प्रोडक्शन प्रक्रिया देखें",
+    "play": "चलाएँ",
+    "pause": "रोकें",
+    "like": "पसंद",
+    "share": "साझा करें",
+    "scrollPrev": "बाएँ",
+    "scrollNext": "दाएँ",
+    "slidePrev": "पिछला",
+    "slideNext": "अगला",
+    "mediaVideo": "वीडियो",
+    "mediaImage": "छवि"
+  },
+  "community": {
+    "sortLatest": "नवीनतम",
+    "sortHot": "लोकप्रिय",
+    "selectTag": "टैग चुनें",
+    "searchPlaceholder": "कृतियाँ खोजें...",
+    "publish": "प्रकाशित करें",
+    "typeVideo": "वीडियो",
+    "typeImage": "छवि",
+    "updated": "अपडेट {date}",
+    "empty": "कोई मेल खाती कृति नहीं मिली",
+    "publishPrompt": "कृति शीर्षक",
+    "newTag": "नया"
+  },
+  "chat": {
+    "qrAlt": "WeChat समूह QR कोड"
   },
   "canvas": {
     "untitled": "बिना नाम",

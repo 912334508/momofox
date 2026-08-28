@@ -508,13 +508,13 @@ onBeforeUnmount(() => {
   max-height: min(88vh, 580px);
   overflow: auto;
   padding: 14px 14px 12px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 22%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, #e4e4e7);
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
 }
 :root[data-theme='dark'] .ff-clip-dialog {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #818cf8) 36%, #4b5568);
+  border-color: color-mix(in srgb, var(--primary-border) 36%, #4b5568);
   background: rgba(30, 35, 48, 0.98);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
 }
@@ -602,7 +602,7 @@ onBeforeUnmount(() => {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .ff-clip-time-mid {
-  color: var(--nav-active-solid, #7c3aed);
+  color: var(--primary);
   font-weight: 600;
 }
 :root[data-theme='dark'] .ff-clip-time-row {
@@ -624,7 +624,7 @@ onBeforeUnmount(() => {
 }
 .ff-clip-range-len {
   font-weight: 600;
-  color: var(--nav-active-solid, #7c3aed);
+  color: var(--primary);
 }
 :root[data-theme='dark'] .ff-clip-range-label {
   color: #e4e4e7;
@@ -822,7 +822,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   gap: 6px;

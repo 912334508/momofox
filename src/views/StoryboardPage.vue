@@ -7,6 +7,8 @@ import type { ProjectTreeNode, ProjectWorkspace } from '@/types'
 import { useTheme } from '@/composables/useTheme'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import { mergeOrigin, readNavOrigin } from '@/utils/navOrigin'
+import { ensureWorkspaceEpisodesMatchAnalysis } from '@/canvas/projectCanvasAdapter'
+import EpisodeSwitcher from '@/components/workspace/EpisodeSwitcher.vue'
 import StoryboardEditor, {
   type StoryboardMode,
 } from '@/components/workspace/stages/StoryboardEditor.vue'
@@ -33,11 +35,7 @@ const projectDisplayName = computed(() => {
   return p.name
 })
 
-const episodeLabel = computed(() => {
-  const name = episode.value?.name?.trim()
-  if (name) return name
-  return t('storyboard.untitledEpisode')
-})
+const episodeNodes = computed(() => workspace.value?.nodes ?? [])
 
 const modeLabel = computed(() =>
   mode.value === 'free' ? t('storyboard.modeFree') : t('storyboard.modeAgent'),
@@ -52,11 +50,24 @@ async function load() {
       error.value = t('storyboard.pageMissing')
       return
     }
-    const data = await projectsService.getWorkspace(projectId.value)
+    const data = await ensureWorkspaceEpisodesMatchAnalysis(projectId.value)
     workspace.value = data
-    const node = data.nodes.find((n) => n.id === episodeId.value && n.type === 'episode')
+    const node =
+      data.nodes.find((n) => n.id === episodeId.value && n.type === 'episode') ??
+      data.nodes.filter((n) => n.type === 'episode').sort((a, b) => a.order - b.order)[0]
     if (!node) {
       error.value = t('storyboard.pageMissing')
+      return
+    }
+    if (node.id !== episodeId.value) {
+      await router.replace({
+        name: 'storyboard-editor',
+        params: { id: projectId.value },
+        query: mergeOrigin(
+          { episodeId: node.id, mode: mode.value },
+          readNavOrigin(route.query),
+        ),
+      })
       return
     }
     episode.value = node
@@ -75,15 +86,34 @@ async function load() {
 
 watch([projectId, episodeId], load, { immediate: true })
 
-function goBack() {
-  router.push({
-    name: 'project-workspace',
+async function switchEpisode(id: string) {
+  if (!id || id === episodeId.value) return
+  await router.replace({
+    name: 'storyboard-editor',
     params: { id: projectId.value },
     query: mergeOrigin(
-      { stage: 'storyboard', episodeId: episodeId.value || undefined },
+      { episodeId: id, mode: mode.value },
       readNavOrigin(route.query),
     ),
   })
+}
+
+async function onRenameEpisode(id: string, name: string) {
+  await projectsService.renameEpisode(projectId.value, id, name)
+  await load()
+}
+
+async function onDeleteEpisode(id: string) {
+  await projectsService.deleteEpisode(projectId.value, id)
+  if (id === episodeId.value) {
+    const next = episodeNodes.value
+      .filter((n) => n.type === 'episode' && n.id !== id)
+      .sort((a, b) => a.order - b.order)[0]
+    if (next) await switchEpisode(next.id)
+    else await router.push({ name: 'home' })
+    return
+  }
+  await load()
 }
 </script>
 
@@ -93,21 +123,21 @@ function goBack() {
 
     <div v-else-if="error" class="ws-boot">
       <p>{{ error }}</p>
-      <button type="button" class="asset-btn primary" @click="goBack">
-        {{ t('storyboard.backToList') }}
-      </button>
     </div>
 
     <template v-else-if="episode">
       <header class="ws-chrome">
         <div class="ws-chrome-left">
-          <button type="button" class="ws-back" :title="t('storyboard.backToList')" @click="goBack">
-            <NavIcon name="back" />
-          </button>
           <div class="sb-page-title">
             <span class="ws-name-text">{{ projectDisplayName }}</span>
             <span class="ws-name-sep" aria-hidden="true">/</span>
-            <span class="ws-name-sub">{{ episodeLabel }}</span>
+            <EpisodeSwitcher
+              :nodes="episodeNodes"
+              :active-node-id="episodeId"
+              @select="switchEpisode"
+              @rename-episode="onRenameEpisode"
+              @delete-episode="onDeleteEpisode"
+            />
           </div>
         </div>
         <p class="sb-page-mode">{{ modeLabel }}</p>
@@ -129,7 +159,6 @@ function goBack() {
             :episode="episode"
             :project-id="projectId"
             :mode="mode"
-            @back="goBack"
           />
         </div>
       </div>

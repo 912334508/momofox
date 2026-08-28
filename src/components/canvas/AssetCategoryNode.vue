@@ -66,7 +66,7 @@ const size = defaultSizeFor('assetCategory')
   box-shadow: 0 7px 22px rgba(15, 23, 42, 0.08);
 }
 .ff-asset-category.selected {
-  border-color: var(--nav-active-solid, #6366f1);
+  border-color: var(--primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--nav-active-solid) 18%, transparent);
 }
 .ff-asset-category :deep(.ff-handle-plus-face) {
@@ -105,7 +105,7 @@ const size = defaultSizeFor('assetCategory')
   place-items: center;
   border-radius: 11px;
   color: #fff;
-  background: var(--nav-active-solid, #6366f1);
+  background: var(--primary);
 }
 .ac-icon :deep(.icon) {
   width: 16px;

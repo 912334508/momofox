@@ -654,7 +654,7 @@ function onGenerate() {
   appearance: none;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--nav-active-solid, #8b5cf6);
+  background: var(--primary);
   box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-range-wrap input::-moz-range-thumb {
@@ -662,7 +662,7 @@ function onGenerate() {
   height: 18px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--nav-active-solid, #8b5cf6);
+  background: var(--primary);
   box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-shot-segments {
@@ -764,7 +764,7 @@ function onGenerate() {
 }
 :root[data-theme='dark'] .ff-shot-segments button.active {
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 :root[data-theme='dark'] .ff-lens-prompt textarea {

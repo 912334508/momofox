@@ -577,7 +577,7 @@ onBeforeUnmount(() => {
     0 14px 36px var(--shadow);
 }
 :root[data-theme='dark'] .ff-text-node.selected .ff-text-card {
-  border-color: #818cf8;
+  border-color: var(--primary-border);
   box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 .ff-text-node.tinted.selected .ff-text-card {
@@ -738,9 +738,9 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .ff-script-enter:hover {
-  color: #fff;
+  color: var(--primary-fg);
   border-color: transparent;
-  background: var(--nav-item-active, linear-gradient(90deg, #ec4899, #8b5cf6));
+  background: var(--primary);
   box-shadow: 0 4px 12px var(--nav-item-shadow, rgba(139, 92, 246, 0.35));
 }
 .ff-script-enter :deep(.icon) {
@@ -804,7 +804,7 @@ onBeforeUnmount(() => {
   margin-bottom: 0;
 }
 .ff-script-status {
-  color: var(--nav-active-solid, #6366f1);
+  color: var(--primary);
   font-size: 0.85em;
 }
 </style>

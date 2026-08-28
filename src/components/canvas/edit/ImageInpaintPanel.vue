@@ -701,7 +701,7 @@ onBeforeUnmount(() => {
   background: #f4f4f5;
 }
 .ff-tool-button.active {
-  border-color: #7c3aed;
+  border-color: var(--primary);
   background: #f3e8ff;
   color: #6d28d9;
   box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.08);
@@ -722,11 +722,11 @@ onBeforeUnmount(() => {
 .ff-brush-size i {
   justify-self: center;
   border-radius: 50%;
-  background: #7c3aed;
+  background: var(--primary);
 }
 .ff-brush-size input {
   width: 100%;
-  accent-color: #7c3aed;
+  accent-color: var(--primary);
 }
 .ff-brush-size output {
   text-align: right;

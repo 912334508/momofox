@@ -1,6 +1,7 @@
-﻿@import './variables.css';
+@import './variables.css';
+@import './home-v2.css';
 
-/* ===== 全局操作控件：发送按钮 / 积分（统一引用） ===== */
+/* ===== ????????????????? / ???????????? ===== */
 .ff-action-credit {
   display: inline-flex;
   align-items: center;
@@ -30,7 +31,7 @@
   border: none;
   border-radius: 50%;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--ff-action-fg);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -66,7 +67,7 @@
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  color: #fff !important;
+  color: var(--ff-action-fg) !important;
   line-height: 0;
   pointer-events: none;
 }
@@ -76,7 +77,7 @@
   height: 18px !important;
   display: block;
   fill: none !important;
-  stroke: #fff !important;
+  stroke: var(--ff-action-fg) !important;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -87,20 +88,20 @@
 .ff-action-send .icon svg line,
 .ff-action-send .icon svg polyline {
   fill: none !important;
-  stroke: #fff !important;
+  stroke: var(--ff-action-fg) !important;
 }
 
-/* 可选中按钮高亮：与发送按钮同款粉→紫渐变 */
+/* ???????????????????????? */
 .ff-action-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 30px;
   padding: 0 12px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #f4f4f5;
-  color: #71717a;
+  background: var(--control-bg);
+  color: var(--text2);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -108,15 +109,15 @@
 }
 
 .ff-action-chip:hover:not(.active):not(:disabled) {
-  background: #e4e4e7;
-  color: #27272a;
+  background: var(--control-bg-hover);
+  color: var(--text);
 }
 
 .ff-action-chip.active,
 .ff-action-chip.is-active {
   border-color: transparent;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--ff-action-fg);
   box-shadow: 0 4px 14px var(--ff-action-shadow);
 }
 
@@ -125,26 +126,19 @@
   cursor: not-allowed;
 }
 
-:root[data-theme='dark'] .ff-action-chip {
-  border-color: #4b5568;
-  background: #2a3140;
-  color: #a1a1aa;
-}
-
 :root[data-theme='dark'] .ff-action-chip:hover:not(.active):not(:disabled) {
-  background: #343b4d;
-  color: #e4e4e7;
+  color: var(--text);
 }
 
 :root[data-theme='dark'] .ff-action-chip.active,
 :root[data-theme='dark'] .ff-action-chip.is-active {
   border-color: transparent;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--ff-action-fg);
   box-shadow: 0 4px 14px var(--ff-action-shadow);
 }
 
-/* ===== 全局重置与基础 ===== */
+/* ===== ???????????? ===== */
 * {
   margin: 0;
   padding: 0;
@@ -167,7 +161,7 @@ body {
   pointer-events: none;
 }
 
-/* ===== 应用布局 ===== */
+/* ===== ?????? ===== */
 .app {
   display: flex;
   align-items: stretch;
@@ -178,7 +172,7 @@ body {
   gap: 16px;
 }
 
-/* ===== 侧边栏 ===== */
+/* ===== ????? ===== */
 .sidebar-wrap {
   flex-shrink: 0;
   width: 76px;
@@ -425,7 +419,7 @@ body {
   font-weight: 600;
 }
 
-/* ===== 主内容区 ===== */
+/* ===== ???????? ===== */
 .main {
   flex: 1;
   display: flex;
@@ -560,7 +554,7 @@ body {
   }
 }
 
-/* ===== 创作首页 ===== */
+/* ===== ??????? ===== */
 .home-page {
   display: flex;
   flex-direction: column;
@@ -1184,7 +1178,7 @@ body {
   opacity: 0.4;
 }
 
-/* ===== 示例 ===== */
+/* ===== ??? ===== */
 .examples-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1236,7 +1230,7 @@ body {
 
 .example-tab.active {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   border-color: transparent;
   box-shadow: 0 4px 16px var(--nav-item-shadow);
 }
@@ -1329,7 +1323,7 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* ===== 创作工作台 ===== */
+/* ===== ????????? ===== */
 .studio-page {
   display: flex;
   flex-direction: column;
@@ -1365,7 +1359,7 @@ body {
   color: var(--muted);
 }
 
-/* ===== 资产库 ===== */
+/* ===== ????? ===== */
 .assets-page {
   display: flex;
   flex-direction: column;
@@ -1429,7 +1423,7 @@ body {
 
 .assets-tab.active {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }
 
@@ -1675,7 +1669,7 @@ body {
 
 .asset-btn.primary {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   border: none;
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }
@@ -1687,7 +1681,7 @@ body {
 [data-theme='light'] .asset-btn.primary,
 [data-theme='dark'] .asset-btn.primary {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
 }
 
 .asset-grid {
@@ -1835,7 +1829,7 @@ body {
   color: var(--text2);
 }
 
-/* ===== 项目库 ===== */
+/* ===== ????? ===== */
 .project-modal-mask {
   position: fixed;
   inset: 0;
@@ -2342,7 +2336,7 @@ body {
   top: 44px;
   min-width: 140px;
   z-index: 40;
-  /* --card 本身半透明，弹窗改用不透明底色 */
+  /* --card ?????????????????????????? */
   background: #141824;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
@@ -2514,12 +2508,12 @@ body {
   gap: 14px;
 }
 
-/* ===== 项目制作工作台 ===== */
+/* ===== ???????????? ===== */
 .ws-app {
   flex-direction: column;
   gap: 12px;
   padding: 14px 16px 16px;
-  /* 工作台字号标准：顶栏 Tab / 阶段页标题 / 辅助说明 */
+  /* ???????????????? Tab / ???????? / ??????? */
   --ws-tab-font-size: 0.8125rem;
   --ws-stage-title-size: 1.05rem;
   --ws-stage-meta-size: 0.78rem;
@@ -2602,10 +2596,21 @@ body {
 
 .sb-page-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   min-width: 0;
   max-width: min(560px, 100%);
+  overflow: visible;
+}
+
+.sb-page-title .ws-ep-switch {
+  min-width: 0;
+  flex: 1;
+  overflow: visible;
+}
+
+.sb-page-title .ws-ep-trigger {
+  max-width: 100%;
 }
 
 .sb-page-title .ws-name-text {
@@ -2831,7 +2836,7 @@ body {
   margin-top: 2px;
 }
 
-/* ===== 顶栏剧集下拉 ===== */
+/* ===== ?????????? ===== */
 .ws-ep-switch {
   position: relative;
   display: inline-flex;
@@ -2906,7 +2911,7 @@ body {
   border-radius: 12px;
   border: none;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2991,7 +2996,7 @@ body {
 }
 
 .ws-ep-option.active {
-  color: #fff;
+  color: var(--primary-fg);
   background: var(--nav-item-active);
   box-shadow: 0 4px 12px var(--nav-item-shadow);
 }
@@ -3248,7 +3253,7 @@ body {
 .ws-tree-text-btn.primary {
   border: none;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 2px 10px var(--nav-item-shadow);
 }
 
@@ -3258,7 +3263,7 @@ body {
   border: none;
   border-radius: 12px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3800,7 +3805,7 @@ body {
   opacity: 0.85;
 }
 
-/* ===== 剧本阶段 ===== */
+/* ===== ????? ===== */
 .script-stage {
   display: flex;
   flex-direction: column;
@@ -4057,7 +4062,7 @@ body {
   bottom: 0;
   height: 2px;
   border-radius: 2px 2px 0 0;
-  background: #7c3aed;
+  background: var(--primary);
 }
 
 .sa-tab-panel {
@@ -4330,7 +4335,7 @@ body {
   height: 28px;
   border-radius: 50%;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4651,7 +4656,7 @@ body {
 .script-composer-chip.active,
 .script-ep-trigger.open {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-weight: 600;
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }
@@ -4669,7 +4674,7 @@ body {
   border: none;
   border-radius: 999px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -4759,7 +4764,7 @@ body {
 
 .script-ep-option.active {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-weight: 600;
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }
@@ -4847,7 +4852,7 @@ body {
   border: none;
   border-radius: 999px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -5008,7 +5013,7 @@ body {
   padding: 0 2px;
 }
 
-/* 选区浮层工具条 */
+/* ??????????? */
 .script-sel-bar {
   position: fixed;
   z-index: 1500;
@@ -5078,7 +5083,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-size: 0.58rem;
   font-weight: 800;
 }
@@ -5258,7 +5263,7 @@ body {
   padding: 10px 22px;
 }
 
-/* ===== 剧本 AI 润色 FAB + 侧栏 ===== */
+/* ===== ?? AI ??? FAB + ???? ===== */
 .script-polish-fab {
   position: absolute;
   right: 20px;
@@ -5271,7 +5276,7 @@ body {
   border: none;
   border-radius: 999px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-size: 0.88rem;
   font-weight: 600;
   font-family: inherit;
@@ -5651,7 +5656,7 @@ body.sp-resizing-row {
 
 .sp-msg.role-user .sp-msg-avatar {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
 }
 
 .sp-msg-avatar .icon {
@@ -5715,7 +5720,7 @@ body.sp-resizing-row {
 
 .sp-msg.role-user .sp-msg-text {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
 }
 
 .sp-msg.error .sp-msg-text {
@@ -5770,7 +5775,7 @@ body.sp-resizing-row {
 .sp-apply-btn.done {
   border-color: transparent;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
 }
 
 .sp-apply-btn .icon {
@@ -5938,7 +5943,7 @@ body.sp-resizing-row {
 
 .sp-send.ready {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
 }
 
 .sp-send:disabled {
@@ -6037,7 +6042,8 @@ body.sp-resizing-row {
 }
 
 .sp-model-badge.new {
-  background: linear-gradient(145deg, #6366f1, #8b5cf6);
+  background: var(--primary);
+  color: var(--primary-fg);
 }
 
 @media (max-width: 900px) {
@@ -6052,7 +6058,7 @@ body.sp-resizing-row {
   }
 }
 
-/* ===== 剧本资产（角色 / 场景 / 道具） ===== */
+/* ===== ?????????? / ???? / ????? ===== */
 .ep-assets-stage {
   display: flex;
   flex-direction: column;
@@ -6391,7 +6397,7 @@ body.sp-resizing-row {
   }
 }
 
-/* ===== 资产编辑弹窗（FilmFlow 分栏） ===== */
+/* ===== ???????????FilmFlow ?????? ===== */
 .aam-mask {
   position: fixed;
   inset: 0;
@@ -7051,7 +7057,7 @@ body.sp-resizing-row {
   height: 24px;
   border-radius: 50%;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7237,13 +7243,13 @@ body.sp-resizing-row {
 }
 
 
-/* ===== 分镜制作 ===== */
+/* ===== ??????? ===== */
 .sb-stage {
   display: flex;
   gap: 16px;
   min-height: 0;
   height: 100%;
-  /* 允许底栏弹出层向上露出；滚动交给子区域 */
+  /* ????????????????????????????????????? */
   overflow: visible;
   padding: 16px;
 }
@@ -7516,7 +7522,7 @@ body.sp-resizing-row {
 .ev-mode-agent {
   border: none;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }
 
@@ -7777,7 +7783,7 @@ body.sp-resizing-row {
   stroke-width: 2;
 }
 
-/* 悬停提示 — 竖向列表显示在右侧 */
+/* ?????? ?? ??????????????? */
 .sb-list-insert-btn[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
@@ -7943,7 +7949,7 @@ body.sp-resizing-row {
   padding-bottom: 10px;
 }
 
-/* —— 右侧视频预览 —— */
+/* ???? ????????? ???? */
 .sb-preview {
   width: 300px;
   flex-shrink: 0;
@@ -9327,7 +9333,7 @@ body.sp-resizing-row {
   color: var(--text2);
 }
 
-/* —— 分镜生成底栏（独立于编辑卡片，固定底部） —— */
+/* ???? ???????????????????????????????? ???? */
 .sb-gen-dock {
   flex-shrink: 0;
   margin-top: 2px;
@@ -10018,7 +10024,7 @@ body.sp-resizing-row {
   border: none;
   border-radius: 10px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font: inherit;
   font-size: 0.88rem;
   font-weight: 650;
@@ -10061,7 +10067,7 @@ body.sp-resizing-row {
   stroke-width: 1.8;
 }
 
-/* AI 生图弹窗 */
+/* AI ??????? */
 .sb-ai-mask {
   position: fixed;
   inset: 0;
@@ -10193,7 +10199,7 @@ body.sp-resizing-row {
   border: none;
   border-radius: 8px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 650;
@@ -10342,7 +10348,7 @@ body.sp-resizing-row {
     height: auto;
     align-self: stretch;
     margin: 0 2px;
-    /* 对齐缩略图中部（约 120*10/16 ≈ 75px 高的一半） */
+    /* ??????????????? 120*10/16 ?? 75px ?????? */
     padding-top: 26px;
     align-items: flex-start;
     justify-content: center;
@@ -10362,7 +10368,7 @@ body.sp-resizing-row {
     padding-top: 26px;
   }
 
-  /* 横向列表：提示显示在按钮上方 */
+  /* ?????????????????????? */
   .sb-list-insert-btn[data-tip]::after {
     left: 50%;
     top: auto;
@@ -10411,7 +10417,7 @@ body.sp-resizing-row {
 }
 
 
-/* ===== 社区（分隔保留） ===== */
+/* ===== ??????????????? ===== */
 .community-toolbar {
   display: flex;
   flex-wrap: nowrap;
@@ -10448,7 +10454,7 @@ body.sp-resizing-row {
 
 .community-tab.active {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   border-color: transparent;
   box-shadow: 0 4px 16px var(--nav-item-shadow);
 }
@@ -10606,7 +10612,7 @@ body.sp-resizing-row {
   color: var(--text2);
 }
 
-/* ===== 交流 ===== */
+/* ===== ???? ===== */
 .chat-center {
   display: flex;
   align-items: center;
@@ -10671,7 +10677,7 @@ body.sp-resizing-row {
   font-size: 0.8rem;
 }
 
-/* ===== 定价 ===== */
+/* ===== ???? ===== */
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -10742,7 +10748,7 @@ body.sp-resizing-row {
 }
 
 .price-card li::before {
-  content: '✓ ';
+  content: '? ';
   color: var(--accent);
 }
 
@@ -10761,7 +10767,7 @@ body.sp-resizing-row {
 
 .price-card.featured .pbtn {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   border: none;
 }
 
@@ -10771,7 +10777,7 @@ body.sp-resizing-row {
   color: var(--text3);
 }
 
-/* ===== 个人中心 ===== */
+/* ===== ???????? ===== */
 .profile-grid {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -10930,7 +10936,7 @@ body.sp-resizing-row {
   }
 }
 
-/* ===== 主题涟漪 ===== */
+/* ===== ???????? ===== */
 .theme-ripple {
   position: fixed;
   border-radius: 50%;
@@ -10939,7 +10945,7 @@ body.sp-resizing-row {
   transform: translate(-50%, -50%);
 }
 
-/* ===== 滚动条 ===== */
+/* ===== ?????? ===== */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -10949,7 +10955,7 @@ body.sp-resizing-row {
   border-radius: 3px;
 }
 
-/* ===== 响应式 ===== */
+/* ===== ???? ===== */
 @media (max-width: 900px) {
   .app {
     padding: 12px;
@@ -11137,7 +11143,7 @@ body.sp-resizing-row {
   }
 }
 
-/* ===== 自由创作 ===== */
+/* ===== ??????? ===== */
 .fc-app {
   padding-left: 16px;
 }
@@ -11180,7 +11186,7 @@ body.sp-resizing-row {
   border: none;
   border-radius: 14px;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   font-size: 0.92rem;
   font-weight: 650;
   cursor: pointer;
@@ -11440,13 +11446,14 @@ body.sp-resizing-row {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: var(--nav-item-active);
-  box-shadow: 0 4px 12px var(--nav-item-shadow);
+  color: var(--primary-fg);
+  background: var(--primary);
+  box-shadow: none;
 }
 
 .fc-mode-icon[data-mode='video'] {
-  background: linear-gradient(145deg, #6366f1, #8b5cf6);
+  background: var(--primary);
+  color: var(--primary-fg);
 }
 
 .fc-mode-icon[data-mode='image'] {
@@ -11596,7 +11603,7 @@ body.sp-resizing-row {
   display: none;
 }
 
-/* ===== 自由创作 · 对话消息 ===== */
+/* ===== ??????? ?? ?????? ===== */
 .fc-thread {
   flex: 1;
   min-height: 0;
@@ -11628,7 +11635,7 @@ body.sp-resizing-row {
   align-items: center;
   justify-content: center;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 4px 12px var(--nav-item-shadow);
 }
 
@@ -11755,7 +11762,7 @@ body.sp-resizing-row {
   }
 }
 
-/* ===== 自由创作 · 附件卡片 ===== */
+/* ===== ??????? ?? ??????? ===== */
 .fc-att {
   position: relative;
   border-radius: 14px;
@@ -12130,8 +12137,8 @@ body.sp-resizing-row {
 }
 
 .fc-model-badge.new {
-  color: #fff;
-  background: linear-gradient(145deg, #6366f1, #8b5cf6);
+  color: var(--primary-fg);
+  background: var(--primary);
 }
 
 .fc-model-badge.rec {
@@ -12212,7 +12219,7 @@ body.sp-resizing-row {
   cursor: not-allowed;
 }
 
-/* 选中能力 chip — FilmFlow 粉紫风格 */
+/* ??????? chip */
 .fc-tool-chip {
   display: inline-flex;
   align-items: center;
@@ -12220,9 +12227,9 @@ body.sp-resizing-row {
   height: 36px;
   padding: 0 8px 0 6px;
   border-radius: 12px;
-  border: 1px solid rgba(139, 92, 246, 0.28);
-  background: linear-gradient(145deg, rgba(255, 94, 171, 0.12), rgba(139, 92, 246, 0.14));
-  color: var(--nav-active-solid);
+  border: 1px solid var(--primary-border);
+  background: var(--primary-muted);
+  color: var(--primary);
   font-size: 0.84rem;
   font-weight: 650;
   white-space: nowrap;
@@ -12230,14 +12237,14 @@ body.sp-resizing-row {
 }
 
 [data-theme='light'] .fc-tool-chip {
-  background: linear-gradient(145deg, rgba(255, 94, 171, 0.1), rgba(139, 92, 246, 0.12));
-  color: #7c3aed;
+  background: var(--primary-muted);
+  color: var(--primary);
 }
 
 [data-theme='dark'] .fc-tool-chip {
-  background: linear-gradient(145deg, rgba(255, 94, 171, 0.16), rgba(139, 92, 246, 0.2));
-  color: #c4b5fd;
-  border-color: rgba(196, 181, 253, 0.35);
+  background: var(--primary-muted);
+  color: var(--text);
+  border-color: var(--primary-border);
 }
 
 .fc-tool-chip-icon {
@@ -12248,7 +12255,7 @@ body.sp-resizing-row {
   align-items: center;
   justify-content: center;
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 2px 8px var(--nav-item-shadow);
 }
 
@@ -12437,7 +12444,7 @@ body.sp-resizing-row {
   line-height: 1.4;
 }
 
-/* 浮动下拉（Teleport 到 body，避免被横向滚动裁切） */
+/* ??????????Teleport ?? body?????????????????? */
 .fc-float-menu {
   min-width: 132px;
   padding: 6px;
@@ -12545,7 +12552,7 @@ body.sp-resizing-row {
 
 .fc-composer-send.ready {
   background: var(--nav-item-active);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 4px 14px var(--nav-item-shadow);
   cursor: pointer;
 }
@@ -12593,7 +12600,7 @@ body.sp-resizing-row {
 
 
 
-/* ===== 登录 / 注册 ===== */
+/* ===== ??? / ??? ===== */
 .auth-page {
   position: relative;
   z-index: 1;
@@ -12949,7 +12956,7 @@ body.sp-resizing-row {
 }
 
 .auth-tab.active {
-  color: #fff;
+  color: var(--primary-fg);
   background: var(--nav-item-active);
   box-shadow: 0 4px 14px var(--nav-item-shadow);
 }

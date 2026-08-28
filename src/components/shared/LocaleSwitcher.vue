@@ -166,11 +166,11 @@ onBeforeUnmount(() => {
 
 .locale-switcher-item:hover,
 .locale-switcher-item.active {
-  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 14%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 .locale-switcher-item.active {
-  color: var(--nav-active-solid, #6366f1);
+  color: var(--primary);
   font-weight: 600;
 }
 

@@ -21,10 +21,6 @@ const props = defineProps<{
   mode: StoryboardMode
 }>()
 
-const emit = defineEmits<{
-  back: []
-}>()
-
 const { t } = useI18n()
 
 const DEMO_VIDEO =
@@ -302,9 +298,6 @@ function onGenerate() {
       <p class="script-error">{{ errorMsg }}</p>
       <button type="button" class="asset-btn primary" @click="loadMode('agent')">
         {{ t('storyboard.retry') }}
-      </button>
-      <button type="button" class="asset-btn" @click="emit('back')">
-        {{ t('storyboard.backToList') }}
       </button>
     </div>
 

@@ -91,13 +91,13 @@ const { t } = useI18n()
 .ff-panorama-dialog {
   width: min(720px, calc(100vw - 32px));
   padding: 22px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #6366f1) 20%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, #e4e4e7);
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
 }
 :root[data-theme='dark'] .ff-panorama-dialog {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #818cf8) 34%, #4b5568);
+  border-color: color-mix(in srgb, var(--primary-border) 34%, #4b5568);
   background: rgba(30, 35, 48, 0.98);
 }
 .ff-panorama-header {
@@ -108,7 +108,7 @@ const { t } = useI18n()
   margin-bottom: 16px;
 }
 .ff-panorama-kicker {
-  color: var(--nav-active-solid, #6366f1);
+  color: var(--primary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -176,26 +176,26 @@ const { t } = useI18n()
 .ff-panorama-composer {
   min-height: 72px;
   padding: 8px 10px 8px 8px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #6366f1) 24%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, #e4e4e7);
   border-radius: 22px;
   display: flex;
   align-items: center;
   gap: 12px;
   background: #fff;
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--nav-active-solid, #6366f1) 10%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 :root[data-theme='dark'] .ff-panorama-composer {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #818cf8) 38%, #4b5568);
+  border-color: color-mix(in srgb, var(--primary-border) 38%, #4b5568);
   background: #252b38;
 }
 .ff-panorama-reference {
   flex: 0 0 auto;
   height: 54px;
   padding: 5px 10px 5px 5px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #6366f1) 34%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, #e4e4e7);
   border-radius: 15px;
-  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 8%, #fff);
-  color: var(--nav-active-solid, #6366f1);
+  background: color-mix(in srgb, var(--primary) 8%, #fff);
+  color: var(--primary);
   display: flex;
   align-items: center;
   gap: 8px;

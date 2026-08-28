@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import LocaleSwitcher from '@/components/shared/LocaleSwitcher.vue'
@@ -14,7 +13,6 @@ import {
 } from '@/types/canvas'
 import type { ProjectTreeNode, WorkflowStageId } from '@/types'
 import type { NavOrigin } from '@/utils/navOrigin'
-import { mergeOrigin, originBackLocation } from '@/utils/navOrigin'
 
 type MenuKey = 'style' | 'ratio' | 'episode' | null
 
@@ -34,7 +32,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const router = useRouter()
 const { themeIconKey, toggleTheme } = useTheme()
 const canvas = useCanvasDocument()
 
@@ -64,30 +61,11 @@ const styleLabel = computed({
   },
 })
 
-const canReturnWorkspace = computed(
-  () => !!props.returnProjectId && !!props.returnEpisodeId && !!props.returnFrom,
-)
-
-const canReturnStudio = computed(
-  () => !!props.returnProjectId && (props.canvasProjectMode || !props.returnFrom),
-)
-
-const returnLabel = computed(() => {
-  if (props.returnFrom === 'assets') return t('canvas.returnToAssets')
-  if (props.returnFrom === 'script') return t('canvas.returnToScript')
-  if (props.returnFrom === 'storyboard') return t('canvas.returnToWorkspace')
-  if (props.navOrigin === 'home') return t('common.backHome')
-  if (props.canvasProjectMode || !props.returnFrom) return t('canvas.returnToProjects')
-  return t('canvas.returnToWorkspace')
-})
-
 const episodeList = computed(() =>
   (props.episodes ?? []).filter((n) => n.type === 'episode').sort((a, b) => a.order - b.order),
 )
 
-const showEpisodeSwitcher = computed(
-  () => !!props.canvasProjectMode && episodeList.value.length > 0,
-)
+const showEpisodeSwitcher = computed(() => false)
 
 const styleTriggerLabel = computed(() => {
   const id = styleLabel.value
@@ -147,36 +125,6 @@ function onThemeClick(e: MouseEvent) {
   toggleTheme(e.clientX, e.clientY)
 }
 
-function goHome() {
-  router.push('/')
-}
-
-async function goBackStudio() {
-  await canvas.persist({ flush: true })
-  await router.push(originBackLocation(props.navOrigin ?? 'studio', 'canvas'))
-}
-
-async function goBackWorkspace() {
-  if (canReturnWorkspace.value) {
-    await canvas.persist({ flush: true })
-    await router.push({
-      name: 'project-workspace',
-      params: { id: props.returnProjectId },
-      query: mergeOrigin(
-        {
-          episodeId: props.returnEpisodeId,
-          stage: props.returnFrom ?? 'assets',
-        },
-        props.navOrigin ?? 'studio',
-      ),
-    })
-    return
-  }
-  if (canReturnStudio.value) {
-    await goBackStudio()
-  }
-}
-
 function onPickEpisode(id: string) {
   openMenu.value = null
   emit('switchEpisode', id)
@@ -202,53 +150,37 @@ onBeforeUnmount(() => {
 <template>
   <header class="ff-top">
     <div class="ff-top-left-wrap">
-      <button
-        v-if="canReturnWorkspace || canReturnStudio"
-        type="button"
-        class="ff-chip ff-return"
-        :title="returnLabel"
-        @click="goBackWorkspace"
-      >
-        <NavIcon name="back" />
-        <span>{{ returnLabel }}</span>
-      </button>
-      <button
-        v-else
-        type="button"
-        class="ff-brand-name"
-        :title="t('common.backHome')"
-        @click="goHome"
-      >
-        {{ t('common.brand') }}
-      </button>
+      <span class="ff-brand-name ff-brand-static">{{ t('common.brand') }}</span>
       <div class="ff-top-left">
         <div v-if="projectName" class="ff-scope-meta">
           <span class="ff-scope-project">{{ projectName }}</span>
-          <span v-if="episodeName" class="ff-scope-sep">/</span>
-          <div v-if="showEpisodeSwitcher" class="ff-menu-root ff-ep-root">
-            <button
-              type="button"
-              class="ff-chip ff-ep-trigger"
-              :class="{ open: openMenu === 'episode' }"
-              @click="toggleMenu('episode')"
-            >
-              <span>{{ episodeName }}</span>
-              <NavIcon name="chevronDown" />
-            </button>
-            <div v-if="openMenu === 'episode'" class="ff-pop ff-ep-menu">
+          <template v-if="!canvasProjectMode">
+            <span v-if="episodeName" class="ff-scope-sep">/</span>
+            <div v-if="showEpisodeSwitcher" class="ff-menu-root ff-ep-root">
               <button
-                v-for="ep in episodeList"
-                :key="ep.id"
                 type="button"
-                class="ff-ep-item"
-                :class="{ active: ep.id === returnEpisodeId }"
-                @click="onPickEpisode(ep.id)"
+                class="ff-chip ff-ep-trigger"
+                :class="{ open: openMenu === 'episode' }"
+                @click="toggleMenu('episode')"
               >
-                {{ ep.name?.trim() || t('projects.untitledEpisode') }}
+                <span>{{ episodeName }}</span>
+                <NavIcon name="chevronDown" />
               </button>
+              <div v-if="openMenu === 'episode'" class="ff-pop ff-ep-menu">
+                <button
+                  v-for="ep in episodeList"
+                  :key="ep.id"
+                  type="button"
+                  class="ff-ep-item"
+                  :class="{ active: ep.id === returnEpisodeId }"
+                  @click="onPickEpisode(ep.id)"
+                >
+                  {{ ep.name?.trim() || t('projects.untitledEpisode') }}
+                </button>
+              </div>
             </div>
-          </div>
-          <span v-else-if="episodeName" class="ff-scope-episode">{{ episodeName }}</span>
+            <span v-else-if="episodeName" class="ff-scope-episode">{{ episodeName }}</span>
+          </template>
         </div>
         <input
           v-model="title"
@@ -502,9 +434,14 @@ onBeforeUnmount(() => {
   transform: scale(1.03);
   filter: drop-shadow(0 4px 12px var(--nav-item-shadow)) brightness(1.06);
 }
+.ff-brand-static {
+  cursor: default;
+  pointer-events: none;
+}
+
 .ff-return {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #6366f1) 38%, var(--border));
-  color: var(--nav-active-solid, #6366f1);
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  color: var(--primary);
   font-weight: 600;
 }
 .ff-title {
@@ -553,7 +490,7 @@ onBeforeUnmount(() => {
 .ff-chip:hover,
 .ff-chip.open {
   background: var(--card);
-  border-color: color-mix(in srgb, var(--nav-active-solid, #6366f1) 40%, var(--border));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
 }
 .ff-chip-label {
   overflow: hidden;
@@ -561,8 +498,8 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .ff-output-json {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #6366f1) 38%, var(--border));
-  color: var(--nav-active-solid, #6366f1);
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  color: var(--primary);
 }
 .ff-chip :deep(.icon) {
   width: 14px;
@@ -734,7 +671,7 @@ onBeforeUnmount(() => {
   height: 12px;
 }
 .ff-style-card.tone-cyber {
-  background: linear-gradient(145deg, #0f172a, #7c3aed 55%, #22d3ee);
+  background: linear-gradient(145deg, #0f172a, var(--primary) 55%, #22d3ee);
 }
 .ff-style-card.tone-desert {
   background: linear-gradient(145deg, #92400e, #f59e0b 50%, #fde68a);

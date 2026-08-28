@@ -429,7 +429,7 @@ function seedDemo() {
     0 8px 24px rgba(15, 23, 42, 0.08);
 }
 :root[data-theme='dark'] .ff-asset-group.selected {
-  border-color: #818cf8;
+  border-color: var(--primary-border);
   box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 
@@ -454,8 +454,8 @@ function seedDemo() {
 }
 .ag-seed {
   border: none;
-  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 12%, transparent);
-  color: var(--nav-active-solid, #6366f1);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
   font-size: 0.85em;
   padding: 4px 8px;
   border-radius: 8px;
@@ -512,9 +512,9 @@ function seedDemo() {
   stroke-width: 1.8;
 }
 .ag-tab.active {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #6366f1) 40%, transparent);
-  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 12%, transparent);
-  color: var(--nav-active-solid, #6366f1);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
 }
 .ag-count {
   opacity: 0.65;
@@ -539,8 +539,8 @@ function seedDemo() {
 }
 .ag-cat-ok {
   border: none;
-  background: var(--nav-active-solid, #6366f1);
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-fg);
   font-size: 0.85em;
   padding: 4px 8px;
   border-radius: 8px;

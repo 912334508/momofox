@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { communityService, profileService } from '@/api'
 import { formatDate, formatLikes } from '@/utils/format'
 import type { CommunityItem, CommunitySort } from '@/types'
 
 /** 社区面板 — 作品瀑布流 + 筛选/搜索/发布 */
+const { t } = useI18n()
+
 const loading = ref(true)
 const posts = ref<CommunityItem[]>([])
 const sort = ref<CommunitySort>('latest')
@@ -22,14 +25,12 @@ onMounted(async () => {
   loading.value = false
 })
 
-/** 所有社区标签 */
 const allTags = computed(() => {
   const tags = new Set<string>()
-  posts.value.forEach((c) => c.tags.forEach((t) => tags.add(t)))
+  posts.value.forEach((c) => c.tags.forEach((tag) => tags.add(tag)))
   return [...tags]
 })
 
-/** 过滤 + 排序后的作品列表 */
 const filteredList = computed(() => {
   const q = query.value.trim().toLowerCase()
   return [...posts.value]
@@ -38,7 +39,7 @@ const filteredList = computed(() => {
         !q ||
         c.title.toLowerCase().includes(q) ||
         c.user.toLowerCase().includes(q) ||
-        c.tags.some((t) => t.toLowerCase().includes(q))
+        c.tags.some((tag) => tag.toLowerCase().includes(q))
       const matchTag = !tagFilter.value || c.tags.includes(tagFilter.value)
       return matchQ && matchTag
     })
@@ -48,9 +49,8 @@ const filteredList = computed(() => {
     })
 })
 
-/** 发布新作品（演示） */
 function publish() {
-  const title = prompt('作品标题')
+  const title = prompt(t('community.publishPrompt'))
   if (!title?.trim()) return
   posts.value.unshift({
     user: '@导演小陈',
@@ -59,7 +59,7 @@ function publish() {
     title: title.trim(),
     likes: 0,
     updatedAt: '2026-07-13',
-    tags: ['新作'],
+    tags: [t('community.newTag')],
     type: 'image',
   })
   sort.value = 'latest'
@@ -67,33 +67,64 @@ function publish() {
 </script>
 
 <template>
-  <div v-if="!loading">
+  <div v-if="!loading" class="home-v2 community-panel">
+    <header class="home-sec-header">
+      <h2 class="home-sec-title">{{ t('navTitle.community') }}</h2>
+    </header>
+
     <div class="community-toolbar">
       <div class="community-filters">
-        <div class="community-tab" :class="{ active: sort === 'latest' }" @click="sort = 'latest'">最新</div>
-        <div class="community-tab" :class="{ active: sort === 'hot' }" @click="sort = 'hot'">热度</div>
+        <button
+          type="button"
+          class="community-tab"
+          :class="{ active: sort === 'latest' }"
+          @click="sort = 'latest'"
+        >
+          {{ t('community.sortLatest') }}
+        </button>
+        <button
+          type="button"
+          class="community-tab"
+          :class="{ active: sort === 'hot' }"
+          @click="sort = 'hot'"
+        >
+          {{ t('community.sortHot') }}
+        </button>
         <select v-model="tagFilter" class="community-tag-filter">
-          <option value="">选择标签</option>
+          <option value="">{{ t('community.selectTag') }}</option>
           <option v-for="tag in allTags" :key="tag" :value="tag">{{ tag }}</option>
         </select>
       </div>
       <div class="community-actions">
-        <input v-model="query" type="text" class="community-search" placeholder="搜索作品..." />
-        <button type="button" class="asset-btn primary" @click="publish">+ 发布</button>
+        <input
+          v-model="query"
+          type="text"
+          class="community-search"
+          :placeholder="t('community.searchPlaceholder')"
+        />
+        <button type="button" class="asset-btn primary" @click="publish">
+          + {{ t('community.publish') }}
+        </button>
       </div>
     </div>
 
     <div class="community-row">
       <template v-if="filteredList.length">
-        <div v-for="item in filteredList" :key="item.title + item.updatedAt" class="comm-card">
+        <article
+          v-for="item in filteredList"
+          :key="item.title + item.updatedAt"
+          class="comm-card"
+        >
           <div class="comm-thumb">
             <img :src="item.img" :alt="item.title" />
-            <span class="comm-type">{{ item.type === 'video' ? '视频' : '图文' }}</span>
+            <span class="comm-type">
+              {{ item.type === 'video' ? t('community.typeVideo') : t('community.typeImage') }}
+            </span>
           </div>
           <div class="body">
             <h4>{{ item.title }}</h4>
             <div class="comm-meta">
-              <span>更新 {{ formatDate(item.updatedAt) }}</span>
+              <span>{{ t('community.updated', { date: formatDate(item.updatedAt) }) }}</span>
               <span>♥ {{ formatLikes(item.likes) }}</span>
             </div>
             <div class="user">
@@ -104,9 +135,9 @@ function publish() {
               <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
             </div>
           </div>
-        </div>
+        </article>
       </template>
-      <div v-else class="community-empty">没有找到匹配的作品</div>
+      <div v-else class="community-empty">{{ t('community.empty') }}</div>
     </div>
   </div>
 </template>

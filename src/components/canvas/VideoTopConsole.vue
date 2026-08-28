@@ -617,7 +617,7 @@ onBeforeUnmount(() => {
   right: -5px;
   width: 7px;
   height: 7px;
-  background: #8b5cf6;
+  background: var(--primary);
   transform: rotate(45deg);
   border-radius: 1px;
   box-shadow: 0 0 0 1.5px #fff;

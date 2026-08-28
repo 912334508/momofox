@@ -1,98 +1,238 @@
 [
   {
-    "title": "赛博霓虹：雨夜追踪",
-    "author": "霓虹映画",
-    "clicks": 4200,
-    "updatedAt": "2026-07-12",
-    "img": "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
-    "tags": ["悬疑", "赛博"]
+    "id": "ex-prometheus",
+    "title": "爱死机|善良也许是他唯一的财富 《普罗米修斯》这个世界不需要好人，但他偏要做",
+    "author": "蚀刻Etch",
+    "authorAvatar": "/examples/libtv-prometheus/avatar.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 9660,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "/examples/libtv-prometheus/cover.jpg",
+    "tags": [
+      "3D",
+      "3. 盗梦空间",
+      "一场戏的诞生"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/5bfba5ffe39740b097218f35c0fdcb10/4deb6ea63cd268652c45c60582178e5ff0703801.mp4",
+        "poster": "/examples/libtv-prometheus/cover.jpg"
+      }
+    ]
   },
   {
-    "title": "二次元：樱花日记",
-    "author": "小满酱",
-    "clicks": 9600,
-    "updatedAt": "2026-07-11",
-    "img": "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80",
-    "tags": ["青春", "治愈"]
+    "id": "ex-718e9435",
+    "title": "“须弥藏芥子，芥子纳须弥”｜科幻哲思短片《一芥》",
+    "author": "墨墨墨Ink",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ee3b29b96c1c49e4aff481ffd68c28f7/ea4d75538e2cd7def17369f08d21404f52a81d9e67adaf4d523d2c596e2d1c03.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 3360,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/25169dc1ec17f8a4e3fc3083acbde92dfa908c6b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg"
+      }
+    ]
   },
   {
-    "title": "深空绝境：星际救援",
-    "author": "NovaStudio",
-    "clicks": 18000,
-    "updatedAt": "2026-07-10",
-    "img": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80",
-    "tags": ["科幻", "冒险"]
+    "id": "ex-da163e13",
+    "title": "AI模仿岩井俊二短片",
+    "author": "186****8614",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 4620,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png",
+    "tags": [
+      "风格美学"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/641408ac30cbee823c5d1389a4ee80f49d6a506c.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png"
+      }
+    ]
   },
   {
-    "title": "国风武侠：血月剑断",
-    "author": "墨染山河",
-    "clicks": 24000,
-    "updatedAt": "2026-07-09",
-    "img": "https://images.unsplash.com/photo-1547483238-f400e65ccd56?auto=format&fit=crop&w=600&q=80",
-    "tags": ["武侠", "复仇"]
+    "id": "ex-09836459",
+    "title": "骸原",
+    "author": "一只土狗",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/623017491ddb4f409b789531a6a2144f/ecea40f3d7199203e1de8f7d189895ac2fd37ebfb407489b5aa28353b50ce13f.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 2940,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png",
+    "tags": [
+      "动画短片"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/7208c1fb0c9affbe2bdd578514116cc30d05c4be.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png"
+      }
+    ]
   },
   {
-    "title": "长安十二梦：盛唐幻境",
-    "author": "唐风社",
-    "clicks": 14500,
-    "updatedAt": "2026-07-08",
-    "img": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=600&q=80",
-    "tags": ["国风", "历史"]
+    "id": "ex-606afee5",
+    "title": "山海驯兽师",
+    "author": "阿伟AIGC",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/8e166a9cd2724d9e8ab949450737964d/6b98fd3ab4819a3dd9fef48cc2f7a557d52a2ea67c9691cd8071de4f84df6333.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 6720,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png",
+    "tags": [
+      "仿真人"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/752b73c21e69b34a2b4a287aa94c184d3c1a0429.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png"
+      }
+    ]
   },
   {
-    "title": "抽象流体：4K 视觉实验",
-    "author": "AI实验员",
-    "clicks": 8300,
-    "updatedAt": "2026-07-07",
-    "img": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80",
-    "tags": ["实验", "视觉"]
+    "id": "ex-6af9f5f2",
+    "title": "AI时尚创意广告《伊甸园的回响》黑白红舞蹈三部曲",
+    "author": "MetaAI",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/a902f1ddffda4048a532308d2f6e1efe/107c69f26f8398644c683981153dd8238a001765cb5c60863ee4816bad67c980.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 3360,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png",
+    "tags": [
+      "创意TVC",
+      "精选画布"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/4e39d08652af63d384b6902afd31090220bb18e0.mov",
+        "poster": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png"
+      }
+    ]
   },
   {
-    "title": "暗夜猎人：第二章",
-    "author": "墨染山河",
-    "clicks": 11200,
-    "updatedAt": "2026-07-06",
-    "img": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80",
-    "tags": ["悬疑", "动作"]
+    "id": "ex-342914ff",
+    "title": "宗师快打",
+    "author": "Adu炫槿",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ea324fc1f80b48769757ad621ebf493d/a56c26b11442c6a986ab0748ca1d87ba8859f002517b93778989cdb85af07ad3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 2520,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/e4bf19e892ef525d65928bfb3865ac693d91fa8d.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png"
+      }
+    ]
   },
   {
-    "title": "机甲纪元：废墟之城",
-    "author": "钢铁映画",
-    "clicks": 15600,
-    "updatedAt": "2026-07-05",
-    "img": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80",
-    "tags": ["科幻", "机甲"]
+    "id": "ex-a1cdcae2",
+    "title": "牛来平行宇宙《武牛打虎》",
+    "author": "悲伤猫",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/af3c0e73df2f4139aca66aed963ba544/8afe082cf512955627ab6c654c87d3c655ac16dcd6863fc75444914d93d28cca.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 840,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png",
+    "tags": [
+      "AI重制那头牛大赛",
+      "经典衍生",
+      "meme"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/738d957f2db1f802865b5e75f5983f6aefc2dd0e.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png"
+      }
+    ]
   },
   {
-    "title": "海边独白：夏日物语",
-    "author": "小满酱",
-    "clicks": 6700,
-    "updatedAt": "2026-07-04",
-    "img": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
-    "tags": ["治愈", "日常"]
+    "id": "ex-8cf41a41",
+    "title": "万灵绘卷:琴棋书画",
+    "author": "186****7173",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar2.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 420,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png",
+    "tags": [
+      "概念设计"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/8d972224422e1cfa534c85642e997950fb40714b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png"
+      }
+    ]
   },
   {
-    "title": "霓虹巷口：最后一班地铁",
-    "author": "霓虹映画",
-    "clicks": 19800,
-    "updatedAt": "2026-07-03",
-    "img": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",
-    "tags": ["赛博", "叙事"]
+    "id": "ex-0d7ad34a",
+    "title": "画布 1",
+    "author": "183****0670",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar4.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 420,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/video/fc79cbea14a04ac987be0c3e2e95c755/0d40476c8b29254baafd4f0f3cccc7ab93b7994b65bda1fd58c83016b1ca6204.mp4",
+        "poster": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png"
+      }
+    ]
   },
   {
-    "title": "龙吟山谷：剑出江湖",
-    "author": "墨染山河",
-    "clicks": 22100,
-    "updatedAt": "2026-07-02",
-    "img": "https://images.unsplash.com/photo-1518709268805-4e9042af9f33?auto=format&fit=crop&w=600&q=80",
-    "tags": ["武侠", "江湖"]
-  },
-  {
-    "title": "星际驿站：迷失信号",
-    "author": "NovaStudio",
-    "clicks": 13400,
-    "updatedAt": "2026-07-01",
-    "img": "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=600&q=80",
-    "tags": ["科幻", "悬疑"]
+    "id": "ex-09d13659",
+    "title": "于谦：要留清白在人间",
+    "author": "小谷同学",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/f0de1895f3324e2bada3d1790c51c613/faf1caf4eab746dfeed100d8f4330e405fd9b84b381ea76115b8899c406ace0c.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 420,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/3be9651c8aa2dc83024475d7ea098988582f568e.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg"
+      }
+    ]
   }
 ]

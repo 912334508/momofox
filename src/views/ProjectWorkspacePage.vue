@@ -15,7 +15,7 @@ import { useTheme } from '@/composables/useTheme'
 import NavIcon from '@/components/shared/NavIcon.vue'
 import WorkflowNav from '@/components/workspace/WorkflowNav.vue'
 import WorkflowStageHost from '@/components/workspace/WorkflowStageHost.vue'
-import { originBackLocation, readNavOrigin } from '@/utils/navOrigin'
+import { mergeOrigin, readNavOrigin } from '@/utils/navOrigin'
 
 /** 项目制作工作台 — 截图式顶栏 + 可编辑项目名 */
 const route = useRoute()
@@ -104,13 +104,29 @@ async function load() {
     nodes.value = [...data.nodes]
     const qEpisode = typeof route.query.episodeId === 'string' ? route.query.episodeId : ''
     const qStage = route.query.stage
+    const origin = readNavOrigin(route.query)
+
+    if (qStage === 'storyboard') {
+      const epId =
+        (qEpisode && data.nodes.some((n) => n.id === qEpisode) ? qEpisode : null) ||
+        data.activeNodeId
+      if (epId) {
+        await router.replace({
+          name: 'storyboard-editor',
+          params: { id: projectId.value },
+          query: mergeOrigin({ episodeId: epId, mode: 'agent' }, origin),
+        })
+        return
+      }
+    }
+
     activeNodeId.value =
       (qEpisode && nodes.value.some((n) => n.id === qEpisode) ? qEpisode : null) ||
       data.activeNodeId
-    if (qStage === 'script' || qStage === 'assets' || qStage === 'storyboard') {
+    if (qStage === 'script' || qStage === 'assets') {
       activeStage.value = qStage
     } else {
-      activeStage.value = data.activeStage
+      activeStage.value = data.activeStage === 'storyboard' ? 'assets' : data.activeStage
     }
   } catch (e) {
     error.value = e instanceof Error ? e.message : t('projects.loadFailed')
@@ -122,19 +138,6 @@ async function load() {
 
 onMounted(load)
 watch(projectId, load)
-
-function goBack() {
-  void (async () => {
-    if (projectsService.isDraft(projectId.value)) {
-      await projectsService.discardDraft(projectId.value)
-    }
-    router.push(originBackLocation(readNavOrigin(route.query), 'pipeline'))
-  })()
-}
-
-const backLabel = computed(() =>
-  readNavOrigin(route.query) === 'home' ? t('common.backHome') : t('projects.backToLibrary'),
-)
 
 function onScriptImported() {
   const node = nodes.value.find((n) => n.id === activeNodeId.value)
@@ -152,6 +155,17 @@ async function onNextStep() {
   const idx = order.indexOf(activeStage.value)
   const next = order[idx + 1]
   if (!next) return
+  if (next === 'storyboard' && activeNodeId.value) {
+    await router.push({
+      name: 'storyboard-editor',
+      params: { id: projectId.value },
+      query: mergeOrigin(
+        { episodeId: activeNodeId.value, mode: 'agent' },
+        readNavOrigin(route.query),
+      ),
+    })
+    return
+  }
   const node = nodes.value.find((n) => n.id === activeNodeId.value)
   if (node) {
     node.stage = next
@@ -215,6 +229,17 @@ function toggleAspectMenu() {
 }
 
 async function onStageChange(stage: WorkflowStageId) {
+  if (stage === 'storyboard' && activeNodeId.value) {
+    await router.push({
+      name: 'storyboard-editor',
+      params: { id: projectId.value },
+      query: mergeOrigin(
+        { episodeId: activeNodeId.value, mode: 'agent' },
+        readNavOrigin(route.query),
+      ),
+    })
+    return
+  }
   activeStage.value = stage
   await persistWorkspace()
 }
@@ -238,18 +263,11 @@ async function onEpisodesChanged() {
 
     <div v-else-if="error" class="ws-boot">
       <p>{{ error }}</p>
-      <button type="button" class="asset-btn primary" @click="goBack">
-        {{ backLabel }}
-      </button>
     </div>
 
     <template v-else-if="workspace">
       <header class="ws-chrome">
         <div class="ws-chrome-left">
-          <button type="button" class="ws-back" :title="backLabel" @click="goBack">
-            <NavIcon name="back" />
-          </button>
-
           <div class="ws-name-block">
             <input
               v-if="editingName"

@@ -636,7 +636,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   font-weight: 600;
   box-shadow: 0 8px 20px var(--ff-action-shadow);
   transition: transform 0.15s ease, filter 0.15s ease;
@@ -706,14 +706,14 @@ onBeforeUnmount(() => {
 :root[data-theme='dark'] .ff-ratio-grid .ff-action-chip.active {
   border-color: transparent;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
 }
 :root[data-theme='dark'] .ff-crop-reset {
   color: #d4d4d8;
 }
 :root[data-theme='dark'] .ff-crop-apply {
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
 }
 @media (max-width: 720px) {
   .ff-crop-body {

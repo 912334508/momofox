@@ -430,7 +430,7 @@ function onRootClick(ev: MouseEvent) {
   margin: 0;
   padding: 1px 0;
   border: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--nav-active-solid, #6366f1) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
   background: transparent;
   color: inherit;
   font: inherit;

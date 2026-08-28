@@ -821,13 +821,13 @@ onBeforeUnmount(() => {
   max-height: min(90vh, 720px);
   overflow: auto;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 22%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, #e4e4e7);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.2);
 }
 :root[data-theme='dark'] .ff-reshoot-dialog {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #818cf8) 36%, #4b5568);
+  border-color: color-mix(in srgb, var(--primary-border) 36%, #4b5568);
   background: rgba(30, 35, 48, 0.98);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
@@ -985,7 +985,7 @@ onBeforeUnmount(() => {
 .ff-reshoot-range-len {
   font-size: 12px;
   font-weight: 700;
-  color: var(--nav-active-solid, #7c3aed);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 .ff-reshoot-range-hint {
@@ -1088,7 +1088,7 @@ onBeforeUnmount(() => {
   bottom: -4px;
   width: 2px;
   margin-left: -1px;
-  background: var(--nav-active-solid, #8b5cf6);
+  background: var(--primary);
   z-index: 5;
   cursor: ew-resize;
   border-radius: 2px;
@@ -1104,7 +1104,7 @@ onBeforeUnmount(() => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--nav-active-solid, #8b5cf6);
+  background: var(--primary);
   box-shadow: 0 0 0 2px #fff;
 }
 
@@ -1165,8 +1165,8 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 .ff-reshoot-ico:hover {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 40%, #e4e4e7);
-  background: color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 8%, #fff);
+  border-color: color-mix(in srgb, var(--primary) 40%, #e4e4e7);
+  background: color-mix(in srgb, var(--primary) 8%, #fff);
 }
 :root[data-theme='dark'] .ff-reshoot-ico {
   border-color: #3f4654;
@@ -1210,8 +1210,8 @@ onBeforeUnmount(() => {
 }
 .ff-reshoot-pill.open,
 .ff-reshoot-pill:hover {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 40%, #e4e4e7);
-  background: color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 8%, #fff);
+  border-color: color-mix(in srgb, var(--primary) 40%, #e4e4e7);
+  background: color-mix(in srgb, var(--primary) 8%, #fff);
 }
 :root[data-theme='dark'] .ff-reshoot-pill {
   border-color: #3f4654;
@@ -1276,8 +1276,8 @@ onBeforeUnmount(() => {
 }
 .ff-reshoot-drop button:hover,
 .ff-reshoot-drop button.active {
-  background: color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 12%, transparent);
-  color: var(--nav-active-solid, #7c3aed);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
 }
 .ff-reshoot-send {
   width: 36px;
@@ -1285,7 +1285,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   display: grid;
   place-items: center;
   cursor: pointer;

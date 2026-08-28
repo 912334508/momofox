@@ -13,7 +13,6 @@ defineProps<{
 
 const emit = defineEmits<{
   switch: [id: StudioPanelId]
-  back: []
   toggleTheme: [x: number, y: number]
 }>()
 
@@ -42,9 +41,6 @@ function onThemeClick(e: MouseEvent) {
     </aside>
 
     <aside class="sidebar sidebar-sub">
-      <div class="nav-item nav-theme" :title="t('common.backHome')" @click="emit('back')">
-        <NavIcon name="back" />
-      </div>
       <div class="nav-item nav-theme" @click="onThemeClick">
         <NavIcon :name="themeIconKey" />
       </div>

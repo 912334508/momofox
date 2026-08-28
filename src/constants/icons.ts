@@ -43,6 +43,8 @@ export const ICONS: Record<string, string> = {
   music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
   file: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`,
   timeline: `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="18" cy="12" r="2"/><circle cx="20" cy="18" r="2"/></svg>`,
+  /** 画布节点连线占位 */
+  canvasWire: `<svg viewBox="0 0 64 40" fill="none"><rect x="4" y="4" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.5"/><rect x="40" y="3" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.5"/><rect x="22" y="22" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 14v3.5a5.5 5.5 0 0 0 5.5 5.5H24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M48 13v4.5a6.5 6.5 0 0 1-6.5 6.5H31" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="9" r="1.25" fill="currentColor"/><circle cx="48" cy="8" r="1.25" fill="currentColor"/><circle cx="31" cy="28" r="1.25" fill="currentColor"/></svg>`,
   export: `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`,
   /** 侧栏收起：带竖条的面板 + 向内箭头 */
   panelCollapse: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M14 9l-3 3 3 3"/></svg>`,
@@ -102,6 +104,9 @@ export const ICONS: Record<string, string> = {
   style: `<svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="3.5"/><circle cx="16" cy="10" r="3.5"/><circle cx="12" cy="15.5" r="3.5"/></svg>`,
   template: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg>`,
   chevronRight: `<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`,
+  chevronLeft: `<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>`,
   sendUp: `<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
   camera: `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
   /** 视频·抽帧 */

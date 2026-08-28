@@ -125,12 +125,12 @@ async function onCta() {
   }
   const episodeId = resolvedEpisodeId.value
   await router.push({
-    name: 'project-workspace',
+    name: 'storyboard-editor',
     params: { id: projectId },
     query: mergeOrigin(
       {
         ...(episodeId ? { episodeId } : {}),
-        stage: 'storyboard',
+        mode: 'agent',
       },
       props.navOrigin ?? 'studio',
     ),
@@ -239,7 +239,7 @@ async function onCta() {
 }
 .ff-tool-btn.active {
   background: var(--card);
-  color: var(--nav-active-solid, #6366f1);
+  color: var(--primary);
 }
 .ff-zoom-label {
   min-width: 52px;

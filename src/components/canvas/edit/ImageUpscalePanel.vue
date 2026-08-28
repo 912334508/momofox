@@ -76,13 +76,13 @@ const { t } = useI18n()
 .ff-upscale-dialog {
   width: min(380px, calc(100vw - 32px));
   padding: 22px 20px 16px;
-  border: 1px solid color-mix(in srgb, var(--nav-active-solid, #8b5cf6) 22%, #e4e4e7);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, #e4e4e7);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 22px 56px rgba(15, 23, 42, 0.2);
 }
 :root[data-theme='dark'] .ff-upscale-dialog {
-  border-color: color-mix(in srgb, var(--nav-active-solid, #818cf8) 36%, #4b5568);
+  border-color: color-mix(in srgb, var(--primary-border) 36%, #4b5568);
   background: rgba(30, 35, 48, 0.98);
   box-shadow: 0 22px 56px rgba(0, 0, 0, 0.45);
 }
@@ -146,7 +146,7 @@ const { t } = useI18n()
   border: none;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   gap: 8px;

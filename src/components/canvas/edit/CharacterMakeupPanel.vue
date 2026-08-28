@@ -465,7 +465,7 @@ onBeforeUnmount(() => {
   place-items: center;
 }
 :root[data-theme='dark'] .ff-makeup-check {
-  background: var(--nav-active-solid, #8b5cf6);
+  background: var(--primary);
 }
 .ff-makeup-foot {
   display: flex;
@@ -589,7 +589,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   gap: 8px;

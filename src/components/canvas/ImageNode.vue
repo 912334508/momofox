@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
     0 8px 24px rgba(15, 23, 42, 0.08);
 }
 :root[data-theme='dark'] .ff-image-node.selected {
-  border-color: #818cf8;
+  border-color: var(--primary-border);
   box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 .ff-image-label {
@@ -228,8 +228,8 @@ onBeforeUnmount(() => {
   margin-left: 2px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--nav-active-solid, #6366f1) 14%, transparent);
-  color: var(--nav-active-solid, #6366f1);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
   font-size: 10px;
   font-weight: 700;
 }

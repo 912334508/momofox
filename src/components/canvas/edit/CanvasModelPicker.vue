@@ -191,8 +191,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   line-height: 1;
   padding: 3px 6px;
   border-radius: 999px;
-  color: #7c3aed;
-  background: color-mix(in srgb, #8b5cf6 16%, transparent);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 .ff-model-pill :deep(.icon) {
   width: 16px;
@@ -264,8 +264,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   background: #f4f4f5;
 }
 .ff-model-item.active {
-  border-color: #8b5cf6;
-  background: color-mix(in srgb, #8b5cf6 12%, transparent);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .ff-model-ico {
   width: 36px;
@@ -328,7 +328,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: #8b5cf6;
+  background: var(--primary);
   transform: rotate(45deg);
   display: inline-block;
   flex-shrink: 0;
@@ -337,7 +337,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
-  color: #8b5cf6;
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -407,7 +407,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   transition: transform 0.15s ease;
 }
 .ff-model-think-input:checked + .ff-model-think-ui {
-  background: #8b5cf6;
+  background: var(--primary);
 }
 .ff-model-think-input:checked + .ff-model-think-ui::after {
   transform: translateX(14px);
@@ -426,6 +426,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
 }
 :root[data-theme='dark'] .ff-model-pill-think {
   color: #c4b5fd;
-  background: color-mix(in srgb, #8b5cf6 22%, transparent);
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 </style>

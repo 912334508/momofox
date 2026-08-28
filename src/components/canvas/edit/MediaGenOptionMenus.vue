@@ -379,7 +379,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   flex-shrink: 0;
 }
 .ff-char-style-search-btn.on {
-  border-color: #8b5cf6;
+  border-color: var(--primary);
   color: #a78bfa;
 }
 .ff-char-style-search-btn :deep(.icon) {
@@ -453,8 +453,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   pointer-events: none;
 }
 .ff-char-style-card.active {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 1px #8b5cf6;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 .ff-char-style-label {
   position: absolute;
@@ -513,8 +513,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   background: #f4f4f5;
 }
 .ff-char-res-btn.active {
-  border-color: #8b5cf6;
-  background: color-mix(in srgb, #8b5cf6 14%, transparent);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 .ff-char-ratio-grid {
   display: grid;
@@ -542,8 +542,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   background: #f4f4f5;
 }
 .ff-char-ratio-btn.active {
-  border-color: #8b5cf6;
-  background: color-mix(in srgb, #8b5cf6 14%, transparent);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 .ff-char-ratio-shape {
   width: 22px;
@@ -588,7 +588,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer, 
   right: 6px;
   font-size: 11px;
   font-style: normal;
-  color: #8b5cf6;
+  color: var(--primary);
   font-weight: 700;
 }
 .ff-char-opt-empty {

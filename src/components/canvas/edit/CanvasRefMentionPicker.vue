@@ -438,8 +438,8 @@ onBeforeUnmount(() => {
   background: #2a3140;
 }
 :root[data-theme='dark'] .ff-mention-cat.active {
-  background: #6366f1;
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-fg);
 }
 .ff-mention-media {
   display: flex;
@@ -467,7 +467,7 @@ onBeforeUnmount(() => {
   color: #a1a1aa;
 }
 :root[data-theme='dark'] .ff-mention-media-tab.active {
-  border-color: #6366f1;
+  border-color: var(--primary);
   background: rgba(99, 102, 241, 0.18);
   color: #c7d2fe;
 }

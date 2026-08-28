@@ -13,4 +13,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    host: true, // 监听 0.0.0.0，允许局域网通过 IP 访问
+    port: 5173,
+  },
 })

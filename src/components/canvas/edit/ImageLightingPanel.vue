@@ -1025,7 +1025,7 @@ function onMaskClick(ev: MouseEvent) {
   transition: background 0.15s ease;
 }
 .ff-switch.on {
-  background: #7c3aed;
+  background: var(--primary);
 }
 .ff-switch i {
   position: absolute;
@@ -1183,7 +1183,7 @@ function onMaskClick(ev: MouseEvent) {
 }
 .ff-view-tabs button.active {
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   box-shadow: 0 2px 8px var(--ff-action-shadow);
 }
 .ff-sphere {

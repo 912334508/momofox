@@ -981,7 +981,7 @@ onBeforeUnmount(() => {
   z-index: 1;
 }
 .ff-video-ref-at:hover {
-  background: #6366f1;
+  background: var(--primary);
 }
 .ff-video-ref-at :deep(.icon) {
   width: 11px;
@@ -1361,7 +1361,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
 }
 .ff-style-card.tone-cyber {
-  background: linear-gradient(145deg, #0f172a, #7c3aed 55%, #22d3ee);
+  background: linear-gradient(145deg, #0f172a, var(--primary) 55%, #22d3ee);
 }
 .ff-style-card.tone-desert {
   background: linear-gradient(145deg, #92400e, #f59e0b 50%, #fde68a);

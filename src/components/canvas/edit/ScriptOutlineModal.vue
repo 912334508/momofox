@@ -124,9 +124,9 @@ onBeforeUnmount(() => {
 }
 
 .ff-script-outline-close:hover {
-  color: #fff;
+  color: var(--primary-fg);
   border-color: transparent;
-  background: var(--nav-item-active, linear-gradient(90deg, #ec4899, #8b5cf6));
+  background: var(--primary);
   box-shadow: 0 4px 14px var(--nav-item-shadow, rgba(139, 92, 246, 0.35));
 }
 

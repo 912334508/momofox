@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 999px;
   background: var(--ff-action-bg);
-  color: #fff;
+  color: var(--primary-fg);
   display: inline-flex;
   align-items: center;
   gap: 8px;
