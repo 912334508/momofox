@@ -10506,6 +10506,19 @@ body.sp-resizing-row {
   white-space: nowrap;
 }
 
+.community-masonry {
+  column-count: 5;
+  column-gap: 16px;
+  padding-bottom: 8px;
+}
+
+.community-masonry .comm-card {
+  break-inside: avoid;
+  margin-bottom: 16px;
+  width: 100%;
+  display: block;
+}
+
 .community-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -10540,7 +10553,6 @@ body.sp-resizing-row {
 
 .comm-thumb {
   width: 100%;
-  aspect-ratio: 16 / 10;
   position: relative;
   overflow: hidden;
 }

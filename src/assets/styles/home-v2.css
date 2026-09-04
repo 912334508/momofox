@@ -2738,6 +2738,11 @@
   color: var(--home-text-sub);
 }
 
+.app--topnav .home-v2 .community-masonry {
+  column-count: 5;
+  column-gap: 16px;
+}
+
 .app--topnav .home-v2.community-panel button,
 .app--topnav .home-v2.chat-panel button,
 .app--topnav .home-v2.pricing-panel button {
@@ -2747,8 +2752,8 @@
 }
 
 @media (max-width: 1024px) {
-  .app--topnav .home-v2 .community-row {
-    grid-template-columns: repeat(3, 1fr);
+  .app--topnav .home-v2 .community-masonry {
+    column-count: 3;
   }
 
   .app--topnav .home-v2 .pricing-grid {
@@ -2756,9 +2761,15 @@
   }
 }
 
+@media (max-width: 1280px) {
+  .app--topnav .home-v2 .community-masonry {
+    column-count: 4;
+  }
+}
+
 @media (max-width: 640px) {
-  .app--topnav .home-v2 .community-row {
-    grid-template-columns: repeat(2, 1fr);
+  .app--topnav .home-v2 .community-masonry {
+    column-count: 2;
   }
 
   .app--topnav .home-v2 .pricing-grid {

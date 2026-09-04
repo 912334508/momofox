@@ -49,6 +49,11 @@ const filteredList = computed(() => {
     })
 })
 
+function thumbAspect(index: number) {
+  const ratios = ['16 / 11', '4 / 5', '3 / 4', '16 / 10', '9 / 14']
+  return ratios[index % ratios.length]
+}
+
 function publish() {
   const title = prompt(t('community.publishPrompt'))
   if (!title?.trim()) return
@@ -108,36 +113,34 @@ function publish() {
       </div>
     </div>
 
-    <div class="community-row">
-      <template v-if="filteredList.length">
-        <article
-          v-for="item in filteredList"
-          :key="item.title + item.updatedAt"
-          class="comm-card"
-        >
-          <div class="comm-thumb">
-            <img :src="item.img" :alt="item.title" />
-            <span class="comm-type">
-              {{ item.type === 'video' ? t('community.typeVideo') : t('community.typeImage') }}
-            </span>
+    <div v-if="filteredList.length" class="community-masonry">
+      <article
+        v-for="(item, index) in filteredList"
+        :key="item.title + item.updatedAt"
+        class="comm-card"
+      >
+        <div class="comm-thumb" :style="{ aspectRatio: thumbAspect(index) }">
+          <img :src="item.img" :alt="item.title" />
+          <span class="comm-type">
+            {{ item.type === 'video' ? t('community.typeVideo') : t('community.typeImage') }}
+          </span>
+        </div>
+        <div class="body">
+          <h4>{{ item.title }}</h4>
+          <div class="comm-meta">
+            <span>{{ t('community.updated', { date: formatDate(item.updatedAt) }) }}</span>
+            <span>♥ {{ formatLikes(item.likes) }}</span>
           </div>
-          <div class="body">
-            <h4>{{ item.title }}</h4>
-            <div class="comm-meta">
-              <span>{{ t('community.updated', { date: formatDate(item.updatedAt) }) }}</span>
-              <span>♥ {{ formatLikes(item.likes) }}</span>
-            </div>
-            <div class="user">
-              <img class="avatar" :src="item.avatar" alt="" />
-              {{ item.user }}
-            </div>
-            <div class="comm-tags">
-              <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
-            </div>
+          <div class="user">
+            <img class="avatar" :src="item.avatar" alt="" />
+            {{ item.user }}
           </div>
-        </article>
-      </template>
-      <div v-else class="community-empty">{{ t('community.empty') }}</div>
+          <div class="comm-tags">
+            <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+          </div>
+        </div>
+      </article>
     </div>
+    <div v-else class="community-empty">{{ t('community.empty') }}</div>
   </div>
 </template>
