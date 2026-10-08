@@ -1,35 +1,196 @@
 {
+  "bannerImage": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80",
+  "cycles": ["yearly", "quarterly", "monthly"],
+  "defaultCycle": "monthly",
   "plans": [
     {
-      "id": "trial",
-      "name": "体验版",
-      "price": 55,
-      "features": ["每月 500 生成积分", "720p 视频导出", "最多 3 个活跃项目", "基础 Agent 三阶段流程", "社区模板库访问"],
-      "buttonText": "选择方案"
+      "id": "standard",
+      "nameKey": "standard",
+      "concurrentTasks": 8,
+      "storageGb": 60,
+      "limitedOfferKeys": ["wan3", "happyHorse"],
+      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
+      "cycles": {
+        "monthly": {
+          "price": 66,
+          "pointsPerMonth": 1500,
+          "pointUnitPrice": 0.044,
+          "estimateImages": 6000,
+          "estimateVideos": 187
+        },
+        "quarterly": {
+          "price": 179,
+          "discountOff": 76,
+          "pointsPerMonth": 1500,
+          "pointUnitPrice": 0.04,
+          "estimateImages": 6000,
+          "estimateVideos": 187
+        },
+        "yearly": {
+          "price": 569,
+          "originalPrice": 729,
+          "monthlyPrice": 47,
+          "discountOff": 45,
+          "renewPrice": 599,
+          "pointsPerMonth": 1500,
+          "pointUnitPrice": 0.032,
+          "estimateImages": 6000,
+          "estimateVideos": 187
+        }
+      }
     },
     {
-      "id": "creator",
-      "name": "创作者",
-      "price": 299,
-      "features": ["每月 3,000 生成积分", "1080p 高清导出", "完整 Agent + 导演建议", "分镜回溯与单镜重生成", "无水印导出"],
-      "buttonText": "选择方案"
+      "id": "advanced",
+      "nameKey": "advanced",
+      "concurrentTasks": 16,
+      "storageGb": 120,
+      "limitedOfferKeys": ["wan3", "happyHorse"],
+      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
+      "cycles": {
+        "monthly": {
+          "price": 199,
+          "pointsPerMonth": 4600,
+          "pointUnitPrice": 0.043,
+          "estimateImages": 18400,
+          "estimateVideos": 575
+        },
+        "quarterly": {
+          "price": 499,
+          "discountOff": 76,
+          "pointsPerMonth": 4600,
+          "pointUnitPrice": 0.036,
+          "estimateImages": 18400,
+          "estimateVideos": 575
+        },
+        "yearly": {
+          "price": 1499,
+          "originalPrice": 2189,
+          "monthlyPrice": 125,
+          "discountOff": 45,
+          "renewPrice": 1599,
+          "pointsPerMonth": 4600,
+          "pointUnitPrice": 0.027,
+          "estimateImages": 18400,
+          "estimateVideos": 575
+        }
+      }
     },
     {
       "id": "pro",
-      "name": "专业版",
-      "price": 599,
-      "featured": true,
-      "badge": "最受欢迎",
-      "features": ["每月 8,000 生成积分", "4K 超清导出", "Engine 2.0 优先体验", "角色一致性锁定", "优先渲染队列", "商业使用授权"],
-      "buttonText": "立即订阅"
+      "nameKey": "pro",
+      "concurrentTasks": 32,
+      "storageGb": 240,
+      "limitedOfferKeys": ["wan3", "happyHorse"],
+      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
+      "cycles": {
+        "monthly": {
+          "price": 649,
+          "pointsPerMonth": 11700,
+          "pointUnitPrice": 0.055,
+          "estimateImages": 46800,
+          "estimateVideos": 1462
+        },
+        "quarterly": {
+          "price": 1599,
+          "discountOff": 76,
+          "pointsPerMonth": 11700,
+          "pointUnitPrice": 0.046,
+          "estimateImages": 46800,
+          "estimateVideos": 1462
+        },
+        "yearly": {
+          "price": 3999,
+          "originalPrice": 7139,
+          "monthlyPrice": 333,
+          "discountOff": 45,
+          "renewPrice": 4299,
+          "pointsPerMonth": 11700,
+          "pointUnitPrice": 0.028,
+          "estimateImages": 46800,
+          "estimateVideos": 1462
+        }
+      }
     },
     {
-      "id": "studio",
-      "name": "工作室",
-      "price": 899,
-      "features": ["每月 20,000 生成积分", "4K + 高码率母带导出", "5 个协作席位", "API 接入与批量任务", "1 对 1 技术顾问"],
-      "buttonText": "选择方案"
+      "id": "deluxe",
+      "nameKey": "deluxe",
+      "featured": true,
+      "accent": "blue",
+      "promoKey": "seedance",
+      "concurrentTasks": 64,
+      "storageGb": 400,
+      "limitedOfferKeys": ["wan3", "happyHorse"],
+      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
+      "cycles": {
+        "monthly": {
+          "price": 1199,
+          "pointsPerMonth": 32800,
+          "pointUnitPrice": 0.037,
+          "estimateImages": 131200,
+          "estimateVideos": 4100
+        },
+        "quarterly": {
+          "price": 2699,
+          "discountOff": 77,
+          "pointsPerMonth": 32800,
+          "pointUnitPrice": 0.027,
+          "estimateImages": 131200,
+          "estimateVideos": 4100
+        },
+        "yearly": {
+          "price": 6999,
+          "originalPrice": 14999,
+          "monthlyPrice": 583.25,
+          "discountOff": 47,
+          "renewPrice": 7399,
+          "pointsPerMonth": 32800,
+          "pointUnitPrice": 0.018,
+          "estimateImages": 131200,
+          "estimateVideos": 4100
+        }
+      }
+    },
+    {
+      "id": "ultimate",
+      "nameKey": "ultimate",
+      "accent": "orange",
+      "concurrentTasks": "unlimited",
+      "storageGb": 600,
+      "limitedOfferKeys": ["wan3", "happyHorse"],
+      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
+      "cycles": {
+        "monthly": {
+          "price": 2299,
+          "pointsPerMonth": 50500,
+          "pointUnitPrice": 0.046,
+          "estimateImages": 202000,
+          "estimateVideos": 6312
+        },
+        "quarterly": {
+          "price": 4999,
+          "discountOff": 76,
+          "pointsPerMonth": 50500,
+          "pointUnitPrice": 0.033,
+          "estimateImages": 202000,
+          "estimateVideos": 6312
+        },
+        "yearly": {
+          "price": 11999,
+          "originalPrice": 25289,
+          "monthlyPrice": 999.9,
+          "discountOff": 45,
+          "renewPrice": 12999,
+          "pointsPerMonth": 50500,
+          "pointUnitPrice": 0.02,
+          "estimateImages": 202000,
+          "estimateVideos": 6312
+        }
+      }
     }
-  ],
-  "disclaimer": "* 模拟定价数据，积分按视频时长与分辨率消耗，具体规则以产品上线后为准。"
+  ]
 }

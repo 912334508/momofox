@@ -164,6 +164,98 @@
   "chat": {
     "qrAlt": "微信群二维码"
   },
+  "pricing": {
+    "banner": {
+      "kicker": "Seedance 2.0 720P",
+      "title": "年会员限时 4.5 折，创作加速开跑",
+      "sub": "连续包年更划算，积分与并发权益同步升级"
+    },
+    "cycle": {
+      "label": "订阅周期",
+      "yearly": "连续包年",
+      "quarterly": "连续包季",
+      "monthly": "连续包月",
+      "discount": "{n}折",
+      "discountFlash": "限时{n}折",
+      "unit": {
+        "yearly": "年",
+        "quarterly": "季",
+        "monthly": "月"
+      }
+    },
+    "plans": {
+      "standard": "标准版",
+      "advanced": "进阶版",
+      "pro": "高级版",
+      "deluxe": "豪华版",
+      "ultimate": "至尊版"
+    },
+    "promo": {
+      "seedance": "Seedance 2.0 720P 低至 0.48元/秒"
+    },
+    "subscribe": "立即开通",
+    "pointsUnit": "积分/月",
+    "estimate": "最多生成约 {images} 张图片 | {videos} 个视频",
+    "renewHint": "次年续费 ¥{price}/{unit} 可随时取消",
+    "monthlyHint": "{monthly}元/月 1积分={unit}元",
+    "limitedTitle": "限时活动",
+    "exclusiveTitle": "独家功能",
+    "limitedOffers": {
+      "wan3": "Wan 3 系列限时8折",
+      "happyHorse": "Happy Horse 1.1 限时4折"
+    },
+    "features": {
+      "concurrent": "{n}个并发任务",
+      "concurrentUnlimited": "无限并发任务",
+      "storage": "{n}GB 云存储空间",
+      "watermark": "去除品牌水印 商用无忧",
+      "boost": "会员专享无限次加速",
+      "dailyPoints": "登录每日赠送20积分",
+      "training": "训练专属权益"
+    },
+    "exclusive": {
+      "videoAgent": "全能视频Agent",
+      "director3d": "3D导演台",
+      "scriptPlan": "脚本策划",
+      "storyboard": "智能分镜 (Kling3.0/O3)",
+      "gridGen": "9/4/25 宫格生成",
+      "gridCut": "宫格切分",
+      "lensFocus": "镜头聚焦",
+      "subjectLib": "多模态主体库",
+      "videoEdit": "视频剪辑",
+      "panorama": "720度全景"
+    },
+    "disclaimer": "* 模拟定价数据，积分按视频时长与分辨率消耗，具体规则以产品上线后为准。",
+    "pay": {
+      "subscribeTitle": "订阅 {plan}",
+      "perCycle": {
+        "yearly": "每年",
+        "quarterly": "每季",
+        "monthly": "每个月"
+      },
+      "billed": {
+        "yearly": "按年收费",
+        "quarterly": "按季收费",
+        "monthly": "按月收费"
+      },
+      "pointsLine": "含 {n} 积分/月",
+      "subtotal": "小计",
+      "addPromo": "添加促销码",
+      "promoPlaceholder": "输入促销码",
+      "dueToday": "今日应付合计",
+      "applePay": "Pay",
+      "or": "或",
+      "contact": "联系信息",
+      "email": "邮箱",
+      "method": "支付方式",
+      "alipay": "支付宝",
+      "card": "银行卡",
+      "saveInfo": "保存我的信息，以便更快结账",
+      "saveInfoHint": "将安全地保存支付信息，便于下次使用",
+      "subscribeBtn": "订阅",
+      "legal": "点击订阅即表示你同意按所选周期自动续费，可随时取消。费用将从你选择的支付方式中扣除。"
+    }
+  },
   "canvas": {
     "untitled": "未命名",
     "savedLocal": "已保存到本地",
@@ -270,7 +362,8 @@
       "scene": "场景",
       "director3d": "3D导演台",
       "assetGroup": "资产组",
-      "assetCategory": "资产分类"
+      "assetCategory": "资产分类",
+      "storyboard": "分镜"
     },
     "kindDesc": {
       "text": "脚本、广告词、品牌文案",
@@ -283,7 +376,8 @@
       "scene": "场景氛围与空间",
       "director3d": "多视角导演控制台",
       "assetGroup": "角色、场景、道具与自定义资产",
-      "assetCategory": "后台数据驱动的资产分类"
+      "assetCategory": "后台数据驱动的资产分类",
+      "storyboard": "按场次和镜头拆开的分镜表"
     },
     "sourceAction": {
       "extractFrame": "抽帧",
@@ -301,6 +395,40 @@
       "storyboard": "分镜",
       "comingSoon": "暂未开放",
       "addAsset": "新增资产"
+    },
+    "storyboard": {
+      "summary": "{name}共{scenes}场戏 {shots}个镜头",
+      "scene": "场次",
+      "shot": "镜头",
+      "sceneNote": "场次说明",
+      "camera": "运镜",
+      "durationLabel": "时长",
+      "shotInline": "镜头：{label}，运镜：{camera}，时长：{duration}",
+      "picture": "画面",
+      "assets": "关联资产",
+      "seconds": "{n}秒",
+      "addScene": "添加场次",
+      "addShot": "添加镜头",
+      "newScene": "未命名场次 {n}",
+      "editTitle": "编辑标题",
+      "deleteScene": "删除场次",
+      "deleteShot": "删除镜头",
+      "empty": "还没有场次，先添加一场戏",
+      "generating": "正在生成分镜…",
+      "generateFailed": "分镜生成失败",
+      "genVideo": "按此生成视频",
+      "hasVideo": "已有视频",
+      "videoTargetScene": "已选中这场戏，之后可按场次生成视频",
+      "videoTargetShot": "已选中这个镜头，之后可按镜头生成视频",
+      "fallbackTitle": "本集",
+      "emptyField": "点击填写",
+      "sceneTitlePh": "未命名场次",
+      "narration": "旁白",
+      "stepShots": "剧本",
+      "stepAssets": "资产",
+      "stepPrompts": "分镜",
+      "openList": "打开分镜",
+      "videoMenuTitle": "分镜生视频"
     },
     "scriptConsole": {
       "placeholderScreenplay": "已有剧本直接导入",

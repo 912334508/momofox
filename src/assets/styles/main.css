@@ -10713,6 +10713,7 @@ body.sp-resizing-row {
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%);
   opacity: 0;
   transition: opacity 0.3s;
+  pointer-events: none;
 }
 
 .price-card:hover::before {

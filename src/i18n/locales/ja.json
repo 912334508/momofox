@@ -164,6 +164,98 @@
   "chat": {
     "qrAlt": "WeChatグループQRコード"
   },
+  "pricing": {
+    "banner": {
+      "kicker": "Seedance 2.0 720P",
+      "title": "年額会員が期間限定 4.5 割引",
+      "sub": "年額自動更新がお得。ポイントと同時実行もアップ"
+    },
+    "cycle": {
+      "label": "課金サイクル",
+      "yearly": "年額自動更新",
+      "quarterly": "四半期自動更新",
+      "monthly": "月額自動更新",
+      "discount": "{n}割引相当",
+      "discountFlash": "期間限定{n}割引",
+      "unit": {
+        "yearly": "年",
+        "quarterly": "四半期",
+        "monthly": "月"
+      }
+    },
+    "plans": {
+      "standard": "スタンダード",
+      "advanced": "アドバンス",
+      "pro": "プロ",
+      "deluxe": "デラックス",
+      "ultimate": "アルティメット"
+    },
+    "promo": {
+      "seedance": "Seedance 2.0 720P 最安 0.48元/秒"
+    },
+    "subscribe": "今すぐ登録",
+    "pointsUnit": "ポイント/月",
+    "estimate": "最大約 {images} 枚の画像 | {videos} 本の動画",
+    "renewHint": "次回更新 ¥{price}/{unit} ・いつでも解約可",
+    "monthlyHint": "{monthly}元/月 ・1ポイント={unit}元",
+    "limitedTitle": "期間限定",
+    "exclusiveTitle": "限定機能",
+    "limitedOffers": {
+      "wan3": "Wan 3 シリーズ期間限定8割引",
+      "happyHorse": "Happy Horse 1.1 期間限定4割引"
+    },
+    "features": {
+      "concurrent": "同時タスク {n} 件",
+      "concurrentUnlimited": "同時タスク無制限",
+      "storage": "クラウド保存 {n}GB",
+      "watermark": "ブランド透かし除去・商用利用可",
+      "boost": "会員限定ブースト無制限",
+      "dailyPoints": "ログインで毎日20ポイント",
+      "training": "トレーニング特典"
+    },
+    "exclusive": {
+      "videoAgent": "全能ビデオ Agent",
+      "director3d": "3D ディレクター台",
+      "scriptPlan": "脚本プランニング",
+      "storyboard": "スマート絵コンテ (Kling3.0/O3)",
+      "gridGen": "9/4/25 グリッド生成",
+      "gridCut": "グリッド分割",
+      "lensFocus": "レンズフォーカス",
+      "subjectLib": "マルチモーダル主体ライブラリ",
+      "videoEdit": "動画編集",
+      "panorama": "720度パノラマ"
+    },
+    "disclaimer": "* 模擬価格です。ポイント消費は尺と解像度により異なり、正式ルールはリリース時に確定します。",
+    "pay": {
+      "subscribeTitle": "{plan} を購読",
+      "perCycle": {
+        "yearly": "毎年",
+        "quarterly": "毎四半期",
+        "monthly": "毎月"
+      },
+      "billed": {
+        "yearly": "年額課金",
+        "quarterly": "四半期課金",
+        "monthly": "月額課金"
+      },
+      "pointsLine": "{n} ポイント/月 を含む",
+      "subtotal": "小計",
+      "addPromo": "プロモコードを追加",
+      "promoPlaceholder": "プロモコードを入力",
+      "dueToday": "本日のお支払い合計",
+      "applePay": "Pay",
+      "or": "または",
+      "contact": "連絡先情報",
+      "email": "メール",
+      "method": "お支払い方法",
+      "alipay": "Alipay",
+      "card": "カード",
+      "saveInfo": "次回の決済を速くするため情報を保存",
+      "saveInfoHint": "支払い情報は安全に保存されます",
+      "subscribeBtn": "購読する",
+      "legal": "購読をクリックすると、解約するまで定期課金に同意したものとみなされます。選択した支払い方法から請求されます。"
+    }
+  },
   "canvas": {
     "untitled": "名称未設定",
     "savedLocal": "ローカルに保存済み",
@@ -270,7 +362,8 @@
       "scene": "シーン",
       "director3d": "3D監督台",
       "assetGroup": "アセットグループ",
-      "assetCategory": "アセット分類"
+      "assetCategory": "アセット分類",
+      "storyboard": "絵コンテ"
     },
     "kindDesc": {
       "text": "脚本・広告・ブランド文案",
@@ -283,7 +376,8 @@
       "scene": "場面の雰囲気と空間",
       "director3d": "多視点の監督コンソール",
       "assetGroup": "キャラ・シーン・小道具とカスタム資産",
-      "assetCategory": "バックエンド駆動のアセット分類"
+      "assetCategory": "バックエンド駆動のアセット分類",
+      "storyboard": "場とカットに分けた絵コンテ"
     },
     "sourceAction": {
       "extractFrame": "フレーム抽出",
@@ -301,6 +395,40 @@
       "storyboard": "絵コンテ",
       "comingSoon": "近日公開",
       "addAsset": "アセット追加"
+    },
+    "storyboard": {
+      "summary": "{name}は{scenes}場・{shots}カット",
+      "scene": "場",
+      "shot": "カット",
+      "sceneNote": "場の説明",
+      "camera": "カメラ",
+      "durationLabel": "尺",
+      "shotInline": "カット：{label}、カメラ：{camera}、尺：{duration}",
+      "picture": "画面",
+      "assets": "関連素材",
+      "seconds": "{n}秒",
+      "addScene": "場を追加",
+      "addShot": "カットを追加",
+      "newScene": "名称未設定の場 {n}",
+      "editTitle": "タイトルを編集",
+      "deleteScene": "場を削除",
+      "deleteShot": "カットを削除",
+      "empty": "まだ場がありません。最初の場を追加してください",
+      "generating": "絵コンテを生成しています…",
+      "generateFailed": "絵コンテの生成に失敗しました",
+      "genVideo": "ここから動画を生成",
+      "hasVideo": "動画あり",
+      "videoTargetScene": "この場を選択しました。後で場ごとに動画を生成できます",
+      "videoTargetShot": "このカットを選択しました。後でカットごとに動画を生成できます",
+      "fallbackTitle": "この話",
+      "emptyField": "クリックして入力",
+      "sceneTitlePh": "名称未設定の場",
+      "narration": "ナレーション",
+      "stepShots": "脚本",
+      "stepAssets": "素材",
+      "stepPrompts": "絵コンテ",
+      "openList": "絵コンテを開く",
+      "videoMenuTitle": "絵コンテから動画"
     },
     "scriptConsole": {
       "placeholderScreenplay": "既存の脚本を直接読み込む",

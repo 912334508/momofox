@@ -164,6 +164,98 @@
   "chat": {
     "qrAlt": "WeChat समूह QR कोड"
   },
+  "pricing": {
+    "banner": {
+      "kicker": "Seedance 2.0 720P",
+      "title": "वार्षिक सदस्यता सीमित 4.5 छूट",
+      "sub": "वार्षिक ऑटो-रिन्यू अधिक किफ़ायती; पॉइंट्स और समवर्ती कार्य अपग्रेड"
+    },
+    "cycle": {
+      "label": "बिलिंग चक्र",
+      "yearly": "वार्षिक ऑटो-रिन्यू",
+      "quarterly": "त्रैमासिक ऑटो-रिन्यू",
+      "monthly": "मासिक ऑटो-रिन्यू",
+      "discount": "{n}% मूल्य",
+      "discountFlash": "सीमित {n}%",
+      "unit": {
+        "yearly": "वर्ष",
+        "quarterly": "तिमाही",
+        "monthly": "माह"
+      }
+    },
+    "plans": {
+      "standard": "स्टैंडर्ड",
+      "advanced": "एडवांस्ड",
+      "pro": "प्रो",
+      "deluxe": "डीलक्स",
+      "ultimate": "अल्टीमेट"
+    },
+    "promo": {
+      "seedance": "Seedance 2.0 720P मात्र ¥0.48/सेकंड से"
+    },
+    "subscribe": "अभी सदस्यता लें",
+    "pointsUnit": "पॉइंट/माह",
+    "estimate": "लगभग {images} चित्र | {videos} वीडियो तक",
+    "renewHint": "अगला नवीकरण ¥{price}/{unit} · कभी भी रद्द करें",
+    "monthlyHint": "¥{monthly}/माह · 1 पॉइंट = ¥{unit}",
+    "limitedTitle": "सीमित ऑफ़र",
+    "exclusiveTitle": "विशेष सुविधाएँ",
+    "limitedOffers": {
+      "wan3": "Wan 3 श्रृंखला सीमित 20% छूट",
+      "happyHorse": "Happy Horse 1.1 सीमित 60% छूट"
+    },
+    "features": {
+      "concurrent": "{n} समवर्ती कार्य",
+      "concurrentUnlimited": "असीमित समवर्ती कार्य",
+      "storage": "{n}GB क्लाउड स्टोरेज",
+      "watermark": "ब्रांड वॉटरमार्क हटाएँ · व्यावसायिक उपयोग",
+      "boost": "सदस्य बूस्ट असीमित",
+      "dailyPoints": "लॉगिन पर प्रतिदिन 20 पॉइंट",
+      "training": "विशेष प्रशिक्षण लाभ"
+    },
+    "exclusive": {
+      "videoAgent": "ऑल-इन-वन वीडियो Agent",
+      "director3d": "3D डायरेक्टर डेस्क",
+      "scriptPlan": "स्क्रिप्ट प्लानिंग",
+      "storyboard": "स्मार्ट स्टोरीबोर्ड (Kling3.0/O3)",
+      "gridGen": "9/4/25 ग्रिड जेनरेशन",
+      "gridCut": "ग्रिड स्प्लिट",
+      "lensFocus": "लेंस फ़ोकस",
+      "subjectLib": "मल्टीमोडल सब्जेक्ट लाइब्रेरी",
+      "videoEdit": "वीडियो संपादन",
+      "panorama": "720° पैनोरमा"
+    },
+    "disclaimer": "* नकली मूल्य। पॉइंट खपत अवधि और रिज़ॉल्यूशन पर निर्भर; अंतिम नियम लॉन्च पर तय होंगे।",
+    "pay": {
+      "subscribeTitle": "{plan} सदस्यता",
+      "perCycle": {
+        "yearly": "प्रति वर्ष",
+        "quarterly": "प्रति तिमाही",
+        "monthly": "प्रति माह"
+      },
+      "billed": {
+        "yearly": "वार्षिक बिलिंग",
+        "quarterly": "त्रैमासिक बिलिंग",
+        "monthly": "मासिक बिलिंग"
+      },
+      "pointsLine": "{n} पॉइंट/माह शामिल",
+      "subtotal": "उप-योग",
+      "addPromo": "प्रमो कोड जोड़ें",
+      "promoPlaceholder": "प्रमो कोड दर्ज करें",
+      "dueToday": "आज देय कुल",
+      "applePay": "Pay",
+      "or": "या",
+      "contact": "संपर्क जानकारी",
+      "email": "ईमेल",
+      "method": "भुगतान विधि",
+      "alipay": "Alipay",
+      "card": "कार्ड",
+      "saveInfo": "तेज़ चेकआउट के लिए मेरी जानकारी सहेजें",
+      "saveInfoHint": "भुगतान विवरण सुरक्षित रूप से सहेजे जाते हैं",
+      "subscribeBtn": "सदस्यता लें",
+      "legal": "सदस्यता पर क्लिक करने से रद्द करने तक आवर्ती शुल्क अधिकृत होते हैं। शुल्क चुनी गई भुगतान विधि से काटे जाएँगे।"
+    }
+  },
   "canvas": {
     "untitled": "बिना नाम",
     "savedLocal": "लोकल में सहेजा गया",
@@ -270,7 +362,8 @@
       "scene": "दृश्य",
       "director3d": "3D डायरेक्टर",
       "assetGroup": "एसेट समूह",
-      "assetCategory": "एसेट श्रेणी"
+      "assetCategory": "एसेट श्रेणी",
+      "storyboard": "स्टोरीबोर्ड"
     },
     "kindDesc": {
       "text": "स्क्रिप्ट, विज्ञापन, ब्रांड कॉपी",
@@ -283,7 +376,8 @@
       "scene": "दृश्य मूड और स्थान",
       "director3d": "मल्टी-एंगल डायरेक्टर कंसोल",
       "assetGroup": "पात्र, दृश्य, प्रॉप और कस्टम एसेट",
-      "assetCategory": "बैकएंड डेटा आधारित एसेट श्रेणी"
+      "assetCategory": "बैकएंड डेटा आधारित एसेट श्रेणी",
+      "storyboard": "दृश्य और शॉट में बँटा स्टोरीबोर्ड"
     },
     "sourceAction": {
       "extractFrame": "फ्रेम निकालें",
@@ -301,6 +395,40 @@
       "storyboard": "स्टोरीबोर्ड",
       "comingSoon": "जल्द आ रहा है",
       "addAsset": "एसेट जोड़ें"
+    },
+    "storyboard": {
+      "summary": "{name}: {scenes} दृश्य, {shots} शॉट",
+      "scene": "दृश्य",
+      "shot": "शॉट",
+      "sceneNote": "दृश्य विवरण",
+      "camera": "कैमरा",
+      "durationLabel": "अवधि",
+      "shotInline": "शॉट: {label}, कैमरा: {camera}, अवधि: {duration}",
+      "picture": "चित्र",
+      "assets": "संबंधित एसेट",
+      "seconds": "{n}से",
+      "addScene": "दृश्य जोड़ें",
+      "addShot": "शॉट जोड़ें",
+      "newScene": "बिना शीर्षक दृश्य {n}",
+      "editTitle": "शीर्षक संपादित करें",
+      "deleteScene": "दृश्य हटाएँ",
+      "deleteShot": "शॉट हटाएँ",
+      "empty": "अभी कोई दृश्य नहीं है। पहला दृश्य जोड़ें",
+      "generating": "स्टोरीबोर्ड बन रहा है…",
+      "generateFailed": "स्टोरीबोर्ड नहीं बन सका",
+      "genVideo": "इससे वीडियो बनाएँ",
+      "hasVideo": "वीडियो तैयार",
+      "videoTargetScene": "यह दृश्य चुना गया है, बाद में दृश्य के अनुसार वीडियो बन सकता है",
+      "videoTargetShot": "यह शॉट चुना गया है, बाद में शॉट के अनुसार वीडियो बन सकता है",
+      "fallbackTitle": "यह एपिसोड",
+      "emptyField": "लिखने के लिए क्लिक करें",
+      "sceneTitlePh": "बिना शीर्षक दृश्य",
+      "narration": "वॉइसओवर",
+      "stepShots": "पटकथा",
+      "stepAssets": "एसेट",
+      "stepPrompts": "स्टोरीबोर्ड",
+      "openList": "स्टोरीबोर्ड खोलें",
+      "videoMenuTitle": "स्टोरीबोर्ड से वीडियो"
     },
     "scriptConsole": {
       "placeholderScreenplay": "मौजूदा पटकथा सीधे आयात करें",

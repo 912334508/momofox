@@ -164,6 +164,98 @@
   "chat": {
     "qrAlt": "WeChat group QR code"
   },
+  "pricing": {
+    "banner": {
+      "kicker": "Seedance 2.0 720P",
+      "title": "Annual plans at 45% off — create faster",
+      "sub": "Auto-renew yearly for better value, with more points and concurrency"
+    },
+    "cycle": {
+      "label": "Billing cycle",
+      "yearly": "Yearly",
+      "quarterly": "Quarterly",
+      "monthly": "Monthly",
+      "discount": "{n}% price",
+      "discountFlash": "Limited {n}%",
+      "unit": {
+        "yearly": "yr",
+        "quarterly": "qtr",
+        "monthly": "mo"
+      }
+    },
+    "plans": {
+      "standard": "Standard",
+      "advanced": "Advanced",
+      "pro": "Pro",
+      "deluxe": "Deluxe",
+      "ultimate": "Ultimate"
+    },
+    "promo": {
+      "seedance": "Seedance 2.0 720P from ¥0.48/sec"
+    },
+    "subscribe": "Subscribe now",
+    "pointsUnit": "points / month",
+    "estimate": "Up to ~{images} images | {videos} videos",
+    "renewHint": "Renews at ¥{price}/{unit} next term · Cancel anytime",
+    "monthlyHint": "¥{monthly}/mo · 1 point = ¥{unit}",
+    "limitedTitle": "Limited offers",
+    "exclusiveTitle": "Exclusive features",
+    "limitedOffers": {
+      "wan3": "Wan 3 series 20% off",
+      "happyHorse": "Happy Horse 1.1 60% off"
+    },
+    "features": {
+      "concurrent": "{n} concurrent tasks",
+      "concurrentUnlimited": "Unlimited concurrent tasks",
+      "storage": "{n}GB cloud storage",
+      "watermark": "Remove brand watermark · commercial use",
+      "boost": "Unlimited member boosts",
+      "dailyPoints": "20 bonus points daily on login",
+      "training": "Exclusive training benefits"
+    },
+    "exclusive": {
+      "videoAgent": "All-in-one Video Agent",
+      "director3d": "3D Director Desk",
+      "scriptPlan": "Script planning",
+      "storyboard": "Smart storyboard (Kling3.0/O3)",
+      "gridGen": "9/4/25 grid generation",
+      "gridCut": "Grid split",
+      "lensFocus": "Lens focus",
+      "subjectLib": "Multimodal subject library",
+      "videoEdit": "Video editing",
+      "panorama": "720° panorama"
+    },
+    "disclaimer": "* Mock pricing. Points scale with duration & resolution; final rules may change at launch.",
+    "pay": {
+      "subscribeTitle": "Subscribe {plan}",
+      "perCycle": {
+        "yearly": "per year",
+        "quarterly": "per quarter",
+        "monthly": "per month"
+      },
+      "billed": {
+        "yearly": "Billed yearly",
+        "quarterly": "Billed quarterly",
+        "monthly": "Billed monthly"
+      },
+      "pointsLine": "Includes {n} points / month",
+      "subtotal": "Subtotal",
+      "addPromo": "Add promotion code",
+      "promoPlaceholder": "Enter promo code",
+      "dueToday": "Total due today",
+      "applePay": "Pay",
+      "or": "or",
+      "contact": "Contact information",
+      "email": "Email",
+      "method": "Payment method",
+      "alipay": "Alipay",
+      "card": "Card",
+      "saveInfo": "Save my information for faster checkout",
+      "saveInfoHint": "Payment details are stored securely for next time",
+      "subscribeBtn": "Subscribe",
+      "legal": "By clicking Subscribe, you authorize recurring charges until canceled. Fees are billed to your selected payment method."
+    }
+  },
   "canvas": {
     "untitled": "Untitled",
     "savedLocal": "Saved locally",
@@ -270,7 +362,8 @@
       "scene": "Scene",
       "director3d": "3D Director",
       "assetGroup": "Asset group",
-      "assetCategory": "Asset category"
+      "assetCategory": "Asset category",
+      "storyboard": "Storyboard"
     },
     "kindDesc": {
       "text": "Scripts, ads, brand copy",
@@ -283,7 +376,8 @@
       "scene": "Scene mood and space",
       "director3d": "Multi-angle director console",
       "assetGroup": "Characters, scenes, props, and custom assets",
-      "assetCategory": "Backend-driven asset category"
+      "assetCategory": "Backend-driven asset category",
+      "storyboard": "Scene and shot breakdown"
     },
     "sourceAction": {
       "extractFrame": "Extract frame",
@@ -301,6 +395,40 @@
       "storyboard": "Storyboard",
       "comingSoon": "Coming soon",
       "addAsset": "Add asset"
+    },
+    "storyboard": {
+      "summary": "{name}: {scenes} scenes, {shots} shots",
+      "scene": "Scene",
+      "shot": "Shot",
+      "sceneNote": "Scene note",
+      "camera": "Camera",
+      "durationLabel": "Duration",
+      "shotInline": "Shot: {label}, Camera: {camera}, Duration: {duration}",
+      "picture": "Picture",
+      "assets": "Assets",
+      "seconds": "{n}s",
+      "addScene": "Add scene",
+      "addShot": "Add shot",
+      "newScene": "Untitled scene {n}",
+      "editTitle": "Edit title",
+      "deleteScene": "Delete scene",
+      "deleteShot": "Delete shot",
+      "empty": "No scenes yet. Add the first one.",
+      "generating": "Generating storyboard…",
+      "generateFailed": "Storyboard generation failed",
+      "genVideo": "Generate video from this",
+      "hasVideo": "Video ready",
+      "videoTargetScene": "This scene is selected for a later scene video",
+      "videoTargetShot": "This shot is selected for a later shot video",
+      "fallbackTitle": "This episode",
+      "emptyField": "Click to edit",
+      "sceneTitlePh": "Untitled scene",
+      "narration": "VO",
+      "stepShots": "Script",
+      "stepAssets": "Assets",
+      "stepPrompts": "Storyboard",
+      "openList": "Open storyboard",
+      "videoMenuTitle": "Storyboard to video"
     },
     "scriptConsole": {
       "placeholderScreenplay": "Import an existing screenplay",

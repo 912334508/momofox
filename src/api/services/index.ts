@@ -68,8 +68,10 @@ export const communityService = {
 
 /** 定价方案服务 */
 export interface PricingResponse {
+  bannerImage: string
+  cycles: Array<'yearly' | 'quarterly' | 'monthly'>
+  defaultCycle: 'yearly' | 'quarterly' | 'monthly'
   plans: PricingPlan[]
-  disclaimer: string
 }
 
 export const pricingService = {

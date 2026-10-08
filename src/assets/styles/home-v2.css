@@ -2756,7 +2756,8 @@
     column-count: 3;
   }
 
-  .app--topnav .home-v2 .pricing-grid {
+  .app--topnav .home-v2 .pricing-grid,
+  .app--topnav .home-v2 .pricing-grid-v2 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -2772,7 +2773,8 @@
     column-count: 2;
   }
 
-  .app--topnav .home-v2 .pricing-grid {
+  .app--topnav .home-v2 .pricing-grid,
+  .app--topnav .home-v2 .pricing-grid-v2 {
     grid-template-columns: 1fr;
   }
 

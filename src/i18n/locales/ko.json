@@ -164,6 +164,98 @@
   "chat": {
     "qrAlt": "WeChat 그룹 QR 코드"
   },
+  "pricing": {
+    "banner": {
+      "kicker": "Seedance 2.0 720P",
+      "title": "연간 멤버십 한정 4.5할인",
+      "sub": "연간 자동결제가 더 유리하며, 포인트와 동시 작업이 함께 업그레이드됩니다"
+    },
+    "cycle": {
+      "label": "결제 주기",
+      "yearly": "연간 자동결제",
+      "quarterly": "분기 자동결제",
+      "monthly": "월간 자동결제",
+      "discount": "{n}%가",
+      "discountFlash": "한정 {n}%가",
+      "unit": {
+        "yearly": "년",
+        "quarterly": "분기",
+        "monthly": "월"
+      }
+    },
+    "plans": {
+      "standard": "스탠다드",
+      "advanced": "어드밴스드",
+      "pro": "프로",
+      "deluxe": "디럭스",
+      "ultimate": "얼티밋"
+    },
+    "promo": {
+      "seedance": "Seedance 2.0 720P 최저 0.48원/초"
+    },
+    "subscribe": "지금 구독",
+    "pointsUnit": "포인트/월",
+    "estimate": "최대 약 {images}장 이미지 | {videos}개 영상",
+    "renewHint": "다음 갱신 ¥{price}/{unit} · 언제든 해지 가능",
+    "monthlyHint": "{monthly}원/월 · 1포인트={unit}원",
+    "limitedTitle": "한정 혜택",
+    "exclusiveTitle": "독점 기능",
+    "limitedOffers": {
+      "wan3": "Wan 3 시리즈 한정 8할인",
+      "happyHorse": "Happy Horse 1.1 한정 4할인"
+    },
+    "features": {
+      "concurrent": "동시 작업 {n}개",
+      "concurrentUnlimited": "동시 작업 무제한",
+      "storage": "클라우드 저장공간 {n}GB",
+      "watermark": "브랜드 워터마크 제거 · 상업 이용",
+      "boost": "멤버 전용 부스트 무제한",
+      "dailyPoints": "로그인 시 매일 20포인트",
+      "training": "트레이닝 전용 혜택"
+    },
+    "exclusive": {
+      "videoAgent": "올인원 비디오 Agent",
+      "director3d": "3D 디렉터 데스크",
+      "scriptPlan": "스크립트 기획",
+      "storyboard": "스마트 스토리보드 (Kling3.0/O3)",
+      "gridGen": "9/4/25 그리드 생성",
+      "gridCut": "그리드 분할",
+      "lensFocus": "렌즈 포커스",
+      "subjectLib": "멀티모달 주체 라이브러리",
+      "videoEdit": "영상 편집",
+      "panorama": "720도 파노라마"
+    },
+    "disclaimer": "* 모의 요금입니다. 포인트 소모는 길이와 해상도에 따르며, 최종 규칙은 출시 시 확정됩니다.",
+    "pay": {
+      "subscribeTitle": "{plan} 구독",
+      "perCycle": {
+        "yearly": "매년",
+        "quarterly": "매 분기",
+        "monthly": "매월"
+      },
+      "billed": {
+        "yearly": "연간 청구",
+        "quarterly": "분기 청구",
+        "monthly": "월간 청구"
+      },
+      "pointsLine": "{n} 포인트/월 포함",
+      "subtotal": "소계",
+      "addPromo": "프로모션 코드 추가",
+      "promoPlaceholder": "프로모션 코드 입력",
+      "dueToday": "오늘 결제 합계",
+      "applePay": "Pay",
+      "or": "또는",
+      "contact": "연락 정보",
+      "email": "이메일",
+      "method": "결제 수단",
+      "alipay": "Alipay",
+      "card": "카드",
+      "saveInfo": "더 빠른 결제를 위해 내 정보 저장",
+      "saveInfoHint": "결제 정보는 안전하게 저장됩니다",
+      "subscribeBtn": "구독",
+      "legal": "구독을 클릭하면 취소할 때까지 자동 갱신 결제에 동의하게 됩니다. 선택한 결제 수단으로 청구됩니다."
+    }
+  },
   "canvas": {
     "untitled": "제목 없음",
     "savedLocal": "로컬에 저장됨",
@@ -270,7 +362,8 @@
       "scene": "장면",
       "director3d": "3D 디렉터",
       "assetGroup": "에셋 그룹",
-      "assetCategory": "에셋 분류"
+      "assetCategory": "에셋 분류",
+      "storyboard": "스토리보드"
     },
     "kindDesc": {
       "text": "스크립트, 광고, 브랜드 카피",
@@ -283,7 +376,8 @@
       "scene": "장면 분위기와 공간",
       "director3d": "다시점 디렉터 콘솔",
       "assetGroup": "캐릭터·장면·소품 및 사용자 정의 에셋",
-      "assetCategory": "백엔드 데이터 기반 에셋 분류"
+      "assetCategory": "백엔드 데이터 기반 에셋 분류",
+      "storyboard": "장면과 샷으로 나눈 스토리보드"
     },
     "sourceAction": {
       "extractFrame": "프레임 추출",
@@ -301,6 +395,40 @@
       "storyboard": "스토리보드",
       "comingSoon": "준비 중",
       "addAsset": "에셋 추가"
+    },
+    "storyboard": {
+      "summary": "{name} 총 {scenes}장면 {shots}샷",
+      "scene": "장면",
+      "shot": "샷",
+      "sceneNote": "장면 설명",
+      "camera": "카메라",
+      "durationLabel": "길이",
+      "shotInline": "샷: {label}, 카메라: {camera}, 길이: {duration}",
+      "picture": "화면",
+      "assets": "연결 에셋",
+      "seconds": "{n}초",
+      "addScene": "장면 추가",
+      "addShot": "샷 추가",
+      "newScene": "제목 없는 장면 {n}",
+      "editTitle": "제목 편집",
+      "deleteScene": "장면 삭제",
+      "deleteShot": "샷 삭제",
+      "empty": "아직 장면이 없습니다. 첫 장면을 추가하세요",
+      "generating": "스토리보드 생성 중…",
+      "generateFailed": "스토리보드 생성에 실패했습니다",
+      "genVideo": "이 항목으로 영상 생성",
+      "hasVideo": "영상 있음",
+      "videoTargetScene": "이 장면을 선택했습니다. 이후 장면 단위로 영상을 만들 수 있습니다",
+      "videoTargetShot": "이 샷을 선택했습니다. 이후 샷 단위로 영상을 만들 수 있습니다",
+      "fallbackTitle": "이번 화",
+      "emptyField": "클릭하여 입력",
+      "sceneTitlePh": "제목 없는 장면",
+      "narration": "내레이션",
+      "stepShots": "각본",
+      "stepAssets": "에셋",
+      "stepPrompts": "스토리보드",
+      "openList": "스토리보드 열기",
+      "videoMenuTitle": "스토리보드로 영상"
     },
     "scriptConsole": {
       "placeholderScreenplay": "기존 각본 바로 가져오기",
