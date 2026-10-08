@@ -165,24 +165,6 @@
     "qrAlt": "微信群二维码"
   },
   "pricing": {
-    "banner": {
-      "kicker": "Seedance 2.0 720P",
-      "title": "年会员限时 4.5 折，创作加速开跑",
-      "sub": "连续包年更划算，积分与并发权益同步升级"
-    },
-    "cycle": {
-      "label": "订阅周期",
-      "yearly": "连续包年",
-      "quarterly": "连续包季",
-      "monthly": "连续包月",
-      "discount": "{n}折",
-      "discountFlash": "限时{n}折",
-      "unit": {
-        "yearly": "年",
-        "quarterly": "季",
-        "monthly": "月"
-      }
-    },
     "plans": {
       "standard": "标准版",
       "advanced": "进阶版",
@@ -194,10 +176,16 @@
       "seedance": "Seedance 2.0 720P 低至 0.48元/秒"
     },
     "subscribe": "立即开通",
-    "pointsUnit": "积分/月",
-    "estimate": "最多生成约 {images} 张图片 | {videos} 个视频",
-    "renewHint": "次年续费 ¥{price}/{unit} 可随时取消",
-    "monthlyHint": "{monthly}元/月 1积分={unit}元",
+    "pointsUnit": "积分",
+    "pointsNeverExpire": "不过期",
+    "estimate": "约可生成 {images} 张图片 | {videos} 个视频",
+    "compare": {
+      "baseTitle": "基础计费说明",
+      "baseBody": "本档为基准价：1积分≈¥{unit}。购买后积分一次到账，用完为止、不过期。",
+      "vsBaseTitle": "对比标准版更省",
+      "unitLine": "1积分≈¥{unit}（标准版 ¥{baseUnit}），单价约低 {pct}%",
+      "saveLine": "同等积分若按标准版购买约 ¥{cost}，本档约省 ¥{save}"
+    },
     "limitedTitle": "限时活动",
     "exclusiveTitle": "独家功能",
     "limitedOffers": {
@@ -205,6 +193,7 @@
       "happyHorse": "Happy Horse 1.1 限时4折"
     },
     "features": {
+      "neverExpire": "积分一次到账，余额不过期",
       "concurrent": "{n}个并发任务",
       "concurrentUnlimited": "无限并发任务",
       "storage": "{n}GB 云存储空间",
@@ -225,20 +214,11 @@
       "videoEdit": "视频剪辑",
       "panorama": "720度全景"
     },
-    "disclaimer": "* 模拟定价数据，积分按视频时长与分辨率消耗，具体规则以产品上线后为准。",
+    "disclaimer": "* 模拟定价。积分按档位一次购买发放且不过期；高阶套餐相对标准版单价更低。消耗规则以产品上线后为准。",
     "pay": {
       "subscribeTitle": "订阅 {plan}",
-      "perCycle": {
-        "yearly": "每年",
-        "quarterly": "每季",
-        "monthly": "每个月"
-      },
-      "billed": {
-        "yearly": "按年收费",
-        "quarterly": "按季收费",
-        "monthly": "按月收费"
-      },
-      "pointsLine": "含 {n} 积分/月",
+      "pointsLine": "含 {n} 积分（不过期）",
+      "compareSave": "相对标准版单价约低 {pct}%，同积分约省 ¥{save}",
       "subtotal": "小计",
       "addPromo": "添加促销码",
       "promoPlaceholder": "输入促销码",
@@ -253,7 +233,32 @@
       "saveInfo": "保存我的信息，以便更快结账",
       "saveInfoHint": "将安全地保存支付信息，便于下次使用",
       "subscribeBtn": "订阅",
-      "legal": "点击订阅即表示你同意按所选周期自动续费，可随时取消。费用将从你选择的支付方式中扣除。"
+      "legal": "点击订阅即表示你同意本次购买。费用将从你选择的支付方式中扣除。积分到账后不过期。",
+      "once": "一次买断积分",
+      "billedOnce": "一次付款，积分立即到账且不过期"
+    },
+    "discountFlash": "限时{n}折",
+    "banners": {
+      "value": {
+        "kicker": "积分特惠",
+        "title": "积分一次购买不过期，越高档越划算",
+        "sub": "以标准版为基准计费，高阶套餐单价更低，同积分明显更省"
+      },
+      "neverExpire": {
+        "kicker": "余额永久",
+        "title": "买一次，用到完，积分不过期",
+        "sub": "不再按月清零。开通即到账，适合持续创作与囤量使用"
+      },
+      "tierSave": {
+        "kicker": "单价更低",
+        "title": "更高档位，同积分更省钱",
+        "sub": "相对标准版可节省最高近五成积分单价，创作越多越划算"
+      },
+      "seedance": {
+        "kicker": "Seedance 2.0",
+        "title": "豪华版专享低至 0.48 元/秒",
+        "sub": "720P 生成加速通道开启，搭配大积分包更畅快开拍"
+      }
     }
   },
   "canvas": {
@@ -1145,15 +1150,11 @@
     "toolFrameRef": "首尾帧参考",
     "toolFrameRefDesc": "选取片段尾帧作为参考",
     "toolFrameRefItem": "片段 · {index} 尾帧",
-    "toolFrameRefEmpty": "暂无可用尾帧，请先生成其他片段视频",
+    "toolFrameRefEmpty": "暂无可引用的片段尾帧",
     "toolFrameRefTipTitle": "功能说明",
     "toolFrameRefTipBody": "基于指定视频的最后一帧画面生成，保证片段间画面的一致性衔接。",
-    "toolFrameRef": "首尾帧参考",
-    "toolFrameRefDesc": "选取片段尾帧作为参考",
     "toolFrameRefHelpTitle": "功能说明",
     "toolFrameRefHelp": "基于指定视频的最后一帧画面生成，保证片段间画面的一致性衔接。",
-    "toolFrameRefItem": "片段 · {index} 尾帧",
-    "toolFrameRefEmpty": "暂无可引用的片段尾帧",
     "addSegment": "新增片段",
     "segmentLabel": "片段 {index}",
     "segmentTitle": "片段 {index}",

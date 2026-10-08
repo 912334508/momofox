@@ -2,17 +2,52 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pricingService } from '@/api'
-import type { PricingCycle, PricingPlan } from '@/types'
+import PricingBanner from '@/components/panels/PricingBanner.vue'
+import type { PricingBannerSlide } from '@/components/panels/PricingBanner.vue'
+import type { PricingPlan } from '@/types'
 
 type PayMethod = 'alipay' | 'card'
 
-/** 定价面板 — 创作会员 + 周期切换 + 订阅结账 */
+/** 定价面板 — 积分包一次购买 + 结账（无月/季/年） */
 const { t, locale } = useI18n()
 
 const loading = ref(true)
-const bannerImage = ref('')
 const plans = ref<PricingPlan[]>([])
-const cycle = ref<PricingCycle>('monthly')
+const basePlanId = ref('standard')
+
+const BANNER_META = [
+  {
+    id: 'value',
+    variant: 'hero' as const,
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+  },
+  {
+    id: 'neverExpire',
+    variant: 'split' as const,
+    image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'tierSave',
+    variant: 'mesh' as const,
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'seedance',
+    variant: 'cinema' as const,
+    image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1400&q=80',
+  },
+]
+
+const bannerSlides = computed<PricingBannerSlide[]>(() =>
+  BANNER_META.map((item) => ({
+    id: item.id,
+    variant: item.variant,
+    image: item.image,
+    kicker: t(`pricing.banners.${item.id}.kicker`),
+    title: t(`pricing.banners.${item.id}.title`),
+    sub: t(`pricing.banners.${item.id}.sub`),
+  })),
+)
 
 const payOpen = ref(false)
 const payPlan = ref<PricingPlan | null>(null)
@@ -23,13 +58,14 @@ const promoOpen = ref(false)
 const promoCode = ref('')
 const submitting = ref(false)
 
-const cycleUnitKey = computed(() => `pricing.cycle.unit.${cycle.value}`)
+const basePlan = computed(
+  () => plans.value.find((p) => p.id === basePlanId.value) ?? plans.value[0] ?? null,
+)
 
 onMounted(async () => {
   const data = await pricingService.getPricing()
-  bannerImage.value = data.bannerImage
   plans.value = data.plans
-  cycle.value = data.defaultCycle
+  basePlanId.value = data.basePlanId || 'standard'
   loading.value = false
 })
 
@@ -40,16 +76,42 @@ function formatMoney(n: number) {
   })
 }
 
+function formatUnit(n: number) {
+  return n.toLocaleString(locale.value, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  })
+}
+
 function formatPrice(n: number) {
   return `¥${formatMoney(n)}.00`
 }
 
-function offerOf(plan: PricingPlan) {
-  return plan.cycles[cycle.value]
+function unitPriceOf(plan: PricingPlan) {
+  if (!plan.points) return 0
+  return plan.price / plan.points
 }
 
-function pointsOf(plan: PricingPlan) {
-  return offerOf(plan).pointsPerMonth
+/** 相对标准版（基础计费）的单价与节省说明 */
+function compareToBase(plan: PricingPlan) {
+  const base = basePlan.value
+  if (!base) return null
+  const unit = unitPriceOf(plan)
+  const baseUnit = unitPriceOf(base)
+  if (!baseUnit) return null
+
+  const costAtBase = plan.points * baseUnit
+  const savingsYuan = Math.max(0, Math.round(costAtBase - plan.price))
+  const savingsPct = Math.max(0, Math.round((1 - unit / baseUnit) * 100))
+
+  return {
+    isBase: plan.id === base.id,
+    unit,
+    baseUnit,
+    savingsYuan,
+    savingsPct,
+    costAtBase: Math.round(costAtBase),
+  }
 }
 
 function featureText(plan: PricingPlan, key: string) {
@@ -71,18 +133,6 @@ function exclusiveText(key: string) {
 
 function limitedText(key: string) {
   return t(`pricing.limitedOffers.${key}`)
-}
-
-function cycleDiscountLabel(c: PricingCycle) {
-  const map: Record<PricingCycle, number | undefined> = {
-    yearly: 45,
-    quarterly: 76,
-    monthly: 88,
-  }
-  const off = map[c]
-  if (!off) return ''
-  if (c === 'yearly') return t('pricing.cycle.discountFlash', { n: off })
-  return t('pricing.cycle.discount', { n: off })
 }
 
 function openPay(plan: PricingPlan) {
@@ -113,9 +163,7 @@ function submitPay() {
   }, 900)
 }
 
-const payOffer = computed(() => (payPlan.value ? offerOf(payPlan.value) : null))
-
-const payPoints = computed(() => (payPlan.value ? pointsOf(payPlan.value) : 0))
+const payPoints = computed(() => payPlan.value?.points ?? 0)
 
 const payPlanName = computed(() =>
   payPlan.value ? t(`pricing.plans.${payPlan.value.nameKey}`) : '',
@@ -124,6 +172,15 @@ const payPlanName = computed(() =>
 const payHeadline = computed(() =>
   t('pricing.pay.subscribeTitle', { plan: payPlanName.value }),
 )
+
+const planRows = computed(() =>
+  plans.value.map((plan) => ({
+    plan,
+    compare: compareToBase(plan),
+  })),
+)
+
+const payCompare = computed(() => (payPlan.value ? compareToBase(payPlan.value) : null))
 
 function onMouseMove(e: MouseEvent) {
   const card = e.currentTarget as HTMLElement
@@ -135,89 +192,78 @@ function onMouseMove(e: MouseEvent) {
 
 <template>
   <div v-if="!loading" class="home-v2 pricing-panel pricing-v2">
-    <section class="pricing-banner" :style="{ backgroundImage: `url(${bannerImage})` }">
-      <div class="pricing-banner-mask" />
-      <div class="pricing-banner-copy">
-        <p class="pricing-banner-kicker">{{ t('pricing.banner.kicker') }}</p>
-        <h2 class="pricing-banner-title">{{ t('pricing.banner.title') }}</h2>
-        <p class="pricing-banner-sub">{{ t('pricing.banner.sub') }}</p>
-      </div>
-    </section>
-
-    <div class="pricing-cycle-row">
-      <div class="pricing-cycle-switch" role="group" :aria-label="t('pricing.cycle.label')">
-        <button
-          v-for="c in (['yearly', 'quarterly', 'monthly'] as PricingCycle[])"
-          :key="c"
-          type="button"
-          class="pricing-cycle-btn"
-          :class="{ active: cycle === c }"
-          @click="cycle = c"
-        >
-          <span>{{ t(`pricing.cycle.${c}`) }}</span>
-          <em v-if="cycleDiscountLabel(c)">{{ cycleDiscountLabel(c) }}</em>
-        </button>
-      </div>
-    </div>
+    <PricingBanner :slides="bannerSlides" />
 
     <div class="pricing-grid pricing-grid-v2">
       <article
-        v-for="plan in plans"
-        :key="plan.id"
+        v-for="row in planRows"
+        :key="row.plan.id"
         class="price-card price-card-v2"
         :class="{
-          featured: plan.featured,
-          'accent-blue': plan.accent === 'blue',
-          'accent-orange': plan.accent === 'orange',
+          featured: row.plan.featured,
+          'accent-blue': row.plan.accent === 'blue',
+          'accent-orange': row.plan.accent === 'orange',
         }"
         @mousemove="onMouseMove"
       >
-        <div v-if="plan.promoKey" class="price-promo">
-          {{ t(`pricing.promo.${plan.promoKey}`) }}
+        <div v-if="row.plan.promoKey" class="price-promo">
+          {{ t(`pricing.promo.${row.plan.promoKey}`) }}
         </div>
 
-        <h4>{{ t(`pricing.plans.${plan.nameKey}`) }}</h4>
+        <h4>{{ t(`pricing.plans.${row.plan.nameKey}`) }}</h4>
 
         <div class="amount-row">
-          <div class="amount">
-            ¥{{ formatMoney(offerOf(plan).price)
-            }}<span class="amount-sub">/{{ t(cycleUnitKey) }}</span>
-          </div>
+          <div class="amount">¥{{ formatMoney(row.plan.price) }}</div>
           <span
-            v-if="offerOf(plan).originalPrice"
+            v-if="row.plan.originalPrice"
             class="amount-origin"
-          >¥{{ formatMoney(offerOf(plan).originalPrice!) }}</span>
+          >¥{{ formatMoney(row.plan.originalPrice) }}</span>
           <span
-            v-if="offerOf(plan).discountOff"
+            v-if="row.plan.discountOff"
             class="amount-off"
-          >{{ t('pricing.cycle.discountFlash', { n: offerOf(plan).discountOff }) }}</span>
+          >{{ t('pricing.discountFlash', { n: row.plan.discountOff }) }}</span>
         </div>
 
-        <p v-if="offerOf(plan).renewPrice" class="price-meta">
-          {{ t('pricing.renewHint', {
-            price: formatMoney(offerOf(plan).renewPrice!),
-            unit: t(cycleUnitKey),
-          }) }}
-        </p>
-        <p v-if="offerOf(plan).monthlyPrice != null" class="price-meta muted">
-          {{ t('pricing.monthlyHint', {
-            monthly: formatMoney(offerOf(plan).monthlyPrice!),
-            unit: offerOf(plan).pointUnitPrice ?? 0,
-          }) }}
-        </p>
-
         <div class="points-block">
-          <strong>{{ formatMoney(pointsOf(plan)) }}</strong>
+          <strong>{{ formatMoney(row.plan.points) }}</strong>
           <span>{{ t('pricing.pointsUnit') }}</span>
+          <em class="points-forever">{{ t('pricing.pointsNeverExpire') }}</em>
         </div>
         <p class="estimate">
           {{ t('pricing.estimate', {
-            images: formatMoney(offerOf(plan).estimateImages),
-            videos: formatMoney(offerOf(plan).estimateVideos),
+            images: formatMoney(row.plan.estimateImages),
+            videos: formatMoney(row.plan.estimateVideos),
           }) }}
         </p>
 
-        <button type="button" class="pbtn" @click="openPay(plan)">
+        <div v-if="row.compare" class="compare-box" :class="{ base: row.compare.isBase }">
+          <template v-if="row.compare.isBase">
+            <div class="compare-title">{{ t('pricing.compare.baseTitle') }}</div>
+            <p>
+              {{ t('pricing.compare.baseBody', {
+                unit: formatUnit(row.compare.unit),
+              }) }}
+            </p>
+          </template>
+          <template v-else>
+            <div class="compare-title">{{ t('pricing.compare.vsBaseTitle') }}</div>
+            <p>
+              {{ t('pricing.compare.unitLine', {
+                unit: formatUnit(row.compare.unit),
+                baseUnit: formatUnit(row.compare.baseUnit),
+                pct: row.compare.savingsPct,
+              }) }}
+            </p>
+            <p class="compare-save">
+              {{ t('pricing.compare.saveLine', {
+                cost: formatMoney(row.compare.costAtBase),
+                save: formatMoney(row.compare.savingsYuan),
+              }) }}
+            </p>
+          </template>
+        </div>
+
+        <button type="button" class="pbtn" @click="openPay(row.plan)">
           {{ t('pricing.subscribe') }}
         </button>
 
@@ -232,18 +278,18 @@ function onMouseMove(e: MouseEvent) {
             {{ t('pricing.limitedTitle') }}
           </div>
           <ul class="offer-list">
-            <li v-for="key in plan.limitedOfferKeys" :key="key">{{ limitedText(key) }}</li>
+            <li v-for="key in row.plan.limitedOfferKeys" :key="key">{{ limitedText(key) }}</li>
           </ul>
         </div>
 
         <ul class="feat-list">
-          <li v-for="key in plan.featureKeys" :key="key">{{ featureText(plan, key) }}</li>
+          <li v-for="key in row.plan.featureKeys" :key="key">{{ featureText(row.plan, key) }}</li>
         </ul>
 
         <div class="price-section">
           <div class="price-section-title exclusive">{{ t('pricing.exclusiveTitle') }}</div>
           <ul class="feat-list">
-            <li v-for="key in plan.exclusiveKeys" :key="key">
+            <li v-for="key in row.plan.exclusiveKeys" :key="key">
               {{ exclusiveText(key) }}
               <span
                 v-if="key === 'videoAgent' || key === 'director3d'"
@@ -259,7 +305,7 @@ function onMouseMove(e: MouseEvent) {
 
     <Teleport to="body">
       <div
-        v-if="payOpen && payPlan && payOffer"
+        v-if="payOpen && payPlan"
         class="pay-mask"
         role="dialog"
         aria-modal="true"
@@ -279,24 +325,34 @@ function onMouseMove(e: MouseEvent) {
           <aside class="pay-left">
             <h3 class="pay-headline">{{ payHeadline }}</h3>
             <p class="pay-hero-price">
-              <strong>{{ formatPrice(payOffer.price) }}</strong>
-              <span>{{ t(`pricing.pay.perCycle.${cycle}`) }}</span>
+              <strong>{{ formatPrice(payPlan.price) }}</strong>
+              <span>{{ t('pricing.pay.once') }}</span>
             </p>
 
             <div class="pay-line">
               <div class="pay-line-main">
                 <span>{{ payPlanName }}</span>
-                <span>{{ formatPrice(payOffer.price) }}</span>
+                <span>{{ formatPrice(payPlan.price) }}</span>
               </div>
               <p class="pay-line-sub">
                 {{ t('pricing.pay.pointsLine', { n: formatMoney(payPoints) }) }}
               </p>
-              <p class="pay-line-sub">{{ t(`pricing.pay.billed.${cycle}`) }}</p>
+              <p class="pay-line-sub">{{ t('pricing.pointsNeverExpire') }}</p>
+              <p
+                v-if="payCompare && !payCompare.isBase"
+                class="pay-line-sub pay-save"
+              >
+                {{ t('pricing.pay.compareSave', {
+                  pct: payCompare.savingsPct,
+                  save: formatMoney(payCompare.savingsYuan),
+                }) }}
+              </p>
+              <p class="pay-line-sub">{{ t('pricing.pay.billedOnce') }}</p>
             </div>
 
             <div class="pay-sum-row">
               <span>{{ t('pricing.pay.subtotal') }}</span>
-              <span>{{ formatPrice(payOffer.price) }}</span>
+              <span>{{ formatPrice(payPlan.price) }}</span>
             </div>
 
             <button
@@ -320,7 +376,7 @@ function onMouseMove(e: MouseEvent) {
 
             <div class="pay-sum-row pay-due">
               <span>{{ t('pricing.pay.dueToday') }}</span>
-              <span>{{ formatPrice(payOffer.price) }}</span>
+              <span>{{ formatPrice(payPlan.price) }}</span>
             </div>
           </aside>
 
@@ -402,99 +458,12 @@ function onMouseMove(e: MouseEvent) {
   padding-bottom: 40px;
 }
 
-.pricing-banner {
-  position: relative;
-  height: 168px;
-  border-radius: 16px;
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-  margin-bottom: 28px;
-}
-
-.pricing-banner-mask {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.35) 55%,
-    rgba(0, 0, 0, 0.15) 100%
-  );
-}
-
-.pricing-banner-copy {
-  position: relative;
-  z-index: 1;
-  padding: 36px 40px;
-  max-width: 640px;
-  color: #fff;
-}
-
-.pricing-banner-kicker {
-  margin: 0 0 8px;
-  font-size: 13px;
-  opacity: 0.85;
-}
-
-.pricing-banner-title {
-  margin: 0 0 8px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.pricing-banner-sub {
-  margin: 0;
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.pricing-cycle-row {
-  display: flex;
-  justify-content: center;
-  margin: 8px 0 24px;
-}
-
-.pricing-cycle-switch {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  border: 1px solid var(--home-item-ring, var(--border));
-}
-
-.pricing-cycle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text2);
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.pricing-cycle-btn em {
-  font-style: normal;
-  font-size: 12px;
-  color: #5b9dff;
-}
-
-.pricing-cycle-btn.active {
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-  color: var(--text);
-  font-weight: 600;
-}
-
 .pricing-grid-v2 {
   display: grid;
   grid-template-columns: repeat(5, minmax(200px, 1fr));
   gap: 14px;
   overflow-x: auto;
+  margin-top: 8px;
   padding-bottom: 8px;
 }
 
@@ -580,8 +549,9 @@ function onMouseMove(e: MouseEvent) {
 
 .points-block {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 6px 8px;
   margin: 14px 0 4px;
   font-size: 14px;
   color: var(--text2);
@@ -593,11 +563,62 @@ function onMouseMove(e: MouseEvent) {
   font-weight: 700;
 }
 
+.points-forever {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #7dffa3;
+  background: color-mix(in srgb, #22c55e 18%, transparent);
+}
+
 .estimate {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   font-size: 12px;
   color: var(--text3);
   line-height: 1.4;
+}
+
+.compare-box {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #3b82f6 35%, transparent);
+  background: color-mix(in srgb, #3b82f6 10%, transparent);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text2);
+}
+
+.compare-box.base {
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.compare-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8ec5ff;
+}
+
+.compare-box.base .compare-title {
+  color: var(--text2);
+}
+
+.compare-box p {
+  margin: 0;
+}
+
+.compare-save {
+  margin-top: 4px !important;
+  color: #7dffa3;
+  font-weight: 600;
+}
+
+.pay-save {
+  color: #7dffa3 !important;
 }
 
 .price-card-v2 .pbtn {
@@ -1123,30 +1144,8 @@ function onMouseMove(e: MouseEvent) {
 }
 
 @media (max-width: 560px) {
-  .pricing-banner {
-    height: auto;
-  }
-
-  .pricing-banner-copy {
-    padding: 24px 20px;
-  }
-
-  .pricing-banner-title {
-    font-size: 22px;
-  }
-
   .pricing-grid-v2 {
     grid-template-columns: 1fr;
-  }
-
-  .pricing-cycle-switch {
-    flex-direction: column;
-    border-radius: 16px;
-    width: 100%;
-  }
-
-  .pricing-cycle-btn {
-    justify-content: center;
   }
 }
 </style>

@@ -68,9 +68,8 @@ export const communityService = {
 
 /** 定价方案服务 */
 export interface PricingResponse {
-  bannerImage: string
-  cycles: Array<'yearly' | 'quarterly' | 'monthly'>
-  defaultCycle: 'yearly' | 'quarterly' | 'monthly'
+  /** 对比基准套餐 id（用于单价/节省说明） */
+  basePlanId: string
   plans: PricingPlan[]
 }
 

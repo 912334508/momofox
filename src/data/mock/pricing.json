@@ -1,118 +1,44 @@
 {
-  "bannerImage": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80",
-  "cycles": ["yearly", "quarterly", "monthly"],
-  "defaultCycle": "monthly",
+  "basePlanId": "standard",
   "plans": [
     {
       "id": "standard",
       "nameKey": "standard",
       "concurrentTasks": 8,
       "storageGb": 60,
+      "price": 66,
+      "points": 1500,
+      "estimateImages": 6000,
+      "estimateVideos": 187,
       "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
-      "cycles": {
-        "monthly": {
-          "price": 66,
-          "pointsPerMonth": 1500,
-          "pointUnitPrice": 0.044,
-          "estimateImages": 6000,
-          "estimateVideos": 187
-        },
-        "quarterly": {
-          "price": 179,
-          "discountOff": 76,
-          "pointsPerMonth": 1500,
-          "pointUnitPrice": 0.04,
-          "estimateImages": 6000,
-          "estimateVideos": 187
-        },
-        "yearly": {
-          "price": 569,
-          "originalPrice": 729,
-          "monthlyPrice": 47,
-          "discountOff": 45,
-          "renewPrice": 599,
-          "pointsPerMonth": 1500,
-          "pointUnitPrice": 0.032,
-          "estimateImages": 6000,
-          "estimateVideos": 187
-        }
-      }
+      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
     },
     {
       "id": "advanced",
       "nameKey": "advanced",
       "concurrentTasks": 16,
       "storageGb": 120,
+      "price": 199,
+      "points": 5200,
+      "estimateImages": 20800,
+      "estimateVideos": 650,
       "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
-      "cycles": {
-        "monthly": {
-          "price": 199,
-          "pointsPerMonth": 4600,
-          "pointUnitPrice": 0.043,
-          "estimateImages": 18400,
-          "estimateVideos": 575
-        },
-        "quarterly": {
-          "price": 499,
-          "discountOff": 76,
-          "pointsPerMonth": 4600,
-          "pointUnitPrice": 0.036,
-          "estimateImages": 18400,
-          "estimateVideos": 575
-        },
-        "yearly": {
-          "price": 1499,
-          "originalPrice": 2189,
-          "monthlyPrice": 125,
-          "discountOff": 45,
-          "renewPrice": 1599,
-          "pointsPerMonth": 4600,
-          "pointUnitPrice": 0.027,
-          "estimateImages": 18400,
-          "estimateVideos": 575
-        }
-      }
+      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
     },
     {
       "id": "pro",
       "nameKey": "pro",
       "concurrentTasks": 32,
       "storageGb": 240,
+      "price": 649,
+      "points": 20000,
+      "estimateImages": 80000,
+      "estimateVideos": 2500,
       "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
-      "cycles": {
-        "monthly": {
-          "price": 649,
-          "pointsPerMonth": 11700,
-          "pointUnitPrice": 0.055,
-          "estimateImages": 46800,
-          "estimateVideos": 1462
-        },
-        "quarterly": {
-          "price": 1599,
-          "discountOff": 76,
-          "pointsPerMonth": 11700,
-          "pointUnitPrice": 0.046,
-          "estimateImages": 46800,
-          "estimateVideos": 1462
-        },
-        "yearly": {
-          "price": 3999,
-          "originalPrice": 7139,
-          "monthlyPrice": 333,
-          "discountOff": 45,
-          "renewPrice": 4299,
-          "pointsPerMonth": 11700,
-          "pointUnitPrice": 0.028,
-          "estimateImages": 46800,
-          "estimateVideos": 1462
-        }
-      }
+      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
     },
     {
       "id": "deluxe",
@@ -122,37 +48,15 @@
       "promoKey": "seedance",
       "concurrentTasks": 64,
       "storageGb": 400,
+      "price": 1199,
+      "originalPrice": 1999,
+      "discountOff": 60,
+      "points": 45000,
+      "estimateImages": 180000,
+      "estimateVideos": 5625,
       "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
-      "cycles": {
-        "monthly": {
-          "price": 1199,
-          "pointsPerMonth": 32800,
-          "pointUnitPrice": 0.037,
-          "estimateImages": 131200,
-          "estimateVideos": 4100
-        },
-        "quarterly": {
-          "price": 2699,
-          "discountOff": 77,
-          "pointsPerMonth": 32800,
-          "pointUnitPrice": 0.027,
-          "estimateImages": 131200,
-          "estimateVideos": 4100
-        },
-        "yearly": {
-          "price": 6999,
-          "originalPrice": 14999,
-          "monthlyPrice": 583.25,
-          "discountOff": 47,
-          "renewPrice": 7399,
-          "pointsPerMonth": 32800,
-          "pointUnitPrice": 0.018,
-          "estimateImages": 131200,
-          "estimateVideos": 4100
-        }
-      }
+      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
     },
     {
       "id": "ultimate",
@@ -160,37 +64,15 @@
       "accent": "orange",
       "concurrentTasks": "unlimited",
       "storageGb": 600,
+      "price": 2299,
+      "originalPrice": 3999,
+      "discountOff": 57,
+      "points": 100000,
+      "estimateImages": 400000,
+      "estimateVideos": 12500,
       "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"],
-      "cycles": {
-        "monthly": {
-          "price": 2299,
-          "pointsPerMonth": 50500,
-          "pointUnitPrice": 0.046,
-          "estimateImages": 202000,
-          "estimateVideos": 6312
-        },
-        "quarterly": {
-          "price": 4999,
-          "discountOff": 76,
-          "pointsPerMonth": 50500,
-          "pointUnitPrice": 0.033,
-          "estimateImages": 202000,
-          "estimateVideos": 6312
-        },
-        "yearly": {
-          "price": 11999,
-          "originalPrice": 25289,
-          "monthlyPrice": 999.9,
-          "discountOff": 45,
-          "renewPrice": 12999,
-          "pointsPerMonth": 50500,
-          "pointUnitPrice": 0.02,
-          "estimateImages": 202000,
-          "estimateVideos": 6312
-        }
-      }
+      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
+      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
     }
   ]
 }

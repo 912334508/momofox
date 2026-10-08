@@ -165,24 +165,6 @@
     "qrAlt": "WeChat group QR code"
   },
   "pricing": {
-    "banner": {
-      "kicker": "Seedance 2.0 720P",
-      "title": "Annual plans at 45% off — create faster",
-      "sub": "Auto-renew yearly for better value, with more points and concurrency"
-    },
-    "cycle": {
-      "label": "Billing cycle",
-      "yearly": "Yearly",
-      "quarterly": "Quarterly",
-      "monthly": "Monthly",
-      "discount": "{n}% price",
-      "discountFlash": "Limited {n}%",
-      "unit": {
-        "yearly": "yr",
-        "quarterly": "qtr",
-        "monthly": "mo"
-      }
-    },
     "plans": {
       "standard": "Standard",
       "advanced": "Advanced",
@@ -194,10 +176,16 @@
       "seedance": "Seedance 2.0 720P from ¥0.48/sec"
     },
     "subscribe": "Subscribe now",
-    "pointsUnit": "points / month",
-    "estimate": "Up to ~{images} images | {videos} videos",
-    "renewHint": "Renews at ¥{price}/{unit} next term · Cancel anytime",
-    "monthlyHint": "¥{monthly}/mo · 1 point = ¥{unit}",
+    "pointsUnit": "points",
+    "pointsNeverExpire": "Never expire",
+    "estimate": "About {images} images | {videos} videos",
+    "compare": {
+      "baseTitle": "Base billing",
+      "baseBody": "Reference rate: ≈¥{unit}/point. Points are credited once and never expire.",
+      "vsBaseTitle": "Save vs Standard",
+      "unitLine": "≈¥{unit}/point (Standard ¥{baseUnit}) · about {pct}% cheaper",
+      "saveLine": "Same points at Standard ≈ ¥{cost} · you save ≈ ¥{save}"
+    },
     "limitedTitle": "Limited offers",
     "exclusiveTitle": "Exclusive features",
     "limitedOffers": {
@@ -205,6 +193,7 @@
       "happyHorse": "Happy Horse 1.1 60% off"
     },
     "features": {
+      "neverExpire": "Points credited once — balance never expires",
       "concurrent": "{n} concurrent tasks",
       "concurrentUnlimited": "Unlimited concurrent tasks",
       "storage": "{n}GB cloud storage",
@@ -225,20 +214,11 @@
       "videoEdit": "Video editing",
       "panorama": "720° panorama"
     },
-    "disclaimer": "* Mock pricing. Points scale with duration & resolution; final rules may change at launch.",
+    "disclaimer": "* Mock pricing. Points are purchased once per tier and never expire; higher tiers beat Standard on unit price.",
     "pay": {
       "subscribeTitle": "Subscribe {plan}",
-      "perCycle": {
-        "yearly": "per year",
-        "quarterly": "per quarter",
-        "monthly": "per month"
-      },
-      "billed": {
-        "yearly": "Billed yearly",
-        "quarterly": "Billed quarterly",
-        "monthly": "Billed monthly"
-      },
-      "pointsLine": "Includes {n} points / month",
+      "pointsLine": "Includes {n} points (never expire)",
+      "compareSave": "About {pct}% cheaper than Standard · save ≈ ¥{save}",
       "subtotal": "Subtotal",
       "addPromo": "Add promotion code",
       "promoPlaceholder": "Enter promo code",
@@ -253,7 +233,32 @@
       "saveInfo": "Save my information for faster checkout",
       "saveInfoHint": "Payment details are stored securely for next time",
       "subscribeBtn": "Subscribe",
-      "legal": "By clicking Subscribe, you authorize recurring charges until canceled. Fees are billed to your selected payment method."
+      "legal": "By clicking Subscribe you agree to this one-time purchase. Fees are billed to your selected payment method. Points never expire.",
+      "once": "one-time points pack",
+      "billedOnce": "Pay once · points credited immediately and never expire"
+    },
+    "discountFlash": "Limited {n}%",
+    "banners": {
+      "value": {
+        "kicker": "Point deals",
+        "title": "Buy points once — higher tiers cost less per point",
+        "sub": "Standard sets the base rate; upgrade to lower unit price for the same points"
+      },
+      "neverExpire": {
+        "kicker": "Never expire",
+        "title": "Credits stay until you use them",
+        "sub": "No monthly wipe. Credited on purchase for ongoing creation"
+      },
+      "tierSave": {
+        "kicker": "Lower unit price",
+        "title": "Higher tiers save more on every point",
+        "sub": "Save up to nearly half vs Standard unit price as you create more"
+      },
+      "seedance": {
+        "kicker": "Seedance 2.0",
+        "title": "Deluxe from ¥0.48/sec",
+        "sub": "720P generation boost with a large never-expire points pack"
+      }
     }
   },
   "canvas": {
@@ -1143,17 +1148,13 @@
     "toolCameraMove": "Camera move",
     "toolCameraMoveDesc": "Insert camera-move description",
     "toolFrameRef": "Start/end frame ref",
-    "toolFrameRefDesc": "Use a segment’s end frame as reference",
-    "toolFrameRefItem": "Segment · {index} end frame",
-    "toolFrameRefEmpty": "No end frames yet — generate other segments first",
-    "toolFrameRefTipTitle": "About this tool",
-    "toolFrameRefTipBody": "Generated from the last frame of the chosen video to keep visual continuity between segments.",
-    "toolFrameRef": "Start/end frame ref",
     "toolFrameRefDesc": "Use a segment end frame as reference",
-    "toolFrameRefHelpTitle": "About this tool",
-    "toolFrameRefHelp": "Generated from the last frame of the selected video to keep visual continuity between segments.",
     "toolFrameRefItem": "Segment · {index} end frame",
     "toolFrameRefEmpty": "No segment end frames available",
+    "toolFrameRefTipTitle": "About this tool",
+    "toolFrameRefTipBody": "Generated from the last frame of the chosen video to keep visual continuity between segments.",
+    "toolFrameRefHelpTitle": "About this tool",
+    "toolFrameRefHelp": "Generated from the last frame of the selected video to keep visual continuity between segments.",
     "addSegment": "Add segment",
     "segmentLabel": "Segment {index}",
     "segmentTitle": "Segment {index}",

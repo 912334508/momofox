@@ -165,24 +165,6 @@
     "qrAlt": "WeChat 그룹 QR 코드"
   },
   "pricing": {
-    "banner": {
-      "kicker": "Seedance 2.0 720P",
-      "title": "연간 멤버십 한정 4.5할인",
-      "sub": "연간 자동결제가 더 유리하며, 포인트와 동시 작업이 함께 업그레이드됩니다"
-    },
-    "cycle": {
-      "label": "결제 주기",
-      "yearly": "연간 자동결제",
-      "quarterly": "분기 자동결제",
-      "monthly": "월간 자동결제",
-      "discount": "{n}%가",
-      "discountFlash": "한정 {n}%가",
-      "unit": {
-        "yearly": "년",
-        "quarterly": "분기",
-        "monthly": "월"
-      }
-    },
     "plans": {
       "standard": "스탠다드",
       "advanced": "어드밴스드",
@@ -194,10 +176,8 @@
       "seedance": "Seedance 2.0 720P 최저 0.48원/초"
     },
     "subscribe": "지금 구독",
-    "pointsUnit": "포인트/월",
-    "estimate": "최대 약 {images}장 이미지 | {videos}개 영상",
-    "renewHint": "다음 갱신 ¥{price}/{unit} · 언제든 해지 가능",
-    "monthlyHint": "{monthly}원/월 · 1포인트={unit}원",
+    "pointsUnit": "포인트",
+    "estimate": "약 {images}장 이미지 | {videos}개 영상",
     "limitedTitle": "한정 혜택",
     "exclusiveTitle": "독점 기능",
     "limitedOffers": {
@@ -211,7 +191,8 @@
       "watermark": "브랜드 워터마크 제거 · 상업 이용",
       "boost": "멤버 전용 부스트 무제한",
       "dailyPoints": "로그인 시 매일 20포인트",
-      "training": "트레이닝 전용 혜택"
+      "training": "트레이닝 전용 혜택",
+      "neverExpire": "포인트 일괄 지급 · 잔액 만료 없음"
     },
     "exclusive": {
       "videoAgent": "올인원 비디오 Agent",
@@ -225,20 +206,10 @@
       "videoEdit": "영상 편집",
       "panorama": "720도 파노라마"
     },
-    "disclaimer": "* 모의 요금입니다. 포인트 소모는 길이와 해상도에 따르며, 최종 규칙은 출시 시 확정됩니다.",
+    "disclaimer": "* 모의 요금. 포인트는 플랜별 일괄 구매이며 만료되지 않습니다. 상위 플랜은 스탠다드보다 단가가 낮습니다.",
     "pay": {
       "subscribeTitle": "{plan} 구독",
-      "perCycle": {
-        "yearly": "매년",
-        "quarterly": "매 분기",
-        "monthly": "매월"
-      },
-      "billed": {
-        "yearly": "연간 청구",
-        "quarterly": "분기 청구",
-        "monthly": "월간 청구"
-      },
-      "pointsLine": "{n} 포인트/월 포함",
+      "pointsLine": "{n} 포인트 포함(만료 없음)",
       "subtotal": "소계",
       "addPromo": "프로모션 코드 추가",
       "promoPlaceholder": "프로모션 코드 입력",
@@ -253,7 +224,41 @@
       "saveInfo": "더 빠른 결제를 위해 내 정보 저장",
       "saveInfoHint": "결제 정보는 안전하게 저장됩니다",
       "subscribeBtn": "구독",
-      "legal": "구독을 클릭하면 취소할 때까지 자동 갱신 결제에 동의하게 됩니다. 선택한 결제 수단으로 청구됩니다."
+      "legal": "구독을 클릭하면 이번 일회성 구매에 동의하게 됩니다. 포인트는 만료되지 않습니다.",
+      "compareSave": "스탠다드 대비 단가 약 {pct}% 저렴 · 약 ¥{save} 절약",
+      "once": "포인트 일괄 구매",
+      "billedOnce": "한 번 결제 · 포인트 즉시 지급(만료 없음)"
+    },
+    "pointsNeverExpire": "만료 없음",
+    "compare": {
+      "baseTitle": "기본 과금 안내",
+      "baseBody": "기준 단가: 1포인트≈¥{unit}. 구매 시 일괄 지급되며 잔액은 만료되지 않습니다.",
+      "vsBaseTitle": "스탠다드보다 절약",
+      "unitLine": "1포인트≈¥{unit}(스탠다드 ¥{baseUnit}) · 단가 약 {pct}% 저렴",
+      "saveLine": "동일 포인트를 스탠다드로 사면 약 ¥{cost} · 이 플랜은 약 ¥{save} 절약"
+    },
+    "discountFlash": "한정 {n}%가",
+    "banners": {
+      "value": {
+        "kicker": "포인트 혜택",
+        "title": "일괄 구매 · 상위일수록 단가↓",
+        "sub": "스탠다드가 기준이며, 상위 플랜일수록 포인트 단가가 더 저렴합니다"
+      },
+      "neverExpire": {
+        "kicker": "만료 없음",
+        "title": "다 쓸 때까지 유효한 포인트",
+        "sub": "월간 소멸 없음. 구매 시 일괄 지급되어 지속 창작에 적합"
+      },
+      "tierSave": {
+        "kicker": "단가 절감",
+        "title": "상위 플랜일수록 같은 포인트가 더 저렴",
+        "sub": "스탠다드 대비 단가를 최대 약 절반까지 낮출 수 있습니다"
+      },
+      "seedance": {
+        "kicker": "Seedance 2.0",
+        "title": "디럭스 최저 0.48원/초",
+        "sub": "720P 생성 가속과 대용량 만료 없는 포인트 팩"
+      }
     }
   },
   "canvas": {

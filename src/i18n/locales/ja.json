@@ -165,24 +165,6 @@
     "qrAlt": "WeChatグループQRコード"
   },
   "pricing": {
-    "banner": {
-      "kicker": "Seedance 2.0 720P",
-      "title": "年額会員が期間限定 4.5 割引",
-      "sub": "年額自動更新がお得。ポイントと同時実行もアップ"
-    },
-    "cycle": {
-      "label": "課金サイクル",
-      "yearly": "年額自動更新",
-      "quarterly": "四半期自動更新",
-      "monthly": "月額自動更新",
-      "discount": "{n}割引相当",
-      "discountFlash": "期間限定{n}割引",
-      "unit": {
-        "yearly": "年",
-        "quarterly": "四半期",
-        "monthly": "月"
-      }
-    },
     "plans": {
       "standard": "スタンダード",
       "advanced": "アドバンス",
@@ -194,10 +176,16 @@
       "seedance": "Seedance 2.0 720P 最安 0.48元/秒"
     },
     "subscribe": "今すぐ登録",
-    "pointsUnit": "ポイント/月",
-    "estimate": "最大約 {images} 枚の画像 | {videos} 本の動画",
-    "renewHint": "次回更新 ¥{price}/{unit} ・いつでも解約可",
-    "monthlyHint": "{monthly}元/月 ・1ポイント={unit}元",
+    "pointsUnit": "ポイント",
+    "pointsNeverExpire": "期限なし",
+    "estimate": "約 {images} 枚の画像 | {videos} 本の動画",
+    "compare": {
+      "baseTitle": "基準課金の説明",
+      "baseBody": "基準単価：1ポイント≈¥{unit}。購入時に一括付与され、残高に期限はありません。",
+      "vsBaseTitle": "スタンダードよりお得",
+      "unitLine": "1ポイント≈¥{unit}（スタンダード ¥{baseUnit}）・単価約 {pct}% 安い",
+      "saveLine": "同ポイントをスタンダード換算すると約 ¥{cost}、本プランで約 ¥{save} 節約"
+    },
     "limitedTitle": "期間限定",
     "exclusiveTitle": "限定機能",
     "limitedOffers": {
@@ -205,6 +193,7 @@
       "happyHorse": "Happy Horse 1.1 期間限定4割引"
     },
     "features": {
+      "neverExpire": "ポイント一括付与・残高に期限なし",
       "concurrent": "同時タスク {n} 件",
       "concurrentUnlimited": "同時タスク無制限",
       "storage": "クラウド保存 {n}GB",
@@ -225,20 +214,11 @@
       "videoEdit": "動画編集",
       "panorama": "720度パノラマ"
     },
-    "disclaimer": "* 模擬価格です。ポイント消費は尺と解像度により異なり、正式ルールはリリース時に確定します。",
+    "disclaimer": "* 模擬価格。ポイントはプランごとに一括購入で期限なし。上位ほどスタンダードより単価が安いです。",
     "pay": {
       "subscribeTitle": "{plan} を購読",
-      "perCycle": {
-        "yearly": "毎年",
-        "quarterly": "毎四半期",
-        "monthly": "毎月"
-      },
-      "billed": {
-        "yearly": "年額課金",
-        "quarterly": "四半期課金",
-        "monthly": "月額課金"
-      },
-      "pointsLine": "{n} ポイント/月 を含む",
+      "pointsLine": "{n} ポイント（期限なし）",
+      "compareSave": "スタンダード比で単価約 {pct}% 安く、約 ¥{save} 節約",
       "subtotal": "小計",
       "addPromo": "プロモコードを追加",
       "promoPlaceholder": "プロモコードを入力",
@@ -253,7 +233,32 @@
       "saveInfo": "次回の決済を速くするため情報を保存",
       "saveInfoHint": "支払い情報は安全に保存されます",
       "subscribeBtn": "購読する",
-      "legal": "購読をクリックすると、解約するまで定期課金に同意したものとみなされます。選択した支払い方法から請求されます。"
+      "legal": "購読をクリックすると今回の一括購入に同意したものとみなされます。ポイントに期限はありません。",
+      "once": "ポイント一括購入",
+      "billedOnce": "一括払い・ポイント即時付与（期限なし）"
+    },
+    "discountFlash": "期間限定{n}割引",
+    "banners": {
+      "value": {
+        "kicker": "ポイント特典",
+        "title": "一括購入・上位ほど単価が安い",
+        "sub": "スタンダードを基準に、上位プランほどポイント単価が下がります"
+      },
+      "neverExpire": {
+        "kicker": "期限なし",
+        "title": "使い切るまで有効なポイント",
+        "sub": "毎月の失効なし。購入時に一括付与され継続制作に最適"
+      },
+      "tierSave": {
+        "kicker": "単価ダウン",
+        "title": "上位ほど同ポイントがお得",
+        "sub": "スタンダード比で最大約半額近い単価まで下がります"
+      },
+      "seedance": {
+        "kicker": "Seedance 2.0",
+        "title": "デラックス最安 0.48元/秒",
+        "sub": "720P 生成加速と大容量ポイントパックで快適に撮影"
+      }
     }
   },
   "canvas": {
@@ -1143,17 +1148,13 @@
     "toolCameraMove": "カメラワーク",
     "toolCameraMoveDesc": "カメラワークの説明を挿入",
     "toolFrameRef": "先頭・末尾フレーム参照",
-    "toolFrameRefDesc": "クリップ末尾フレームを参照に選ぶ",
-    "toolFrameRefItem": "クリップ · {index} 末尾フレーム",
-    "toolFrameRefEmpty": "利用できる末尾フレームがありません。先に他のクリップを生成してください",
-    "toolFrameRefTipTitle": "機能説明",
-    "toolFrameRefTipBody": "指定した動画の最後のフレームから生成し、クリップ間の画面のつながりを保ちます。",
-    "toolFrameRef": "先頭・末尾フレーム参照",
     "toolFrameRefDesc": "クリップの末尾フレームを参照に選ぶ",
-    "toolFrameRefHelpTitle": "機能説明",
-    "toolFrameRefHelp": "指定動画の最終フレームを基に生成し、クリップ間の画面の一貫したつながりを保ちます。",
     "toolFrameRefItem": "クリップ · {index} 末尾フレーム",
     "toolFrameRefEmpty": "参照できる末尾フレームがありません",
+    "toolFrameRefTipTitle": "機能説明",
+    "toolFrameRefTipBody": "指定した動画の最後のフレームから生成し、クリップ間の画面のつながりを保ちます。",
+    "toolFrameRefHelpTitle": "機能説明",
+    "toolFrameRefHelp": "指定動画の最終フレームを基に生成し、クリップ間の画面の一貫したつながりを保ちます。",
     "addSegment": "クリップを追加",
     "segmentLabel": "クリップ {index}",
     "segmentTitle": "クリップ {index}",

@@ -72,26 +72,7 @@ export interface CommunityItem {
   type: 'video' | 'image'
 }
 
-/** 订阅周期 */
-export type PricingCycle = 'yearly' | 'quarterly' | 'monthly'
-
-/** 单周期价格 */
-export interface PricingCycleOffer {
-  price: number
-  originalPrice?: number
-  /** 折合月价文案参数（数值） */
-  monthlyPrice?: number
-  /** 积分单价（元/积分） */
-  pointUnitPrice?: number
-  renewPrice?: number
-  /** 折扣展示，如 45 / 76 / 88 */
-  discountOff?: number
-  pointsPerMonth: number
-  estimateImages: number
-  estimateVideos: number
-}
-
-/** 定价方案 */
+/** 定价方案（一次购买到账，无月/季/年周期） */
 export interface PricingPlan {
   id: string
   /** i18n：pricing.plans.{id}.name */
@@ -102,7 +83,14 @@ export interface PricingPlan {
   promoKey?: string
   concurrentTasks: number | 'unlimited'
   storageGb: number
-  cycles: Record<PricingCycle, PricingCycleOffer>
+  price: number
+  originalPrice?: number
+  /** 折扣展示，如 45 / 76 / 88 */
+  discountOff?: number
+  /** 一次到账积分（不过期） */
+  points: number
+  estimateImages: number
+  estimateVideos: number
   /** 限时活动 i18n keys */
   limitedOfferKeys: string[]
   /** 基础权益 i18n keys */
