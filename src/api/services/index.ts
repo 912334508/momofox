@@ -7,6 +7,8 @@ import type {
   CommunityItem,
   PricingPlan,
   UserProfile,
+  BillingOrder,
+  MonthUsageDetail,
   CreateCard,
   CreateSkill,
   ChatInfo,
@@ -18,6 +20,7 @@ import assetsData from '@/data/mock/assets.json'
 import communityData from '@/data/mock/community.json'
 import pricingData from '@/data/mock/pricing.json'
 import profileData from '@/data/mock/profile.json'
+import billingOrdersData from '@/data/mock/billing-orders.json'
 import createData from '@/data/mock/create.json'
 import chatData from '@/data/mock/chat.json'
 
@@ -80,12 +83,148 @@ export const pricingService = {
   },
 }
 
+const PROFILE_STORAGE_KEY = 'filmflow_user_profile'
+
+type StoredProfilePatch = Pick<UserProfile, 'name' | 'avatar'>
+
+function readStoredProfile(): StoredProfilePatch | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StoredProfilePatch>
+    if (!parsed || typeof parsed !== 'object') return null
+    return {
+      name: typeof parsed.name === 'string' ? parsed.name : '',
+      avatar: typeof parsed.avatar === 'string' ? parsed.avatar : '',
+    }
+  } catch {
+    return null
+  }
+}
+
+function writeStoredProfile(patch: StoredProfilePatch) {
+  localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(patch))
+}
+
+function mergeProfile(base: UserProfile, stored: StoredProfilePatch | null): UserProfile {
+  if (!stored) return { ...base, usage: { ...base.usage } }
+  return {
+    ...base,
+    usage: { ...base.usage },
+    name: stored.name.trim() || base.name,
+    avatar: stored.avatar.trim() || base.avatar,
+  }
+}
+
 /** 用户资料服务 */
 export const profileService = {
   async getProfile(): Promise<UserProfile> {
-    if (API_CONFIG.useMock) return mockDelay(profileData as UserProfile)
+    if (API_CONFIG.useMock) {
+      const base = profileData as UserProfile
+      return mockDelay(mergeProfile(base, readStoredProfile()))
+    }
     return apiRequest<UserProfile>('/profile')
   },
+
+  async updateProfile(patch: Partial<StoredProfilePatch>): Promise<UserProfile> {
+    if (API_CONFIG.useMock) {
+      const base = profileData as UserProfile
+      const current = mergeProfile(base, readStoredProfile())
+      const next: StoredProfilePatch = {
+        name: (patch.name ?? current.name).trim() || current.name,
+        avatar: (patch.avatar ?? current.avatar).trim() || current.avatar,
+      }
+      writeStoredProfile(next)
+      return mockDelay(mergeProfile(base, next), 220)
+    }
+    return apiRequest<UserProfile>('/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    })
+  },
+
+  async getBillingOrders(): Promise<BillingOrder[]> {
+    if (API_CONFIG.useMock) return mockDelay(billingOrdersData as BillingOrder[])
+    return apiRequest<BillingOrder[]>('/profile/orders')
+  },
+
+  /** 可切换月份列表（近 6 个月，含当月） */
+  async getUsageMonths(): Promise<string[]> {
+    if (API_CONFIG.useMock) return mockDelay(listRecentMonths(6), 40)
+    return apiRequest<string[]>('/profile/usage/months')
+  },
+
+  async getMonthUsage(month: string): Promise<MonthUsageDetail> {
+    if (API_CONFIG.useMock) return mockDelay(buildMockMonthUsage(month), 120)
+    return apiRequest<MonthUsageDetail>(`/profile/usage/${month}`)
+  },
+}
+
+function listRecentMonths(count: number): string[] {
+  const now = new Date()
+  const months: string[] = []
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    months.push(formatMonthKey(d.getFullYear(), d.getMonth() + 1))
+  }
+  return months
+}
+
+function formatMonthKey(year: number, month: number) {
+  return `${year}-${String(month).padStart(2, '0')}`
+}
+
+function seededUnit(seed: number) {
+  const x = Math.sin(seed * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+
+function buildMockMonthUsage(month: string): MonthUsageDetail {
+  const match = /^(\d{4})-(\d{2})$/.exec(month)
+  const now = new Date()
+  const year = match ? Number(match[1]) : now.getFullYear()
+  const mon = match ? Number(match[2]) : now.getMonth() + 1
+  const daysInMonth = new Date(year, mon, 0).getDate()
+  const isCurrent = year === now.getFullYear() && mon === now.getMonth() + 1
+  const today = now.getDate()
+
+  const days = []
+  let used = 0
+  for (let day = 1; day <= daysInMonth; day++) {
+    if (isCurrent && day > today) {
+      days.push({ day, points: 0 })
+      continue
+    }
+    const points = Math.round(18 + seededUnit(year * 10000 + mon * 100 + day) * 150)
+    used += points
+    days.push({ day, points })
+  }
+
+  const base = profileData as UserProfile
+  // 当月对齐资料总用量，按比例缩放每日柱
+  if (isCurrent && used > 0 && base.usage.used > 0) {
+    const scale = base.usage.used / used
+    used = 0
+    for (const item of days) {
+      if (item.points <= 0) continue
+      item.points = Math.max(1, Math.round(item.points * scale))
+      used += item.points
+    }
+  }
+
+  return {
+    month: formatMonthKey(year, mon),
+    days,
+    used,
+    total: base.usage.total,
+    renderedVideos: isCurrent
+      ? base.usage.renderedVideos
+      : Math.max(8, Math.round(used / 60)),
+    totalMinutes: isCurrent ? base.usage.totalMinutes : Math.max(20, Math.round(used / 18)),
+    remainingExports: isCurrent
+      ? base.usage.remainingExports
+      : `${Math.max(0, Math.round((base.usage.total - used) / 80))} 次 4K 导出`,
+  }
 }
 
 /** 创作首页服务 */

@@ -30,6 +30,7 @@ import {
   getNodeDefinition,
   getPortActions,
   getPortMenu,
+  getPortMenuTitleKey,
   type CanvasPortSide,
 } from '@/canvas/registry'
 import { useCanvasDocument } from '@/composables/useCanvasDocument'
@@ -129,7 +130,14 @@ const dropPortActions = computed(() => {
   if (!drop) return []
   const node = canvas.nodes.value.find((n) => n.id === drop.nodeId)
   if (!node) return []
-  return [...getPortActions(node.type, drop.side)]
+  return [...getPortActions(node.type, drop.side, node.data)]
+})
+const dropPortTitleKey = computed(() => {
+  const drop = dropPortMenu.value
+  if (!drop) return undefined
+  const node = canvas.nodes.value.find((n) => n.id === drop.nodeId)
+  if (!node) return undefined
+  return getPortMenuTitleKey(node.type, drop.side)
 })
 
 let connectStart: OnConnectStartParams | null = null
@@ -187,7 +195,7 @@ function dropPortKindsFor(nodeId: string, side: CanvasPortSide): CanvasNodeKind[
 function dropPortActionsFor(nodeId: string, side: CanvasPortSide) {
   const node = canvas.nodes.value.find((n) => n.id === nodeId)
   if (!node) return []
-  return [...getPortActions(node.type, side)]
+  return [...getPortActions(node.type, side, node.data)]
 }
 /** rAF 合并触控板高频 wheel，避免每事件触发一次 setViewport */
 type WheelBatch = {
@@ -325,6 +333,13 @@ async function runPortAction(
   if (node.type === 'script' && actionId === 'scriptAssetGroup') {
     await canvas.runScriptAssetAction(nodeId, 'assetGroup', at)
     return
+  }
+  if (node.type === 'script' && actionId === 'scriptStoryboard') {
+    await canvas.runScriptStoryboard(nodeId, at)
+    return
+  }
+  if (node.type === 'storyboard' && actionId.startsWith('storyboardVideo:')) {
+    canvas.runStoryboardShotVideo(nodeId, actionId.slice('storyboardVideo:'.length), at)
   }
 }
 
@@ -826,6 +841,7 @@ onUnmounted(() => {
       :side="dropPortMenu?.side || 'ref'"
       :kinds="dropPortKinds"
       :actions="dropPortActions"
+      :title-key="dropPortTitleKey"
       :anchor-point="
         dropPortMenu
           ? { x: dropPortMenu.clientX, y: dropPortMenu.clientY }

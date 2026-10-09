@@ -1283,22 +1283,166 @@
   },
   "profile": {
     "avatarAlt": "아바타",
+    "displayName": "닉네임",
+    "displayNamePlaceholder": "표시 이름 입력",
+    "editName": "이름 수정",
+    "nameLimitHint": "한글/한자 최대 10자, 영문 최대 20자",
+    "changeAvatar": "사진 변경",
+    "avatarUploading": "업로드 중…",
+    "profileSaved": "프로필이 저장되었습니다",
+    "menu": {
+      "center": "개인 센터",
+      "orders": "주문 내역",
+      "community": "교류 커뮤니티",
+      "feedback": "의견 보내기",
+      "notices": "알림",
+      "logout": "로그아웃"
+    },
     "monthlyUsage": "이번 달 사용량",
+    "dailyUsageChart": "일별 사용량 차트",
+    "usagePrevMonth": "이전 달",
+    "usageNextMonth": "다음 달",
+    "usagePointsUnit": "포인트",
+    "usageDayTip": "{day}일 · {points} 포인트",
     "renderedVideos": "렌더링된 영상: {count}개",
     "totalMinutes": "누적 시간: {count}분",
     "remainingExports": "남은 크레딧 약 {value}",
-    "rechargeOrders": "충전 내역",
+    "rechargeOrders": "주문 내역",
     "rechargeDesc": "청구서 및 영수증 보기 →",
+    "ordersEmpty": "주문 내역이 없습니다",
+    "ordersFilterEmpty": "이 분류에 기록이 없습니다",
+    "orderFilter": {
+      "all": "전체",
+      "recharge": "충전",
+      "consume": "사용"
+    },
+    "orderPointsUnit": "포인트",
+    "orderAmount": "¥{value}",
+    "orderType": {
+      "recharge": "충전",
+      "consume": "사용"
+    },
+    "orderStatus": {
+      "success": "완료",
+      "pending": "처리 중",
+      "failed": "실패",
+      "refunded": "환불됨"
+    },
+    "orderItems": {
+      "renderVideo": "영상 렌더링",
+      "export4k": "4K 내보내기",
+      "planAdvanced": "고급 플랜",
+      "genImage": "이미지 생성",
+      "storyboardBatch": "스토리보드 일괄 생성",
+      "planStandard": "스탠다드 플랜",
+      "pointsPack": "포인트 팩",
+      "agentRun": "Agent 작업"
+    },
     "support": "전담 고객지원",
     "supportDesc": "온라인 · 대화 시작",
+    "openCommunity": "크리에이터 커뮤니티로 →",
     "feedback": "의견 보내기",
-    "feedbackPlaceholder": "아이디어나 버그를 알려 주세요…",
+    "feedbackIntro": "버그, 기능 제안, UX 의견을 남겨 주세요. 티켓으로 추적합니다.",
+    "feedbackCategory": "유형",
+    "feedbackTitle": "제목",
+    "feedbackTitlePlaceholder": "문제나 제안을 한 줄로 요약",
+    "feedbackContent": "상세 내용",
+    "feedbackPlaceholder": "상황, 기대 결과, 재현 단계를 적어 주세요",
+    "feedbackContentHint": "최소 {min}자. 구체적일수록 더 빠르게 처리됩니다",
+    "feedbackContact": "연락처",
+    "feedbackContactPlaceholder": "전화 / 위챗 / 이메일 (선택)",
+    "feedbackOptional": "선택",
+    "feedbackAttach": "스크린샷",
+    "feedbackAttachAdd": "이미지 추가",
+    "feedbackAttachHint": "최대 3장",
+    "feedbackAttachRemove": "이미지 제거",
+    "feedbackSubmit": "피드백 제출",
+    "feedbackSubmitting": "제출 중…",
+    "feedbackReset": "초기화",
+    "feedbackThanks": "제출 완료",
+    "feedbackTicketHint": "티켓 번호 {id}. 왼쪽 ‘알림’에서 진행 상태를 확인할 수 있습니다.",
+    "feedbackContinue": "계속 작성",
+    "noticesIntro": "피드백 진행, 시스템 공지, 커뮤니티 활동 알림이 여기에 모입니다.",
+    "noticesMarkAll": "모두 읽음",
+    "noticesUnread": "읽지 않음",
+    "noticesEmpty": "이 분류에 알림이 없습니다",
+    "noticesCommunityEmpty": "커뮤니티 알림이 없습니다. 좋아요·댓글이 여기에 표시됩니다.",
+    "noticesGoFeedback": "피드백 작성 →",
+    "noticeFilter": {
+      "all": "전체",
+      "feedback": "피드백",
+      "system": "시스템",
+      "community": "커뮤니티"
+    },
+    "notices": {
+      "feedbackBody": "티켓 {id} 상태: {status}"
+    },
+    "noticeItems": {
+      "pointsGrant": {
+        "title": "포인트 지급 안내",
+        "body": "이번 달 멤버십 포인트가 지급되었습니다. 개인 센터에서 잔액을 확인하세요."
+      },
+      "maintenance": {
+        "title": "시스템 점검 안내",
+        "body": "10월 12일 02:00–04:00 정기 점검이 있습니다. 일부 생성 기능이 잠시 중단될 수 있습니다."
+      },
+      "termsUpdate": {
+        "title": "약관 업데이트",
+        "body": "이용약관과 개인정보 처리방침이 업데이트되었습니다. 확인해 주세요."
+      },
+      "postLiked": {
+        "title": "작품에 좋아요",
+        "body": "{actor}님이 회원님의 커뮤니티 게시물에 좋아요를 눌렀습니다."
+      },
+      "postCommented": {
+        "title": "새 댓글",
+        "body": "{actor}님이 회원님의 커뮤니티 게시물에 댓글을 남겼습니다."
+      }
+    },
+    "feedbackCategories": {
+      "bug": "버그",
+      "feature": "기능 제안",
+      "experience": "UX",
+      "billing": "결제",
+      "other": "기타"
+    },
+    "feedbackStatus": {
+      "received": "접수됨",
+      "processing": "처리 중",
+      "done": "완료"
+    },
+    "feedbackSeed": {
+      "FB-260901": "캔버스에서 스토리보드 일괄 내보내기",
+      "FB-260928": "스크립트 분석이 가끔 멈춤"
+    },
+    "feedbackOpenThread": "답장하기 →",
+    "feedbackThreadTitle": "피드백 대화",
+    "feedbackThreadClose": "닫기",
+    "feedbackRoleUser": "나",
+    "feedbackRoleSupport": "지원팀",
+    "feedbackReplyPlaceholder": "추가 설명, 진행 문의 또는 답장을 입력…",
+    "feedbackReplyShortcut": "Ctrl / ⌘ + Enter 전송",
+    "feedbackReplyAttach": "이미지 추가",
+    "feedbackReplyAttachHint": "최대 {n}장",
+    "feedbackReplySend": "보내기",
+    "feedbackReplySending": "전송 중…",
+    "feedbackReplyAuto": "추가 내용을 확인했습니다. 계속 확인 후 빠르게 답변드리겠습니다.",
+    "feedbackThread": {
+      "FB-260901_u1": "캔버스에서 스토리보드 이미지를 한 번에 내보낼 수 있으면 좋겠어요.",
+      "FB-260901_s1": "감사합니다! 일괄 내보내기는 로드맵에 있으며 다음 버전에서 지원할 예정입니다.",
+      "FB-260901_u2": "PNG와 ZIP을 기본으로 해줄 수 있나요?",
+      "FB-260901_s2": "네. PNG + ZIP을 기본으로 진행하고, 출시되면 알려드리겠습니다.",
+      "FB-260928_u1": "스크립트 분석이 가끔 멈춰서 새로고침해야 합니다.",
+      "FB-260928_s1": "재현을 확인했고 타임아웃/메모리를 점검 중입니다. 수정되면 알려드릴게요."
+    },
     "accountSettings": "계정 설정",
     "accountSettingsDesc": "비밀번호 · 알림 · 개인정보",
     "language": "인터페이스 언어",
     "languageDesc": "즉시 적용되며 새로고침 후에도 유지됩니다",
     "logout": "로그아웃",
-    "logoutDesc": "현재 계정에서 안전하게 로그아웃"
+    "logoutDesc": "현재 계정에서 안전하게 로그아웃",
+    "logoutPrompt": "현재 계정에서 로그아웃할까요?",
+    "logoutConfirm": "로그아웃 확인"
   },
   "projects": {
     "title": "프로젝트",

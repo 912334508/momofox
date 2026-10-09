@@ -15,6 +15,9 @@ import { canConnectKinds, canGenerateKind, getPortMenu } from '@/canvas/registry
 import { runNode } from '@/canvas/engine'
 import { canvasService, type CanvasDocScope } from '@/api/services/canvasService'
 import { canvasAssetService } from '@/api/services/canvasAssetService'
+import { canvasStoryboardService } from '@/api/services/canvasStoryboardService'
+import { listStoryboardShotOuts, storyboardPromptForVideo } from '@/canvas/storyboardModel'
+import { i18n } from '@/i18n'
 import { randomCanvasTestImage } from '@/data/mock/canvas-test-images'
 import { layoutCanvasNodes, type CanvasLayoutDirection } from '@/canvas/layoutCanvas'
 import { syncEpisodeCanvasBodyToAnalysis } from '@/canvas/projectCanvasAdapter'
@@ -31,6 +34,8 @@ function plainFromHtml(raw?: string) {
     .replace(/\s+/g, ' ')
     .trim()
 }
+
+const storyboardBusy = new Set<string>()
 
 const doc = ref<CanvasDocument | null>(null)
 const loading = ref(false)
@@ -445,6 +450,115 @@ export function useCanvasDocument() {
     }
   }
 
+  async function runScriptStoryboard(sourceId: string, at?: { x: number; y: number }) {
+    const source = nodes.value.find((node) => node.id === sourceId)
+    if (!source || source.type !== 'script') return
+
+    const existingEdge = edges.value.find((edge) => {
+      if (edge.source !== sourceId) return false
+      return nodes.value.some((node) => node.id === edge.target && node.type === 'storyboard')
+    })
+    const existingNode = existingEdge
+      ? nodes.value.find((node) => node.id === existingEdge.target && node.type === 'storyboard')
+      : undefined
+    if (existingNode && existingNode.data.status !== 'error') {
+      selectedNodeId.value = existingNode.id
+      return
+    }
+    if (storyboardBusy.has(sourceId)) return
+    storyboardBusy.add(sourceId)
+
+    const size = defaultSizeFor('storyboard')
+    const position = at
+      ? { x: at.x - size.width / 2, y: at.y - size.height / 2 }
+      : {
+          x: source.position.x + besideOffsetX(source.type, source.data.width),
+          y: source.position.y,
+        }
+    const node =
+      existingNode ??
+      addNode('storyboard', position, {
+        title: source.data.title?.trim() || '分镜',
+        status: 'running',
+        storyboard: { projectName: '', episodes: [] },
+      })
+    if (!node) {
+      storyboardBusy.delete(sourceId)
+      return
+    }
+    if (existingNode) {
+      updateNodeData(node.id, { status: 'running', errorMessage: undefined })
+    } else {
+      connect(source.id, node.id)
+    }
+    selectedNodeId.value = node.id
+    await persist({ flush: true })
+
+    try {
+      const scope = docScope.value
+      const payload = await canvasStoryboardService.generate({
+        script: plainFromHtml(source.data.bodyText),
+        scriptNodeId: source.id,
+        projectId: scope.mode === 'episode' ? scope.projectId : undefined,
+        episodeId: scope.mode === 'episode' ? scope.episodeId : undefined,
+      })
+      updateNodeData(node.id, {
+        status: 'ready',
+        title: payload.episodes[0]?.name || payload.projectName || node.data.title,
+        storyboard: payload,
+        errorMessage: undefined,
+      })
+      await persist({ flush: true })
+    } catch (error) {
+      updateNodeData(node.id, {
+        status: 'error',
+        errorMessage: error instanceof Error ? error.message : 'storyboard-generate-failed',
+      })
+      await persist({ flush: true })
+    } finally {
+      storyboardBusy.delete(sourceId)
+    }
+  }
+
+  /** 按一条分镜新建（或回到已有）视频节点，并把该镜头提示词写入编辑框 */
+  function runStoryboardShotVideo(sourceId: string, shotId: string, at?: { x: number; y: number }) {
+    const source = nodes.value.find((node) => node.id === sourceId)
+    if (!source || source.type !== 'storyboard' || !shotId) return
+    const shot = listStoryboardShotOuts(source.data.storyboard).find((item) => item.id === shotId)
+    if (!shot) return
+
+    const existing = edges.value.find((edge) => {
+      if (edge.source !== sourceId) return false
+      const target = nodes.value.find((node) => node.id === edge.target && node.type === 'video')
+      return target?.data.storyboardShotId === shotId
+    })
+    if (existing) {
+      selectedNodeId.value = existing.target
+      return
+    }
+
+    const narration = i18n.global.t('canvas.storyboard.narration')
+    const size = defaultSizeFor('video')
+    const outgoing = edges.value.filter((edge) => edge.source === sourceId)
+    const position = at
+      ? { x: at.x - size.width / 2, y: at.y - size.height / 2 }
+      : {
+          x: source.position.x + besideOffsetX(source.type, source.data.width),
+          y: source.position.y + outgoing.length * (size.height + 36),
+        }
+    const node = addNode('video', position, {
+      title: shot.name,
+      prompt: storyboardPromptForVideo(shot.prompt, narration),
+      duration: Math.max(1, Math.round(shot.durationSec || 0) || 4),
+      status: 'idle',
+      mediaUrl: '',
+      thumbUrl: '',
+      storyboardShotId: shotId,
+    })
+    if (!node) return
+    connect(source.id, node.id, 'out', 'ref')
+  }
+
   function removeNode(id: string) {
     if (!doc.value) return
     const nextNodes = doc.value.nodes.filter((n) => n.id !== id)
@@ -574,6 +688,8 @@ export function useCanvasDocument() {
     fitHintNodes,
     generateSelected,
     runScriptAssetAction,
+    runScriptStoryboard,
+    runStoryboardShotVideo,
     persist,
     exportWorkflowJson,
     importWorkflowJson,

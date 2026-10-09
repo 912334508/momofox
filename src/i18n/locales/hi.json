@@ -1283,22 +1283,166 @@
   },
   "profile": {
     "avatarAlt": "अवतार",
+    "displayName": "प्रदर्शित नाम",
+    "displayNamePlaceholder": "नाम दर्ज करें",
+    "editName": "नाम संपादित करें",
+    "nameLimitHint": "अधिकतम 10 चीनी अक्षर या 20 अंग्रेज़ी अक्षर",
+    "changeAvatar": "फ़ोटो बदलें",
+    "avatarUploading": "अपलोड हो रहा है…",
+    "profileSaved": "प्रोफ़ाइल सहेजी गई",
+    "menu": {
+      "center": "व्यक्तिगत केंद्र",
+      "orders": "ऑर्डर रिकॉर्ड",
+      "community": "समुदाय",
+      "feedback": "फ़ीडबैक",
+      "notices": "सूचनाएँ",
+      "logout": "लॉग आउट"
+    },
     "monthlyUsage": "इस महीने का उपयोग",
+    "dailyUsageChart": "दैनिक उपयोग चार्ट",
+    "usagePrevMonth": "पिछला महीना",
+    "usageNextMonth": "अगला महीना",
+    "usagePointsUnit": "क्रेडिट",
+    "usageDayTip": "दिन {day} · {points} क्रेडिट",
     "renderedVideos": "रेंडर वीडियो: {count}",
     "totalMinutes": "कुल समय: {count} मिनट",
     "remainingExports": "शेष क्रेडिट ≈ {value}",
-    "rechargeOrders": "ऑर्डर",
+    "rechargeOrders": "ऑर्डर रिकॉर्ड",
     "rechargeDesc": "बिल और इनवॉइस देखें →",
+    "ordersEmpty": "अभी कोई ऑर्डर नहीं",
+    "ordersFilterEmpty": "इस श्रेणी में कोई रिकॉर्ड नहीं",
+    "orderFilter": {
+      "all": "सभी",
+      "recharge": "रिचार्ज",
+      "consume": "खर्च"
+    },
+    "orderPointsUnit": "अंक",
+    "orderAmount": "¥{value}",
+    "orderType": {
+      "recharge": "रिचार्ज",
+      "consume": "खर्च"
+    },
+    "orderStatus": {
+      "success": "पूर्ण",
+      "pending": "प्रगति में",
+      "failed": "विफल",
+      "refunded": "रिफ़ंड"
+    },
+    "orderItems": {
+      "renderVideo": "वीडियो रेंडर",
+      "export4k": "4K एक्सपोर्ट",
+      "planAdvanced": "एडवांस्ड प्लान",
+      "genImage": "इमेज जनरेशन",
+      "storyboardBatch": "स्टोरीबोर्ड बैच",
+      "planStandard": "स्टैंडर्ड प्लान",
+      "pointsPack": "पॉइंट्स पैक",
+      "agentRun": "Agent कार्य"
+    },
     "support": "समर्थन",
     "supportDesc": "ऑनलाइन · चैट शुरू करें",
+    "openCommunity": "क्रिएटर कम्युनिटी खोलें →",
     "feedback": "फ़ीडबैक",
-    "feedbackPlaceholder": "अपने विचार या बग बताएँ…",
+    "feedbackIntro": "बग, फीचर अनुरोध या UX सुझाव भेजें। हम हर सबमिशन को टिकट के रूप में ट्रैक करेंगे।",
+    "feedbackCategory": "श्रेणी",
+    "feedbackTitle": "शीर्षक",
+    "feedbackTitlePlaceholder": "समस्या या सुझाव एक पंक्ति में",
+    "feedbackContent": "विवरण",
+    "feedbackPlaceholder": "क्या हुआ, आप क्या अपेक्षा करते थे, और पुनरुत्पादन चरण (यदि हों)",
+    "feedbackContentHint": "कम से कम {min} अक्षर — जितना विस्तार, उतनी तेज़ प्रतिक्रिया",
+    "feedbackContact": "संपर्क",
+    "feedbackContactPlaceholder": "फ़ोन / WeChat / ईमेल (वैकल्पिक)",
+    "feedbackOptional": "वैकल्पिक",
+    "feedbackAttach": "स्क्रीनशॉट",
+    "feedbackAttachAdd": "छवि जोड़ें",
+    "feedbackAttachHint": "अधिकतम 3 छवियाँ",
+    "feedbackAttachRemove": "छवि हटाएँ",
+    "feedbackSubmit": "फ़ीडबैक भेजें",
+    "feedbackSubmitting": "भेजा जा रहा है…",
+    "feedbackReset": "फ़ॉर्म साफ़ करें",
+    "feedbackThanks": "फ़ीडबैक सबमिट हो गया",
+    "feedbackTicketHint": "टिकट {id}. बाईं ओर ‘सूचनाएँ’ में प्रगति देखें।",
+    "feedbackContinue": "और भेजें",
+    "noticesIntro": "फ़ीडबैक अपडेट, सिस्टम घोषणाएँ और समुदाय गतिविधि यहाँ दिखेंगी।",
+    "noticesMarkAll": "सभी पढ़ा हुआ",
+    "noticesUnread": "अपठित",
+    "noticesEmpty": "इस श्रेणी में कोई सूचना नहीं",
+    "noticesCommunityEmpty": "अभी कोई समुदाय सूचना नहीं। लाइक और टिप्पणियाँ यहाँ दिखेंगी।",
+    "noticesGoFeedback": "फ़ीडबैक भेजें →",
+    "noticeFilter": {
+      "all": "सभी",
+      "feedback": "फ़ीडबैक",
+      "system": "सिस्टम",
+      "community": "समुदाय"
+    },
+    "notices": {
+      "feedbackBody": "टिकट {id} स्थिति: {status}"
+    },
+    "noticeItems": {
+      "pointsGrant": {
+        "title": "क्रेडिट जमा",
+        "body": "इस महीने की सदस्यता क्रेडिट जारी हो गई। प्रोफ़ाइल में बैलेंस देखें।"
+      },
+      "maintenance": {
+        "title": "सिस्टम रखरखाव",
+        "body": "12 अक्टूबर 02:00–04:00 रखरखाव। कुछ जनरेशन सेवाएँ थोड़ी देर अनुपलब्ध हो सकती हैं।"
+      },
+      "termsUpdate": {
+        "title": "नियम अपडेट",
+        "body": "सेवा की शर्तें और गोपनीयता नीति अपडेट हुई हैं। सुविधा अनुसार देखें।"
+      },
+      "postLiked": {
+        "title": "पोस्ट को लाइक मिला",
+        "body": "{actor} ने आपकी समुदाय पोस्ट को लाइक किया।"
+      },
+      "postCommented": {
+        "title": "नई टिप्पणी",
+        "body": "{actor} ने आपकी समुदाय पोस्ट पर टिप्पणी की।"
+      }
+    },
+    "feedbackCategories": {
+      "bug": "बग",
+      "feature": "फीचर",
+      "experience": "UX",
+      "billing": "बिलिंग",
+      "other": "अन्य"
+    },
+    "feedbackStatus": {
+      "received": "प्राप्त",
+      "processing": "प्रगति में",
+      "done": "पूर्ण"
+    },
+    "feedbackSeed": {
+      "FB-260901": "कैनवास से स्टोरीबोर्ड बैच एक्सपोर्ट",
+      "FB-260928": "स्क्रिप्ट पार्स कभी-कभी रुक जाता है"
+    },
+    "feedbackOpenThread": "जवाब दें →",
+    "feedbackThreadTitle": "फ़ीडबैक बातचीत",
+    "feedbackThreadClose": "बंद करें",
+    "feedbackRoleUser": "आप",
+    "feedbackRoleSupport": "सपोर्ट",
+    "feedbackReplyPlaceholder": "विवरण जोड़ें, प्रगति पूछें या जवाब लिखें…",
+    "feedbackReplyShortcut": "Ctrl / ⌘ + Enter से भेजें",
+    "feedbackReplyAttach": "छवि जोड़ें",
+    "feedbackReplyAttachHint": "अधिकतम {n}",
+    "feedbackReplySend": "भेजें",
+    "feedbackReplySending": "भेजा जा रहा है…",
+    "feedbackReplyAuto": "आपका अपडेट मिल गया। हम जारी रखेंगे और जल्द जवाब देंगे।",
+    "feedbackThread": {
+      "FB-260901_u1": "कैनवास पर स्टोरीबोर्ड इमेज का वन-क्लिक बैच एक्सपोर्ट चाहिए।",
+      "FB-260901_s1": "धन्यवाद! बैच एक्सपोर्ट रोडमैप पर है — अगले संस्करण में चयनित नोड पैकेजिंग आएगी।",
+      "FB-260901_u2": "क्या PNG + ZIP डिफ़ॉल्ट हो सकता है?",
+      "FB-260901_s2": "हाँ। हम PNG + ZIP डिफ़ॉल्ट रखेंगे और लाइव होने पर बताएँगे।",
+      "FB-260928_u1": "स्क्रिप्ट पार्सिंग कभी-कभी फ्रीज़ हो जाती है और रिफ़्रेश करना पड़ता है।",
+      "FB-260928_s1": "हमने इसे दोहराया है और टाइमआउट/मेमोरी जाँच रहे हैं। ठीक होने पर अपडेट देंगे।"
+    },
     "accountSettings": "खाता सेटिंग",
     "accountSettingsDesc": "पासवर्ड · सूचना · गोपनीयता",
     "language": "इंटरफ़ेस भाषा",
     "languageDesc": "तुरंत लागू होता है और रीफ़्रेश के बाद भी बना रहता है",
     "logout": "लॉग आउट",
-    "logoutDesc": "इस खाते से सुरक्षित रूप से बाहर निकलें"
+    "logoutDesc": "इस खाते से सुरक्षित रूप से बाहर निकलें",
+    "logoutPrompt": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
+    "logoutConfirm": "लॉग आउट की पुष्टि"
   },
   "projects": {
     "title": "प्रोजेक्ट",

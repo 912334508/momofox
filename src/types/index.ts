@@ -114,6 +114,41 @@ export interface UserProfile {
   }
 }
 
+/** 某日用量（积分） */
+export interface DailyUsagePoint {
+  day: number
+  points: number
+}
+
+/** 某月用量明细 */
+export interface MonthUsageDetail {
+  /** YYYY-MM */
+  month: string
+  days: DailyUsagePoint[]
+  used: number
+  total: number
+  renderedVideos: number
+  totalMinutes: number
+  remainingExports: string
+}
+
+/** 充值 / 消费流水 */
+export type BillingOrderType = 'recharge' | 'consume'
+export type BillingOrderStatus = 'success' | 'pending' | 'failed' | 'refunded'
+
+export interface BillingOrder {
+  id: string
+  type: BillingOrderType
+  /** i18n key：`profile.orderItems.{titleKey}` */
+  titleKey: string
+  /** 积分变动：充值为正，消费为负 */
+  points: number
+  /** 实付金额（元）；消费类为 null */
+  amount: number | null
+  status: BillingOrderStatus
+  createdAt: string
+}
+
 /** 创作首页卡片 */
 export interface CreateCard {
   id: string

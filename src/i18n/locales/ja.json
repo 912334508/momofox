@@ -1285,22 +1285,166 @@
   },
   "profile": {
     "avatarAlt": "アバター",
+    "displayName": "表示名",
+    "displayNamePlaceholder": "表示名を入力",
+    "editName": "名前を編集",
+    "nameLimitHint": "漢字は最大 10 文字、英字は最大 20 文字",
+    "changeAvatar": "写真を変更",
+    "avatarUploading": "アップロード中…",
+    "profileSaved": "プロフィールを保存しました",
+    "menu": {
+      "center": "個人センター",
+      "orders": "注文履歴",
+      "community": "交流コミュニティ",
+      "feedback": "フィードバック",
+      "notices": "通知",
+      "logout": "ログアウト"
+    },
     "monthlyUsage": "今月の利用量",
+    "dailyUsageChart": "日別利用量チャート",
+    "usagePrevMonth": "前月",
+    "usageNextMonth": "翌月",
+    "usagePointsUnit": "ポイント",
+    "usageDayTip": "{day} 日 · {points} pt",
     "renderedVideos": "レンダリング済み動画：{count} 本",
     "totalMinutes": "累計時間：{count} 分",
     "remainingExports": "残クレジット 約 {value}",
     "rechargeOrders": "注文履歴",
     "rechargeDesc": "請求と請求書を確認 →",
+    "ordersEmpty": "注文履歴はまだありません",
+    "ordersFilterEmpty": "この分類の記録はありません",
+    "orderFilter": {
+      "all": "すべて",
+      "recharge": "チャージ",
+      "consume": "消費"
+    },
+    "orderPointsUnit": "pt",
+    "orderAmount": "¥{value}",
+    "orderType": {
+      "recharge": "チャージ",
+      "consume": "消費"
+    },
+    "orderStatus": {
+      "success": "完了",
+      "pending": "処理中",
+      "failed": "失敗",
+      "refunded": "返金済み"
+    },
+    "orderItems": {
+      "renderVideo": "動画レンダリング",
+      "export4k": "4K 書き出し",
+      "planAdvanced": "アドバンスプラン",
+      "genImage": "画像生成",
+      "storyboardBatch": "絵コンテ一括生成",
+      "planStandard": "スタンダードプラン",
+      "pointsPack": "ポイントパック",
+      "agentRun": "Agent タスク"
+    },
     "support": "専属サポート",
     "supportDesc": "オンライン · チャットを開始",
+    "openCommunity": "クリエイターコミュニティへ →",
     "feedback": "フィードバック",
-    "feedbackPlaceholder": "ご意見やバグ報告をお聞かせください…",
+    "feedbackIntro": "不具合報告・機能要望・体験の改善点など、チケットとして対応します。",
+    "feedbackCategory": "種別",
+    "feedbackTitle": "タイトル",
+    "feedbackTitlePlaceholder": "問題や提案を一行で",
+    "feedbackContent": "詳細",
+    "feedbackPlaceholder": "発生内容、期待結果、再現手順があれば記入してください",
+    "feedbackContentHint": "最低 {min} 文字。具体的なほど対応が早くなります",
+    "feedbackContact": "連絡先",
+    "feedbackContactPlaceholder": "電話 / WeChat / メール（任意）",
+    "feedbackOptional": "任意",
+    "feedbackAttach": "スクリーンショット",
+    "feedbackAttachAdd": "画像を追加",
+    "feedbackAttachHint": "最大 3 枚",
+    "feedbackAttachRemove": "画像を削除",
+    "feedbackSubmit": "送信する",
+    "feedbackSubmitting": "送信中…",
+    "feedbackReset": "クリア",
+    "feedbackThanks": "送信完了",
+    "feedbackTicketHint": "チケット番号 {id}。左の「通知」で進捗を確認できます。",
+    "feedbackContinue": "続けて送信",
+    "noticesIntro": "フィードバック進捗、システムお知らせ、コミュニティのやり取りがここに集まります。",
+    "noticesMarkAll": "すべて既読",
+    "noticesUnread": "未読",
+    "noticesEmpty": "この分類の通知はありません",
+    "noticesCommunityEmpty": "コミュニティ通知はまだありません。いいねやコメントがここに表示されます。",
+    "noticesGoFeedback": "フィードバックを送る →",
+    "noticeFilter": {
+      "all": "すべて",
+      "feedback": "フィードバック",
+      "system": "システム",
+      "community": "コミュニティ"
+    },
+    "notices": {
+      "feedbackBody": "チケット {id} の状態：{status}"
+    },
+    "noticeItems": {
+      "pointsGrant": {
+        "title": "ポイント付与",
+        "body": "今月の会員ポイントを付与しました。個人センターで残高を確認できます。"
+      },
+      "maintenance": {
+        "title": "メンテナンスのお知らせ",
+        "body": "10/12 02:00–04:00 に定期メンテナンスを実施します。一部生成機能が一時停止する場合があります。"
+      },
+      "termsUpdate": {
+        "title": "利用規約の更新",
+        "body": "利用規約とプライバシーポリシーを更新しました。ご確認ください。"
+      },
+      "postLiked": {
+        "title": "作品にいいねが付きました",
+        "body": "{actor} があなたの投稿にいいねしました。"
+      },
+      "postCommented": {
+        "title": "新しいコメント",
+        "body": "{actor} があなたの投稿にコメントしました。"
+      }
+    },
+    "feedbackCategories": {
+      "bug": "不具合",
+      "feature": "機能要望",
+      "experience": "体験改善",
+      "billing": "課金",
+      "other": "その他"
+    },
+    "feedbackStatus": {
+      "received": "受付済み",
+      "processing": "対応中",
+      "done": "完了"
+    },
+    "feedbackSeed": {
+      "FB-260901": "キャンバスからの絵コンテ一括書き出し",
+      "FB-260928": "脚本解析が時々固まる"
+    },
+    "feedbackOpenThread": "返信する →",
+    "feedbackThreadTitle": "フィードバック会話",
+    "feedbackThreadClose": "閉じる",
+    "feedbackRoleUser": "自分",
+    "feedbackRoleSupport": "サポート",
+    "feedbackReplyPlaceholder": "補足や進捗確認、返信を入力…",
+    "feedbackReplyShortcut": "Ctrl / ⌘ + Enter で送信",
+    "feedbackReplyAttach": "画像を追加",
+    "feedbackReplyAttachHint": "最大 {n} 枚",
+    "feedbackReplySend": "送信",
+    "feedbackReplySending": "送信中…",
+    "feedbackReplyAuto": "追加情報を受け付けました。引き続き対応し、折り返しご連絡します。",
+    "feedbackThread": {
+      "FB-260901_u1": "キャンバスで絵コンテ画像を一括書き出しできるようにしてほしいです。",
+      "FB-260901_s1": "ご要望ありがとうございます。一括書き出しはロードマップにあり、次バージョンで対応予定です。",
+      "FB-260901_u2": "PNG と ZIP を優先できますか？",
+      "FB-260901_s2": "はい。PNG + ZIP をデフォルトで進め、公開時にご連絡します。",
+      "FB-260928_u1": "脚本解析が時々固まって、再読み込みが必要になります。",
+      "FB-260928_s1": "再現を確認しました。タイムアウトとメモリを調査中です。修正後にご連絡します。"
+    },
     "accountSettings": "アカウント設定",
     "accountSettingsDesc": "パスワード · 通知 · プライバシー",
     "language": "表示言語",
     "languageDesc": "すぐに反映され、再読み込み後も維持されます",
     "logout": "ログアウト",
-    "logoutDesc": "このアカウントから安全に退出"
+    "logoutDesc": "このアカウントから安全に退出",
+    "logoutPrompt": "このアカウントからログアウトしますか？",
+    "logoutConfirm": "ログアウトする"
   },
   "projects": {
     "title": "プロジェクト",

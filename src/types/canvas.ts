@@ -13,6 +13,7 @@ export type CanvasNodeKind =
   | 'audio'
   | 'assetGroup'
   | 'assetCategory'
+  | 'storyboard'
 
 export type CanvasScriptAssetStatus = 'idle' | 'running' | 'ready' | 'error'
 export type CanvasScriptAssetAction = 'aiDecompose' | 'assetGroup'
@@ -148,6 +149,76 @@ export interface CanvasNodeData {
   scriptEpisodeCount?: number
   /** 资产分类节点的后台定义 */
   assetCategory?: CanvasAssetCategoryNodeDef
+  /** 分镜节点：剧集 → 场次 → 镜头 */
+  storyboard?: CanvasStoryboardPayload
+  /** 当前准备按场次或镜头生成视频的目标 */
+  storyboardVideoTarget?: CanvasStoryboardVideoTarget
+  /** 由哪一条分镜生成的视频节点 */
+  storyboardShotId?: string
+}
+
+/** 分镜镜头里的 @ 引用 */
+export interface CanvasStoryboardMention {
+  id: string
+  name: string
+  kind?: string
+}
+
+/** 场次关联资产（生成视频时可作参考） */
+export interface CanvasStoryboardAsset {
+  id: string
+  name: string
+  thumb?: string | null
+  kind?: string
+  role?: string
+  mediaType?: string
+}
+
+/** 一个镜头。id 稳定，之后按镜头生成视频时用 id 而不是编号 */
+export interface CanvasStoryboardShot {
+  id: string
+  /** 镜头编号，如 1-1 */
+  label: string
+  /** 可编辑标题；空则界面用 label */
+  title: string
+  durationSec: number
+  camera: string
+  prompt: string
+  mentions: CanvasStoryboardMention[]
+  /** 按该镜头生成的视频 */
+  videoUrl: string | null
+}
+
+/** 一场戏 */
+export interface CanvasStoryboardSegment {
+  id: string
+  index: number
+  title: string
+  sceneLabel: string
+  durationSec: number
+  /** 按该场次生成的视频 */
+  videoUrl: string | null
+  assets: CanvasStoryboardAsset[]
+  shots: CanvasStoryboardShot[]
+}
+
+export interface CanvasStoryboardEpisode {
+  episodeNo: number
+  name: string
+  segments: CanvasStoryboardSegment[]
+}
+
+export interface CanvasStoryboardPayload {
+  projectName: string
+  episodes: CanvasStoryboardEpisode[]
+  revision?: number
+  updatedAt?: string
+}
+
+export interface CanvasStoryboardVideoTarget {
+  scope: 'scene' | 'shot'
+  segmentId: string
+  shotId?: string
 }
 
 export interface CanvasFlowNode {
@@ -184,6 +255,7 @@ export interface CanvasIncomingRef {
 export const CANVAS_STRUCTURAL_NODE_KINDS: readonly CanvasNodeKind[] = [
   'assetCategory',
   'assetGroup',
+  'storyboard',
 ] as const
 
 export function isCanvasStructuralNodeKind(kind: CanvasNodeKind): boolean {
@@ -329,6 +401,7 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
   ],
   assetGroup: [{ id: 'asset_group_default', label: 'Asset Group' }],
   assetCategory: [{ id: 'asset_category_default', label: 'Asset Category' }],
+  storyboard: [{ id: 'storyboard_default', label: 'Storyboard' }],
 }
 
 export const CANVAS_ASPECT_RATIOS = ['9:16', '16:9', '21:9', '3:4', '4:3', '1:1'] as const
@@ -379,6 +452,7 @@ export const CANVAS_NODE_DEFAULT_SIZE: Record<
   director3d: { width: 300, height: 260 },
   assetGroup: { width: 560, height: 480 },
   assetCategory: { width: 220, height: 150 },
+  storyboard: { width: 300, height: 360 },
 }
 
 export function defaultSizeFor(kind: CanvasNodeKind): { width: number; height: number } {
@@ -433,6 +507,7 @@ export function createEmptyNodeData(kind: CanvasNodeKind, title: string): Canvas
     scriptAssetStatus: kind === 'script' ? 'idle' : undefined,
     scriptSourceKind: kind === 'script' ? 'screenplay' : undefined,
     scriptEpisodeCount: kind === 'script' ? 10 : undefined,
+    storyboard: kind === 'storyboard' ? { projectName: '', episodes: [] } : undefined,
     width: size.width,
     height: size.height,
   }

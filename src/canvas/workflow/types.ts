@@ -10,6 +10,8 @@ import type {
   CanvasNodeKind,
   CanvasScriptAssetStatus,
   CanvasScriptSourceKind,
+  CanvasStoryboardPayload,
+  CanvasStoryboardVideoTarget,
   CanvasTextStyle,
 } from '@/types/canvas'
 
@@ -86,6 +88,8 @@ export interface VideoNodeConfig extends NodeConfigBase {
   styleLabel?: string
   mediaUrl?: string
   thumbUrl?: string
+  /** 来源分镜镜头 id，便于再次点同一条 out 时回到已有视频 */
+  storyboardShotId?: string
 }
 
 export interface AudioNodeConfig extends NodeConfigBase {
@@ -117,6 +121,13 @@ export interface AssetCategoryNodeConfig extends NodeConfigBase {
   category: CanvasAssetCategoryNodeDef
 }
 
+/** 分镜节点：场次列表 + 镜头列表，视频地址挂在场次/镜头上 */
+export interface StoryboardNodeConfig extends NodeConfigBase {
+  kind: 'storyboard'
+  storyboard: CanvasStoryboardPayload
+  videoTarget?: CanvasStoryboardVideoTarget
+}
+
 export type WorkflowNodeConfig =
   | TextNodeConfig
   | ScriptNodeConfig
@@ -127,6 +138,7 @@ export type WorkflowNodeConfig =
   | PlaceholderNodeConfig
   | AssetGroupNodeConfig
   | AssetCategoryNodeConfig
+  | StoryboardNodeConfig
 
 export interface WorkflowNode {
   id: string

@@ -17,6 +17,7 @@ import AddPortMenu from '@/components/canvas/AddPortMenu.vue'
 import NodeResizeHandle from '@/components/canvas/NodeResizeHandle.vue'
 import {
   getPortActions,
+  getPortMenuTitleKey,
   getPortMenu,
   type CanvasPortSide,
 } from '@/canvas/registry'
@@ -83,7 +84,8 @@ const { t } = useI18n()
 const refMenu = computed(() => getPortMenu(props.kind, 'ref', props.nodeData))
 const outMenu = computed(() => getPortMenu(props.kind, 'out', props.nodeData))
 const refActions = computed(() => getPortActions(props.kind, 'ref'))
-const outActions = computed(() => getPortActions(props.kind, 'out'))
+const outActions = computed(() => getPortActions(props.kind, 'out', props.nodeData))
+const outMenuTitleKey = computed(() => getPortMenuTitleKey(props.kind, 'out'))
 const showRefPlus = computed(
   () => refMenu.value.length > 0 || refActions.value.length > 0,
 )
@@ -389,6 +391,7 @@ function onRootClick(ev: MouseEvent) {
       side="out"
       :kinds="outMenu"
       :actions="outActions"
+      :title-key="outMenuTitleKey"
       :anchor-el="rightAnchorEl"
       @pick="onPick('out', $event)"
       @action="onAction('out', $event)"

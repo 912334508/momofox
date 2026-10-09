@@ -14,6 +14,8 @@ const props = defineProps<{
   kinds: readonly CanvasNodeKind[]
   actions?: readonly CanvasPortActionItem[]
   side?: CanvasPortSide
+  /** 覆盖默认菜单标题 */
+  titleKey?: string
   /** 锚定到 + 按钮 */
   anchorEl?: HTMLElement | null
   /** 拉线到空白时用屏幕坐标 */
@@ -30,9 +32,10 @@ const { t } = useI18n()
 const rootRef = ref<HTMLElement | null>(null)
 const pos = ref({ top: 0, left: 0 })
 
-const title = computed(() =>
-  props.side === 'out' ? t('canvas.params.addDownstream') : t('canvas.params.addContext'),
-)
+const title = computed(() => {
+  if (props.titleKey) return t(props.titleKey)
+  return props.side === 'out' ? t('canvas.params.addDownstream') : t('canvas.params.addContext')
+})
 
 const items = computed(() => [
   ...props.kinds.map((kind) => ({
@@ -46,7 +49,7 @@ const items = computed(() => [
     type: 'action' as const,
     id: action.id,
     icon: action.icon,
-    label: t(action.labelKey),
+    label: action.label?.trim() || t(action.labelKey),
     disabled: action.disabled === true,
   })),
 ])
@@ -174,6 +177,7 @@ onBeforeUnmount(() => {
           class="ff-add-port-item"
           role="menuitem"
           :disabled="item.disabled"
+          :title="item.label"
           @click.stop="
             item.type === 'kind'
               ? onPick(item.id as CanvasNodeKind)

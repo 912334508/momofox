@@ -3,9 +3,9 @@ import { onMounted, provide, ref } from 'vue'
 import { navigationService, profileService } from '@/api'
 import { useTheme } from '@/composables/useTheme'
 import { useNavigation } from '@/composables/useNavigation'
-import { HOME_PANEL_SWITCH_KEY } from '@/constants/homePanel'
+import { HOME_PANEL_SWITCH_KEY, PROFILE_SYNC_KEY } from '@/constants/homePanel'
 import { useBlockBrowserBack } from '@/composables/useBlockBrowserBack'
-import type { NavItem, PanelId } from '@/types'
+import type { NavItem, PanelId, UserProfile } from '@/types'
 
 import AppTopNav from '@/components/layout/AppTopNav.vue'
 import CreatePanel from '@/components/panels/CreatePanel.vue'
@@ -26,12 +26,18 @@ const { currentPanel, mainNav, navListRef, bounceIconId, switchPanel, panelClass
 
 provide(HOME_PANEL_SWITCH_KEY, switchPanel)
 
+function syncProfile(profile: UserProfile) {
+  profileAvatar.value = profile.avatar
+}
+
+provide(PROFILE_SYNC_KEY, syncProfile)
+
 useBlockBrowserBack('home')
 
 onMounted(async () => {
   navItems.value = await navigationService.getNavItems()
   const profile = await profileService.getProfile()
-  profileAvatar.value = profile.avatar
+  syncProfile(profile)
   scrollNavToCenter('create')
 })
 

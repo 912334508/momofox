@@ -1285,22 +1285,166 @@
   },
   "profile": {
     "avatarAlt": "Avatar",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Enter display name",
+    "editName": "Edit name",
+    "nameLimitHint": "Up to 10 Chinese characters or 20 English letters",
+    "changeAvatar": "Change photo",
+    "avatarUploading": "Uploading…",
+    "profileSaved": "Profile saved",
+    "menu": {
+      "center": "Profile",
+      "orders": "Orders",
+      "community": "Community",
+      "feedback": "Feedback",
+      "notices": "Notifications",
+      "logout": "Log out"
+    },
     "monthlyUsage": "Monthly usage",
+    "dailyUsageChart": "Daily usage chart",
+    "usagePrevMonth": "Previous month",
+    "usageNextMonth": "Next month",
+    "usagePointsUnit": "credits",
+    "usageDayTip": "Day {day} · {points} credits",
     "renderedVideos": "Rendered videos: {count}",
     "totalMinutes": "Total time: {count} min",
     "remainingExports": "Credits left ≈ {value}",
     "rechargeOrders": "Orders",
     "rechargeDesc": "View billing & invoices →",
+    "ordersEmpty": "No orders yet",
+    "ordersFilterEmpty": "No records in this category",
+    "orderFilter": {
+      "all": "All",
+      "recharge": "Top-up",
+      "consume": "Spend"
+    },
+    "orderPointsUnit": "pts",
+    "orderAmount": "¥{value}",
+    "orderType": {
+      "recharge": "Top-up",
+      "consume": "Spend"
+    },
+    "orderStatus": {
+      "success": "Completed",
+      "pending": "Pending",
+      "failed": "Failed",
+      "refunded": "Refunded"
+    },
+    "orderItems": {
+      "renderVideo": "Video render",
+      "export4k": "4K export",
+      "planAdvanced": "Advanced plan",
+      "genImage": "Image generation",
+      "storyboardBatch": "Storyboard batch",
+      "planStandard": "Standard plan",
+      "pointsPack": "Points pack",
+      "agentRun": "Agent task"
+    },
     "support": "Support",
     "supportDesc": "Online · Start a chat",
+    "openCommunity": "Open creator community →",
     "feedback": "Feedback",
-    "feedbackPlaceholder": "Share your ideas or report a bug…",
+    "feedbackIntro": "Report bugs, request features, or share UX ideas. We’ll track each submission as a ticket.",
+    "feedbackCategory": "Category",
+    "feedbackTitle": "Title",
+    "feedbackTitlePlaceholder": "Summarize the issue or idea in one line",
+    "feedbackContent": "Details",
+    "feedbackPlaceholder": "What happened, what you expected, and steps to reproduce if any",
+    "feedbackContentHint": "At least {min} characters — more detail helps us respond faster",
+    "feedbackContact": "Contact",
+    "feedbackContactPlaceholder": "Phone / WeChat / email for follow-up",
+    "feedbackOptional": "Optional",
+    "feedbackAttach": "Screenshots",
+    "feedbackAttachAdd": "Add images",
+    "feedbackAttachHint": "Up to 3 images",
+    "feedbackAttachRemove": "Remove image",
+    "feedbackSubmit": "Submit feedback",
+    "feedbackSubmitting": "Submitting…",
+    "feedbackReset": "Clear form",
+    "feedbackThanks": "Feedback submitted",
+    "feedbackTicketHint": "Ticket {id}. Track progress under Notifications.",
+    "feedbackContinue": "Submit another",
+    "noticesIntro": "Feedback updates, system announcements, and community activity appear here.",
+    "noticesMarkAll": "Mark all read",
+    "noticesUnread": "Unread",
+    "noticesEmpty": "No notifications in this category",
+    "noticesCommunityEmpty": "No community activity yet. Likes and comments will show up here.",
+    "noticesGoFeedback": "Submit feedback →",
+    "noticeFilter": {
+      "all": "All",
+      "feedback": "Feedback",
+      "system": "System",
+      "community": "Community"
+    },
+    "notices": {
+      "feedbackBody": "Ticket {id} status: {status}"
+    },
+    "noticeItems": {
+      "pointsGrant": {
+        "title": "Credits granted",
+        "body": "Your monthly membership credits have been issued. Check Profile for balance."
+      },
+      "maintenance": {
+        "title": "Scheduled maintenance",
+        "body": "Oct 12, 02:00–04:00 maintenance. Some generation services may be briefly unavailable."
+      },
+      "termsUpdate": {
+        "title": "Terms updated",
+        "body": "We updated the Terms of Service and Privacy Policy. Please review when convenient."
+      },
+      "postLiked": {
+        "title": "Your post was liked",
+        "body": "{actor} liked your community post."
+      },
+      "postCommented": {
+        "title": "New comment",
+        "body": "{actor} commented on your community post."
+      }
+    },
+    "feedbackCategories": {
+      "bug": "Bug",
+      "feature": "Feature",
+      "experience": "UX",
+      "billing": "Billing",
+      "other": "Other"
+    },
+    "feedbackStatus": {
+      "received": "Received",
+      "processing": "In progress",
+      "done": "Done"
+    },
+    "feedbackSeed": {
+      "FB-260901": "Batch export storyboard from canvas",
+      "FB-260928": "Script parsing sometimes freezes"
+    },
+    "feedbackOpenThread": "Reply →",
+    "feedbackThreadTitle": "Feedback chat",
+    "feedbackThreadClose": "Close",
+    "feedbackRoleUser": "You",
+    "feedbackRoleSupport": "Support",
+    "feedbackReplyPlaceholder": "Add details, ask for updates, or reply…",
+    "feedbackReplyShortcut": "Ctrl / Cmd + Enter to send",
+    "feedbackReplyAttach": "Add images",
+    "feedbackReplyAttachHint": "Up to {n}",
+    "feedbackReplySend": "Send",
+    "feedbackReplySending": "Sending…",
+    "feedbackReplyAuto": "Thanks for the update — we’ll keep following up and reply soon.",
+    "feedbackThread": {
+      "FB-260901_u1": "Please add one-click batch export for storyboard images on the canvas.",
+      "FB-260901_s1": "Thanks! Batch export is on our roadmap — next version should support packaging selected nodes.",
+      "FB-260901_u2": "Can PNG + ZIP be the default?",
+      "FB-260901_s2": "Yes. We’ll ship PNG + ZIP as the default and notify you when it’s live.",
+      "FB-260928_u1": "Script parsing sometimes freezes and I have to refresh.",
+      "FB-260928_s1": "We’ve reproduced it and are checking timeouts/memory. We’ll update you when fixed."
+    },
     "accountSettings": "Account settings",
     "accountSettingsDesc": "Password · Notifications · Privacy",
     "language": "Language",
     "languageDesc": "Applies immediately and persists after refresh",
     "logout": "Log out",
-    "logoutDesc": "Sign out of this account"
+    "logoutDesc": "Sign out of this account",
+    "logoutPrompt": "Are you sure you want to log out?",
+    "logoutConfirm": "Confirm log out"
   },
   "projects": {
     "title": "Projects",

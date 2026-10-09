@@ -1285,22 +1285,166 @@
   },
   "profile": {
     "avatarAlt": "头像",
+    "displayName": "昵称",
+    "displayNamePlaceholder": "输入显示名称",
+    "editName": "修改昵称",
+    "nameLimitHint": "最多 10 个汉字或 20 个英文字符",
+    "changeAvatar": "更换头像",
+    "avatarUploading": "上传中…",
+    "profileSaved": "资料已保存",
+    "menu": {
+      "center": "个人中心",
+      "orders": "订单记录",
+      "community": "交流社区",
+      "feedback": "意见反馈",
+      "notices": "通知",
+      "logout": "退出账号"
+    },
     "monthlyUsage": "本月用量",
+    "dailyUsageChart": "每日用量图表",
+    "usagePrevMonth": "上一月",
+    "usageNextMonth": "下一月",
+    "usagePointsUnit": "积分",
+    "usageDayTip": "{day} 日 · {points} 积分",
     "renderedVideos": "已渲染视频：{count} 部",
     "totalMinutes": "累计耗时：{count} 分钟",
     "remainingExports": "剩余积分可用约 {value}",
-    "rechargeOrders": "充值订单",
+    "rechargeOrders": "订单记录",
     "rechargeDesc": "查看历史账单与发票 →",
+    "ordersEmpty": "暂无订单记录",
+    "ordersFilterEmpty": "该分类下暂无记录",
+    "orderFilter": {
+      "all": "全部",
+      "recharge": "充值",
+      "consume": "消费"
+    },
+    "orderPointsUnit": "积分",
+    "orderAmount": "¥{value}",
+    "orderType": {
+      "recharge": "充值",
+      "consume": "消费"
+    },
+    "orderStatus": {
+      "success": "已完成",
+      "pending": "处理中",
+      "failed": "失败",
+      "refunded": "已退款"
+    },
+    "orderItems": {
+      "renderVideo": "视频渲染",
+      "export4k": "4K 导出",
+      "planAdvanced": "进阶版订阅",
+      "genImage": "图片生成",
+      "storyboardBatch": "分镜批量生成",
+      "planStandard": "标准版订阅",
+      "pointsPack": "积分加油包",
+      "agentRun": "Agent 任务"
+    },
     "support": "专属客服",
     "supportDesc": "在线 · 点击发起对话",
+    "openCommunity": "前往创作者社区 →",
     "feedback": "意见反馈",
-    "feedbackPlaceholder": "告诉我们你的想法 ✨ 遇到 Bug 也可以直接说~",
+    "feedbackIntro": "遇到问题、想提功能，或对体验有建议，都可以写在这里。我们会按工单跟进处理。",
+    "feedbackCategory": "反馈类型",
+    "feedbackTitle": "标题",
+    "feedbackTitlePlaceholder": "一句话概括问题或建议",
+    "feedbackContent": "详细描述",
+    "feedbackPlaceholder": "请说明发生了什么、期望结果，以及复现步骤（如有）",
+    "feedbackContentHint": "至少填写 {min} 个字，信息越具体处理越快",
+    "feedbackContact": "联系方式",
+    "feedbackContactPlaceholder": "手机号 / 微信 / 邮箱，方便我们回访",
+    "feedbackOptional": "选填",
+    "feedbackAttach": "截图附件",
+    "feedbackAttachAdd": "添加图片",
+    "feedbackAttachHint": "最多 3 张，支持常见图片格式",
+    "feedbackAttachRemove": "移除图片",
+    "feedbackSubmit": "提交反馈",
+    "feedbackSubmitting": "提交中…",
+    "feedbackReset": "清空重填",
+    "feedbackThanks": "反馈已提交",
+    "feedbackTicketHint": "工单编号 {id}，可在左侧「通知」中查看进度。",
+    "feedbackContinue": "继续提交",
+    "noticesIntro": "反馈进度、系统公告与社区互动消息会集中在这里。",
+    "noticesMarkAll": "全部已读",
+    "noticesUnread": "未读",
+    "noticesEmpty": "该分类下暂无通知",
+    "noticesCommunityEmpty": "暂无社区互动通知，点赞、评论等消息将出现在这里",
+    "noticesGoFeedback": "去提交反馈 →",
+    "noticeFilter": {
+      "all": "全部",
+      "feedback": "反馈",
+      "system": "系统",
+      "community": "社区"
+    },
+    "notices": {
+      "feedbackBody": "工单 {id} 当前状态：{status}"
+    },
+    "noticeItems": {
+      "pointsGrant": {
+        "title": "积分到账提醒",
+        "body": "本月会员积分已发放，可在个人中心查看可用额度。"
+      },
+      "maintenance": {
+        "title": "系统维护通知",
+        "body": "10 月 12 日 02:00–04:00 将进行例行维护，期间部分生成服务可能短暂不可用。"
+      },
+      "termsUpdate": {
+        "title": "服务条款更新",
+        "body": "我们更新了用户协议与隐私政策，请在方便时查阅最新内容。"
+      },
+      "postLiked": {
+        "title": "作品获得点赞",
+        "body": "{actor} 赞了你的社区作品。"
+      },
+      "postCommented": {
+        "title": "收到新评论",
+        "body": "{actor} 评论了你的社区作品。"
+      }
+    },
+    "feedbackCategories": {
+      "bug": "缺陷 Bug",
+      "feature": "功能建议",
+      "experience": "体验吐槽",
+      "billing": "充值计费",
+      "other": "其他"
+    },
+    "feedbackStatus": {
+      "received": "已收到",
+      "processing": "处理中",
+      "done": "已完成"
+    },
+    "feedbackSeed": {
+      "FB-260901": "希望画布支持批量导出分镜",
+      "FB-260928": "剧本解析偶发卡住无响应"
+    },
+    "feedbackOpenThread": "点击回复 →",
+    "feedbackThreadTitle": "反馈交流",
+    "feedbackThreadClose": "关闭",
+    "feedbackRoleUser": "我",
+    "feedbackRoleSupport": "官方支持",
+    "feedbackReplyPlaceholder": "补充说明、追问进度或回复客服…",
+    "feedbackReplyShortcut": "Ctrl / ⌘ + Enter 发送",
+    "feedbackReplyAttach": "添加图片",
+    "feedbackReplyAttachHint": "最多 {n} 张",
+    "feedbackReplySend": "发送回复",
+    "feedbackReplySending": "发送中…",
+    "feedbackReplyAuto": "已收到你的补充，我们会继续跟进并尽快回复。",
+    "feedbackThread": {
+      "FB-260901_u1": "希望画布能一键批量导出分镜图片，现在一张张下太慢了。",
+      "FB-260901_s1": "感谢反馈！批量导出已在路线图中，预计下个版本支持选中节点打包下载。",
+      "FB-260901_u2": "可以优先支持 PNG 和 ZIP 吗？",
+      "FB-260901_s2": "可以。我们会按 PNG + ZIP 作为默认方案推进，功能上线后会再通知你。",
+      "FB-260928_u1": "剧本解析时偶尔会卡住，页面无响应，只能刷新重试。",
+      "FB-260928_s1": "我们已复现该问题，正在排查超时与内存占用，修好后会私信同步结果。"
+    },
     "accountSettings": "账号设置",
     "accountSettingsDesc": "密码 · 通知 · 隐私",
     "language": "界面语言",
     "languageDesc": "切换后立即生效，刷新后保持",
     "logout": "退出登录",
-    "logoutDesc": "安全退出当前账号"
+    "logoutDesc": "安全退出当前账号",
+    "logoutPrompt": "确定要退出当前账号吗？",
+    "logoutConfirm": "确认退出"
   },
   "projects": {
     "title": "项目库",

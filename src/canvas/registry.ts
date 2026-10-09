@@ -23,6 +23,7 @@ import TextNode from '@/components/canvas/TextNode.vue'
 import ImageNode from '@/components/canvas/ImageNode.vue'
 import AssetGroupNode from '@/components/canvas/AssetGroupNode.vue'
 import AssetCategoryNode from '@/components/canvas/AssetCategoryNode.vue'
+import StoryboardNode from '@/components/canvas/StoryboardNode.vue'
 import TextEditPanel from '@/components/canvas/edit/TextEditPanel.vue'
 import ScriptEditPanel from '@/components/canvas/edit/ScriptEditPanel.vue'
 import MediaImageEditPanel from '@/components/canvas/edit/MediaImageEditPanel.vue'
@@ -33,6 +34,7 @@ import CharacterTopConsole from '@/components/canvas/CharacterTopConsole.vue'
 import SceneTopConsole from '@/components/canvas/SceneTopConsole.vue'
 import VideoEditPanel from '@/components/canvas/edit/VideoEditPanel.vue'
 import VideoTopConsole from '@/components/canvas/VideoTopConsole.vue'
+import { listStoryboardShotOuts } from '@/canvas/storyboardModel'
 import type { CanvasModelOption, CanvasNodeData, CanvasNodeKind } from '@/types/canvas'
 import { CANVAS_DEFAULT_MODELS } from '@/types/canvas'
 
@@ -41,6 +43,8 @@ export type CanvasPortSide = 'ref' | 'out'
 export interface CanvasPortActionItem {
   id: string
   labelKey: string
+  /** 动态文案（分镜名称等），有值时优先于 labelKey */
+  label?: string
   icon: string
   disabled?: boolean
 }
@@ -82,6 +86,10 @@ export interface CanvasNodeDefinition {
   /** 非“新建某 kind”的端口动作，同样接入点击 + 与拖线到空白菜单 */
   refActions?: readonly CanvasPortActionItem[]
   outActions?: readonly CanvasPortActionItem[]
+  /** 按节点数据生成下游动作（分镜列表 → 每条一个视频 out） */
+  resolveOutActions?: (data: CanvasNodeData) => readonly CanvasPortActionItem[]
+  /** 下游菜单标题，缺省为「引用该节点生成」 */
+  outMenuTitleKey?: string
 }
 
 const media = markRaw(MediaNode)
@@ -89,6 +97,7 @@ const text = markRaw(TextNode)
 const image = markRaw(ImageNode)
 const assetGroup = markRaw(AssetGroupNode)
 const assetCategory = markRaw(AssetCategoryNode)
+const storyboardNode = markRaw(StoryboardNode)
 /** 编辑栏 / 操作栏不进 Vue Flow 响应式节点，勿 markRaw 成「空壳」以免 <component :is> 解析失败 */
 const textEdit = TextEditPanel
 const scriptEdit = ScriptEditPanel
@@ -226,9 +235,28 @@ export const CANVAS_NODE_REGISTRY: readonly CanvasNodeDefinition[] = [
         id: 'scriptStoryboard',
         labelKey: 'canvas.scriptAssets.storyboard',
         icon: 'storyboard',
-        disabled: true,
       },
     ],
+  },
+  {
+    kind: 'storyboard',
+    component: storyboardNode,
+    editPanel: null,
+    topConsole: null,
+    quickAdd: { icon: 'storyboard', order: 58, enabled: false },
+    inAddPanel: false,
+    models: CANVAS_DEFAULT_MODELS.storyboard,
+    canGenerate: false,
+    refMenu: ['script'],
+    outMenu: [],
+    outMenuTitleKey: 'canvas.storyboard.videoMenuTitle',
+    resolveOutActions: (data) =>
+      listStoryboardShotOuts(data.storyboard).map((shot) => ({
+        id: `storyboardVideo:${shot.id}`,
+        label: shot.name,
+        labelKey: 'canvas.kind.video',
+        icon: 'videoPlay',
+      })),
   },
   {
     kind: 'assetGroup',
@@ -338,10 +366,17 @@ export function getPortMenu(
 export function getPortActions(
   kind: CanvasNodeKind,
   side: CanvasPortSide,
+  data?: CanvasNodeData,
 ): readonly CanvasPortActionItem[] {
   const def = getNodeDefinition(kind)
   if (!def) return []
+  if (side === 'out' && data && def.resolveOutActions) return def.resolveOutActions(data)
   return side === 'ref' ? (def.refActions ?? []) : (def.outActions ?? [])
+}
+
+export function getPortMenuTitleKey(kind: CanvasNodeKind, side: CanvasPortSide): string | undefined {
+  if (side !== 'out') return undefined
+  return getNodeDefinition(kind)?.outMenuTitleKey
 }
 
 export function canConnectKinds(
@@ -366,6 +401,7 @@ export function canConnectKinds(
     }
     return ['character', 'scene', 'image', 'prop', 'video', 'audio'].includes(targetKind)
   }
+  if (sourceKind === 'storyboard' && targetKind === 'video') return true
   return getPortMenu(targetKind, 'ref').includes(sourceKind)
 }
 

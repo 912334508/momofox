@@ -60,6 +60,9 @@ export function dataToConfig(type: CanvasNodeKind, data: CanvasNodeData): Workfl
     sourceFileName: data.scriptSourceFileName,
     episodeCount: data.scriptEpisodeCount,
     category: data.assetCategory,
+    storyboard: data.storyboard,
+    videoTarget: data.storyboardVideoTarget,
+    storyboardShotId: data.storyboardShotId,
   })
 }
 
@@ -132,6 +135,7 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
         styleLabel: config.styleLabel,
         mediaUrl: config.mediaUrl,
         thumbUrl: config.thumbUrl,
+        storyboardShotId: config.storyboardShotId,
       }
     case 'audio':
       return {
@@ -150,6 +154,12 @@ function configToData(type: CanvasNodeKind, config: WorkflowNodeConfig, size?: {
       return {
         ...shared,
         assetCategory: config.category,
+      }
+    case 'storyboard':
+      return {
+        ...shared,
+        storyboard: config.storyboard,
+        storyboardVideoTarget: config.videoTarget,
       }
     default:
       return {

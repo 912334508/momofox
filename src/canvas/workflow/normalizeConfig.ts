@@ -17,6 +17,10 @@ import {
   type CanvasScriptSourceKind,
   type CanvasTextStyle,
 } from '@/types/canvas'
+import {
+  normalizeStoryboardPayload,
+  normalizeStoryboardVideoTarget,
+} from '@/canvas/storyboardModel'
 import type {
   AssetGroupNodeConfig,
   AssetCategoryNodeConfig,
@@ -25,6 +29,7 @@ import type {
   PlaceholderNodeConfig,
   PropNodeConfig,
   ScriptNodeConfig,
+  StoryboardNodeConfig,
   TextNodeConfig,
   VideoNodeConfig,
   WorkflowNodeConfig,
@@ -36,7 +41,7 @@ const ASSET_STATUSES: readonly CanvasScriptAssetStatus[] = ['idle', 'running', '
 const SCRIPT_SOURCE_KINDS: readonly CanvasScriptSourceKind[] = ['screenplay', 'novel']
 const NODE_KINDS: readonly CanvasNodeKind[] = [
   'character', 'scene', 'director3d', 'text', 'script', 'image', 'prop',
-  'video', 'audio', 'assetGroup', 'assetCategory',
+  'video', 'audio', 'assetGroup', 'assetCategory', 'storyboard',
 ]
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -181,6 +186,7 @@ export function normalizeVideoConfig(raw: unknown, fallbackTitle = 'video'): Vid
     styleLabel: optionalString(r.styleLabel) ?? defaults.styleLabel,
     mediaUrl: optionalString(r.mediaUrl),
     thumbUrl: optionalString(r.thumbUrl),
+    storyboardShotId: optionalString(r.storyboardShotId),
   }
 }
 
@@ -352,6 +358,22 @@ export function normalizeAssetCategoryConfig(
   }
 }
 
+export function normalizeStoryboardConfig(
+  raw: unknown,
+  fallbackTitle = 'storyboard',
+): StoryboardNodeConfig {
+  const r = isRecord(raw) ? raw : {}
+  const storyboard = normalizeStoryboardPayload(r.storyboard ?? r)
+  const headline = storyboard.episodes[0]?.name || storyboard.projectName || fallbackTitle
+  return {
+    kind: 'storyboard',
+    ...baseFrom(r, 'storyboard'),
+    title: asString(r.title, headline),
+    storyboard,
+    videoTarget: normalizeStoryboardVideoTarget(r.videoTarget),
+  }
+}
+
 /** 按节点 type 规范化任意 config；非法则回落到空配置 */
 export function normalizeNodeConfig(type: CanvasNodeKind, raw: unknown): WorkflowNodeConfig {
   const title = isRecord(raw) ? asString(raw.title, type) : type
@@ -372,6 +394,8 @@ export function normalizeNodeConfig(type: CanvasNodeKind, raw: unknown): Workflo
       return normalizeAssetGroupConfig(raw, title)
     case 'assetCategory':
       return normalizeAssetCategoryConfig(raw, title)
+    case 'storyboard':
+      return normalizeStoryboardConfig(raw, title)
     case 'character':
     case 'scene':
     case 'director3d':
