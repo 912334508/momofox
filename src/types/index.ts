@@ -28,6 +28,18 @@ export interface ExampleMediaSlide {
   poster?: string
 }
 
+/** 示例分类（瀑布流横向 TAB） */
+export type ExampleCategory =
+  | 'shortDrama'
+  | 'ecommerce'
+  | 'hot'
+  | 'wangzhe'
+  | 'canvas'
+  | 'film'
+  | 'ads'
+  | 'anime'
+  | 'edu'
+
 /** 示例作品 */
 export interface ExampleItem {
   id: string
@@ -40,6 +52,10 @@ export interface ExampleItem {
   updatedAt: string
   img: string
   tags: string[]
+  /** 瀑布流分类；缺省时归入热门筛选 */
+  category?: Exclude<ExampleCategory, 'hot'>
+  /** 瀑布流卡片高宽比，缺省按 id 散列 */
+  aspectRatio?: string
   /** 主展示区轮播；缺省时使用 img */
   slides?: ExampleMediaSlide[]
 }

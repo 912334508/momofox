@@ -9,6 +9,8 @@
     "clicks": 9660,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "/examples/libtv-prometheus/cover.jpg",
+    "category": "film",
+    "aspectRatio": "16 / 10",
     "tags": [
       "3D",
       "3. 盗梦空间",
@@ -32,6 +34,8 @@
     "clicks": 3360,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
     "tags": [
       "短片剧集"
     ],
@@ -53,6 +57,8 @@
     "clicks": 4620,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png",
+    "category": "film",
+    "aspectRatio": "3 / 4",
     "tags": [
       "风格美学"
     ],
@@ -74,6 +80,8 @@
     "clicks": 2940,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png",
+    "category": "anime",
+    "aspectRatio": "4 / 5",
     "tags": [
       "动画短片"
     ],
@@ -95,6 +103,8 @@
     "clicks": 6720,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png",
+    "category": "anime",
+    "aspectRatio": "3 / 4",
     "tags": [
       "仿真人"
     ],
@@ -116,6 +126,8 @@
     "clicks": 3360,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png",
+    "category": "ads",
+    "aspectRatio": "16 / 11",
     "tags": [
       "创意TVC",
       "精选画布"
@@ -138,6 +150,8 @@
     "clicks": 2520,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png",
+    "category": "shortDrama",
+    "aspectRatio": "3 / 5",
     "tags": [
       "短片剧集"
     ],
@@ -159,6 +173,8 @@
     "clicks": 840,
     "updatedAt": "2026-08-27T19:30:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png",
+    "category": "anime",
+    "aspectRatio": "1 / 1",
     "tags": [
       "AI重制那头牛大赛",
       "经典衍生",
@@ -182,6 +198,8 @@
     "clicks": 420,
     "updatedAt": "2026-08-28T11:48:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png",
+    "category": "canvas",
+    "aspectRatio": "4 / 5",
     "tags": [
       "概念设计"
     ],
@@ -203,6 +221,8 @@
     "clicks": 420,
     "updatedAt": "2026-08-28T11:48:00.000Z",
     "img": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png",
+    "category": "canvas",
+    "aspectRatio": "16 / 10",
     "tags": [
       "短片剧集"
     ],
@@ -224,6 +244,8 @@
     "clicks": 420,
     "updatedAt": "2026-08-28T11:48:00.000Z",
     "img": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
     "tags": [
       "短片剧集"
     ],
@@ -232,6 +254,925 @@
         "type": "video",
         "src": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/3be9651c8aa2dc83024475d7ea098988582f568e.mp4",
         "poster": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-serum",
+    "title": "美妆精华种草短视频｜冷光橱窗质感",
+    "author": "电商导演组",
+    "authorAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 8120,
+    "updatedAt": "2026-09-12T08:20:00.000Z",
+    "img": "https://images.unsplash.com/photo-1620916566660-d4bfa4b0f1b0?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "电商",
+      "美妆",
+      "种草"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1620916566660-d4bfa4b0f1b0?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-sneakers",
+    "title": "球鞋开箱动态海报｜城市夜跑氛围",
+    "author": "货架实验室",
+    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 5940,
+    "updatedAt": "2026-09-10T14:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "电商",
+      "鞋服",
+      "开箱"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-watch",
+    "title": "智能手表极简 TVC｜桌面微距叙事",
+    "author": "品牌影像室",
+    "authorAvatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 4380,
+    "updatedAt": "2026-09-08T11:10:00.000Z",
+    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "电商",
+      "数码",
+      "TVC"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-bag",
+    "title": "轻奢包袋场景片｜午后橱窗光",
+    "author": "货架实验室",
+    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 3710,
+    "updatedAt": "2026-09-06T16:40:00.000Z",
+    "img": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "3 / 5",
+    "tags": [
+      "电商",
+      "箱包",
+      "场景片"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-coffee",
+    "title": "咖啡品牌短视频｜蒸汽与金色晨光",
+    "author": "电商导演组",
+    "authorAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2890,
+    "updatedAt": "2026-09-04T09:30:00.000Z",
+    "img": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "电商",
+      "饮品",
+      "短视频"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-headphones",
+    "title": "降噪耳机产品片｜黑色材质特写",
+    "author": "品牌影像室",
+    "authorAvatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 5210,
+    "updatedAt": "2026-09-02T18:15:00.000Z",
+    "img": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "电商",
+      "数码",
+      "产品片"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-wangzhe-arena",
+    "title": "王者无界剧场｜峡谷开场运镜",
+    "author": "剧场企划",
+    "authorAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 7050,
+    "updatedAt": "2026-09-01T12:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80",
+    "category": "wangzhe",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "王者无界",
+      "游戏CG"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-edu-class",
+    "title": "在线课堂片头｜知识感光影",
+    "author": "教育内容组",
+    "authorAvatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 1680,
+    "updatedAt": "2026-08-30T10:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+    "category": "edu",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "教育生活",
+      "片头"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-short-night",
+    "title": "都市情感竖屏短剧｜雨夜重逢",
+    "author": "漫剧工场",
+    "authorAvatar": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 9240,
+    "updatedAt": "2026-09-14T20:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
+    "tags": [
+      "短剧漫剧",
+      "竖屏"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-prometheus-dup1",
+    "title": "爱死机|善良也许是他唯一的财富 《普罗米修斯》这个世界不需要好人，但他偏要做",
+    "author": "蚀刻Etch",
+    "authorAvatar": "/examples/libtv-prometheus/avatar.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 8211,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "/examples/libtv-prometheus/cover.jpg",
+    "category": "film",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "3D",
+      "3. 盗梦空间",
+      "一场戏的诞生"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/5bfba5ffe39740b097218f35c0fdcb10/4deb6ea63cd268652c45c60582178e5ff0703801.mp4",
+        "poster": "/examples/libtv-prometheus/cover.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-718e9435-dup2",
+    "title": "“须弥藏芥子，芥子纳须弥”｜科幻哲思短片《一芥》",
+    "author": "墨墨墨Ink",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ee3b29b96c1c49e4aff481ffd68c28f7/ea4d75538e2cd7def17369f08d21404f52a81d9e67adaf4d523d2c596e2d1c03.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2839,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/25169dc1ec17f8a4e3fc3083acbde92dfa908c6b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-da163e13-dup3",
+    "title": "AI模仿岩井俊二短片",
+    "author": "186****8614",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 3893,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png",
+    "category": "film",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "风格美学"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/641408ac30cbee823c5d1389a4ee80f49d6a506c.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-09836459-dup4",
+    "title": "骸原",
+    "author": "一只土狗",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/623017491ddb4f409b789531a6a2144f/ecea40f3d7199203e1de8f7d189895ac2fd37ebfb407489b5aa28353b50ce13f.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 2448,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png",
+    "category": "anime",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "动画短片"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/7208c1fb0c9affbe2bdd578514116cc30d05c4be.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-606afee5-dup5",
+    "title": "山海驯兽师",
+    "author": "阿伟AIGC",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/8e166a9cd2724d9e8ab949450737964d/6b98fd3ab4819a3dd9fef48cc2f7a557d52a2ea67c9691cd8071de4f84df6333.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 5644,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png",
+    "category": "anime",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "仿真人"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/752b73c21e69b34a2b4a287aa94c184d3c1a0429.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-6af9f5f2-dup6",
+    "title": "AI时尚创意广告《伊甸园的回响》黑白红舞蹈三部曲",
+    "author": "MetaAI",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/a902f1ddffda4048a532308d2f6e1efe/107c69f26f8398644c683981153dd8238a001765cb5c60863ee4816bad67c980.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2771,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png",
+    "category": "ads",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "创意TVC",
+      "精选画布"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/4e39d08652af63d384b6902afd31090220bb18e0.mov",
+        "poster": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-342914ff-dup7",
+    "title": "宗师快打",
+    "author": "Adu炫槿",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ea324fc1f80b48769757ad621ebf493d/a56c26b11442c6a986ab0748ca1d87ba8859f002517b93778989cdb85af07ad3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 2040,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png",
+    "category": "shortDrama",
+    "aspectRatio": "3 / 5",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/e4bf19e892ef525d65928bfb3865ac693d91fa8d.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-a1cdcae2-dup8",
+    "title": "牛来平行宇宙《武牛打虎》",
+    "author": "悲伤猫",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/af3c0e73df2f4139aca66aed963ba544/8afe082cf512955627ab6c654c87d3c655ac16dcd6863fc75444914d93d28cca.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 595,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png",
+    "category": "anime",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "AI重制那头牛大赛",
+      "经典衍生",
+      "meme"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/738d957f2db1f802865b5e75f5983f6aefc2dd0e.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-8cf41a41-dup9",
+    "title": "万灵绘卷:琴棋书画",
+    "author": "186****7173",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar2.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 221,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png",
+    "category": "canvas",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "概念设计"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/8d972224422e1cfa534c85642e997950fb40714b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-0d7ad34a-dup10",
+    "title": "画布 1",
+    "author": "183****0670",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar4.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 204,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png",
+    "category": "canvas",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/video/fc79cbea14a04ac987be0c3e2e95c755/0d40476c8b29254baafd4f0f3cccc7ab93b7994b65bda1fd58c83016b1ca6204.mp4",
+        "poster": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-09d13659-dup11",
+    "title": "于谦：要留清白在人间",
+    "author": "小谷同学",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/f0de1895f3324e2bada3d1790c51c613/faf1caf4eab746dfeed100d8f4330e405fd9b84b381ea76115b8899c406ace0c.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 187,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/3be9651c8aa2dc83024475d7ea098988582f568e.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/f0de1895f3324e2bada3d1790c51c613/d4c0118580860362c86ef0eb2a6dfff8d6336862.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-serum-dup12",
+    "title": "美妆精华种草短视频｜冷光橱窗质感",
+    "author": "电商导演组",
+    "authorAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 6715,
+    "updatedAt": "2026-09-12T08:20:00.000Z",
+    "img": "https://images.unsplash.com/photo-1620916566660-d4bfa4b0f1b0?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "电商",
+      "美妆",
+      "种草"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1620916566660-d4bfa4b0f1b0?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-sneakers-dup13",
+    "title": "球鞋开箱动态海报｜城市夜跑氛围",
+    "author": "货架实验室",
+    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 4845,
+    "updatedAt": "2026-09-10T14:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "电商",
+      "鞋服",
+      "开箱"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-watch-dup14",
+    "title": "智能手表极简 TVC｜桌面微距叙事",
+    "author": "品牌影像室",
+    "authorAvatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 3502,
+    "updatedAt": "2026-09-08T11:10:00.000Z",
+    "img": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "电商",
+      "数码",
+      "TVC"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-bag-dup15",
+    "title": "轻奢包袋场景片｜午后橱窗光",
+    "author": "货架实验室",
+    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2915,
+    "updatedAt": "2026-09-06T16:40:00.000Z",
+    "img": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "3 / 5",
+    "tags": [
+      "电商",
+      "箱包",
+      "场景片"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-coffee-dup16",
+    "title": "咖啡品牌短视频｜蒸汽与金色晨光",
+    "author": "电商导演组",
+    "authorAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2201,
+    "updatedAt": "2026-09-04T09:30:00.000Z",
+    "img": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "电商",
+      "饮品",
+      "短视频"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-ecom-headphones-dup17",
+    "title": "降噪耳机产品片｜黑色材质特写",
+    "author": "品牌影像室",
+    "authorAvatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 4156,
+    "updatedAt": "2026-09-02T18:15:00.000Z",
+    "img": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+    "category": "ecommerce",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "电商",
+      "数码",
+      "产品片"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-wangzhe-arena-dup18",
+    "title": "王者无界剧场｜峡谷开场运镜",
+    "author": "剧场企划",
+    "authorAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 5703,
+    "updatedAt": "2026-09-01T12:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80",
+    "category": "wangzhe",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "王者无界",
+      "游戏CG"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-edu-class-dup19",
+    "title": "在线课堂片头｜知识感光影",
+    "author": "教育内容组",
+    "authorAvatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=80&q=80",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 1122,
+    "updatedAt": "2026-08-30T10:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+    "category": "edu",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "教育生活",
+      "片头"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-short-night-dup20",
+    "title": "都市情感竖屏短剧｜雨夜重逢",
+    "author": "漫剧工场",
+    "authorAvatar": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=80&q=80",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 7531,
+    "updatedAt": "2026-09-14T20:00:00.000Z",
+    "img": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
+    "tags": [
+      "短剧漫剧",
+      "竖屏"
+    ],
+    "slides": [
+      {
+        "type": "image",
+        "src": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ex-prometheus-pad1",
+    "title": "爱死机|善良也许是他唯一的财富 《普罗米修斯》这个世界不需要好人，但他偏要做",
+    "author": "蚀刻Etch",
+    "authorAvatar": "/examples/libtv-prometheus/avatar.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 6762,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "/examples/libtv-prometheus/cover.jpg",
+    "category": "film",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "3D",
+      "3. 盗梦空间",
+      "一场戏的诞生"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/5bfba5ffe39740b097218f35c0fdcb10/4deb6ea63cd268652c45c60582178e5ff0703801.mp4",
+        "poster": "/examples/libtv-prometheus/cover.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-718e9435-pad2",
+    "title": "“须弥藏芥子，芥子纳须弥”｜科幻哲思短片《一芥》",
+    "author": "墨墨墨Ink",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ee3b29b96c1c49e4aff481ffd68c28f7/ea4d75538e2cd7def17369f08d21404f52a81d9e67adaf4d523d2c596e2d1c03.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2329,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg",
+    "category": "shortDrama",
+    "aspectRatio": "9 / 14",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/25169dc1ec17f8a4e3fc3083acbde92dfa908c6b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ee3b29b96c1c49e4aff481ffd68c28f7/abb027b21fbfb97b5df647800233c7cc4d817cde.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ex-da163e13-pad3",
+    "title": "AI模仿岩井俊二短片",
+    "author": "186****8614",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 3188,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png",
+    "category": "film",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "风格美学"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/641408ac30cbee823c5d1389a4ee80f49d6a506c.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/c52d2ad655a145a3a9c0619b19e1321e/16cb19d67629bcbd3a063c94452c677bbd185ec8.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-09836459-pad4",
+    "title": "骸原",
+    "author": "一只土狗",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/623017491ddb4f409b789531a6a2144f/ecea40f3d7199203e1de8f7d189895ac2fd37ebfb407489b5aa28353b50ce13f.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 1989,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png",
+    "category": "anime",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "动画短片"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/7208c1fb0c9affbe2bdd578514116cc30d05c4be.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/623017491ddb4f409b789531a6a2144f/ed24b96d5b56e71d65720e1cfb92349c74768c2e.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-606afee5-pad5",
+    "title": "山海驯兽师",
+    "author": "阿伟AIGC",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/8e166a9cd2724d9e8ab949450737964d/6b98fd3ab4819a3dd9fef48cc2f7a557d52a2ea67c9691cd8071de4f84df6333.png",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 4612,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png",
+    "category": "anime",
+    "aspectRatio": "3 / 4",
+    "tags": [
+      "仿真人"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/752b73c21e69b34a2b4a287aa94c184d3c1a0429.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8e166a9cd2724d9e8ab949450737964d/6b0fe421d7b471d5034081e9fe23cb91f9f05ae0.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-6af9f5f2-pad6",
+    "title": "AI时尚创意广告《伊甸园的回响》黑白红舞蹈三部曲",
+    "author": "MetaAI",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/a902f1ddffda4048a532308d2f6e1efe/107c69f26f8398644c683981153dd8238a001765cb5c60863ee4816bad67c980.jpg",
+    "verified": true,
+    "hasAiContent": true,
+    "clicks": 2237,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png",
+    "category": "ads",
+    "aspectRatio": "16 / 11",
+    "tags": [
+      "创意TVC",
+      "精选画布"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/4e39d08652af63d384b6902afd31090220bb18e0.mov",
+        "poster": "https://libtv-res.liblib.art/upload-images/a902f1ddffda4048a532308d2f6e1efe/3529b7d5cab36d4ae8bdd7869ee34e7ca65a327f.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-342914ff-pad7",
+    "title": "宗师快打",
+    "author": "Adu炫槿",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/ea324fc1f80b48769757ad621ebf493d/a56c26b11442c6a986ab0748ca1d87ba8859f002517b93778989cdb85af07ad3.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 1626,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png",
+    "category": "shortDrama",
+    "aspectRatio": "3 / 5",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/e4bf19e892ef525d65928bfb3865ac693d91fa8d.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/ea324fc1f80b48769757ad621ebf493d/0dd8b1f9924ae8071072cc4fe21bb08141932805.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-a1cdcae2-pad8",
+    "title": "牛来平行宇宙《武牛打虎》",
+    "author": "悲伤猫",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/img/af3c0e73df2f4139aca66aed963ba544/8afe082cf512955627ab6c654c87d3c655ac16dcd6863fc75444914d93d28cca.jpg",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 427,
+    "updatedAt": "2026-08-27T19:30:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png",
+    "category": "anime",
+    "aspectRatio": "1 / 1",
+    "tags": [
+      "AI重制那头牛大赛",
+      "经典衍生",
+      "meme"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/738d957f2db1f802865b5e75f5983f6aefc2dd0e.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/af3c0e73df2f4139aca66aed963ba544/72233f81b9107ecf1eed24b3e69bd266c15d15f8.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-8cf41a41-pad9",
+    "title": "万灵绘卷:琴棋书画",
+    "author": "186****7173",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar2.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 110,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png",
+    "category": "canvas",
+    "aspectRatio": "4 / 5",
+    "tags": [
+      "概念设计"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/8d972224422e1cfa534c85642e997950fb40714b.mp4",
+        "poster": "https://libtv-res.liblib.art/upload-images/8a06e3d4e01945c9b48e22355d643638/ce0366fe7983dbfe39132983df71d50a58d42d62.png"
+      }
+    ]
+  },
+  {
+    "id": "ex-0d7ad34a-pad10",
+    "title": "画布 1",
+    "author": "183****0670",
+    "authorAvatar": "https://liblibai-online.liblib.cloud/web/avatar/avatar4.png",
+    "verified": false,
+    "hasAiContent": true,
+    "clicks": 87,
+    "updatedAt": "2026-08-28T11:48:00.000Z",
+    "img": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png",
+    "category": "canvas",
+    "aspectRatio": "16 / 10",
+    "tags": [
+      "短片剧集"
+    ],
+    "slides": [
+      {
+        "type": "video",
+        "src": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/video/fc79cbea14a04ac987be0c3e2e95c755/0d40476c8b29254baafd4f0f3cccc7ab93b7994b65bda1fd58c83016b1ca6204.mp4",
+        "poster": "https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/fc79cbea14a04ac987be0c3e2e95c755/888472518_93a0081bdc4241ff9dcf468af93b6dde.png"
       }
     ]
   }

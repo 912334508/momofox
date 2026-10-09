@@ -1,308 +1,185 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { examplesService } from '@/api'
+import { examplesService, projectsService } from '@/api'
+import { ensureEpisodeCanvas } from '@/canvas/projectCanvasAdapter'
 import NavIcon from '@/components/shared/NavIcon.vue'
-import type { ExampleItem, ExampleMediaSlide } from '@/types'
-import { currentLocaleTag } from '@/utils/format'
+import type { ExampleCategory, ExampleItem } from '@/types'
 
-/** 示例全屏展台 — 主区轮播 + 底部横向列表 */
+/** 示例瀑布流 — 分类 TAB + 搜索 + 创作过程入口 */
 const { t } = useI18n()
+const router = useRouter()
 
 const loading = ref(true)
+const entering = ref(false)
 const examples = ref<ExampleItem[]>([])
-const activeIndex = ref(0)
-const slideIndex = ref(0)
-const isPlaying = ref(false)
-const thumbRailRef = ref<HTMLElement | null>(null)
-const heroVideoRef = ref<HTMLVideoElement | null>(null)
+const activeCategory = ref<ExampleCategory>('shortDrama')
+const query = ref('')
 
 const DEFAULT_AVATAR =
   'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'
 
+const CATEGORY_ORDER: ExampleCategory[] = [
+  'shortDrama',
+  'ecommerce',
+  'hot',
+  'wangzhe',
+  'canvas',
+  'film',
+  'ads',
+  'anime',
+  'edu',
+]
+
 onMounted(async () => {
   examples.value = await examplesService.getExamples()
   loading.value = false
-  await nextTick()
-  tryAutoplay()
 })
 
-const activeExample = computed(() => examples.value[activeIndex.value])
+const filteredList = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  let list = [...examples.value]
 
-const activeSlides = computed<ExampleMediaSlide[]>(() => {
-  const ex = activeExample.value
-  if (!ex) return []
-  if (ex.slides?.length) return ex.slides
-  return [{ type: 'image', src: ex.img }]
+  if (activeCategory.value === 'hot') {
+    list = list.sort((a, b) => b.clicks - a.clicks)
+  } else {
+    list = list.filter((item) => item.category === activeCategory.value)
+  }
+
+  if (!q) return list
+  return list.filter(
+    (item) =>
+      item.title.toLowerCase().includes(q) ||
+      item.author.toLowerCase().includes(q) ||
+      item.tags.some((tag) => tag.toLowerCase().includes(q)),
+  )
 })
-
-const currentSlide = computed(() => activeSlides.value[slideIndex.value] ?? activeSlides.value[0])
-
-const hasMultipleSlides = computed(() => activeSlides.value.length > 1)
-
-const isVideoSlide = computed(() => currentSlide.value?.type === 'video')
 
 function exampleMediaType(ex: ExampleItem): 'video' | 'image' {
   const slide = ex.slides?.[0]
   return slide?.type === 'video' ? 'video' : 'image'
 }
 
-function exampleMediaLabel(ex: ExampleItem) {
-  return exampleMediaType(ex) === 'video' ? t('examples.mediaVideo') : t('examples.mediaImage')
+function thumbAspect(ex: ExampleItem, index: number) {
+  if (ex.aspectRatio) return ex.aspectRatio
+  const ratios = ['3 / 4', '4 / 5', '16 / 11', '9 / 14', '1 / 1', '3 / 5', '16 / 10']
+  let hash = 0
+  for (let i = 0; i < ex.id.length; i++) hash = (hash + ex.id.charCodeAt(i) * (i + 1)) % 97
+  return ratios[(hash + index) % ratios.length]
 }
 
-function formatUpdatedAt(dateStr: string) {
-  const d = new Date(dateStr)
-  if (Number.isNaN(d.getTime())) return dateStr
-  const datetime = new Intl.DateTimeFormat(currentLocaleTag(), {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(d)
-  return t('examples.updatedAt', { datetime })
-}
-
-function pauseVideo() {
-  isPlaying.value = false
-  const video = heroVideoRef.value
-  if (video) video.pause()
-}
-
-async function tryAutoplay() {
-  if (!isVideoSlide.value) {
-    isPlaying.value = false
-    return
-  }
-  await nextTick()
-  const video = heroVideoRef.value
-  if (!video) return
+/** 查看创作过程 → 新建画布项目并进入画布 */
+async function onViewProcess(ex: ExampleItem) {
+  if (entering.value) return
+  entering.value = true
   try {
-    await video.play()
-    isPlaying.value = true
-  } catch {
-    video.muted = true
-    try {
-      await video.play()
-      isPlaying.value = true
-    } catch {
-      isPlaying.value = false
-    }
+    const styles = await projectsService.getStyles()
+    const style = styles[0]
+    const item = await projectsService.createProject({
+      name: ex.title,
+      mode: 'canvas',
+      contentSource: 'blank',
+      episodeCount: 1,
+      persist: true,
+      cover: ex.img || style?.cover || null,
+      styleId: style?.id,
+      styleLabel: style?.label,
+      aspectRatio: '16:9',
+      summary: t('projects.summaryFallback', {
+        style: style?.label ?? t('projects.defaultStyle'),
+        aspect: '16:9',
+      }),
+      tags: ex.tags.length ? ex.tags.slice(0, 3) : style?.label ? [style.label] : [],
+      stageLabel: t('projects.stageCanvas'),
+    })
+    const episodeId = await projectsService.getActiveEpisodeId(item.id)
+    const { scriptNode } = await ensureEpisodeCanvas(
+      { projectId: item.id, episodeId },
+      { title: ex.title },
+    )
+    await router.push({
+      name: 'canvas',
+      query: {
+        projectId: item.id,
+        episodeId,
+        origin: 'home',
+        ...(scriptNode?.id ? { nodeId: scriptNode.id } : {}),
+      },
+    })
+  } finally {
+    entering.value = false
   }
 }
-
-function selectExample(index: number) {
-  if (index === activeIndex.value) return
-  pauseVideo()
-  activeIndex.value = index
-  slideIndex.value = 0
-  scrollThumbIntoView(index)
-}
-
-function prevSlide() {
-  if (!hasMultipleSlides.value) return
-  pauseVideo()
-  slideIndex.value = (slideIndex.value - 1 + activeSlides.value.length) % activeSlides.value.length
-}
-
-function nextSlide() {
-  if (!hasMultipleSlides.value) return
-  pauseVideo()
-  slideIndex.value = (slideIndex.value + 1) % activeSlides.value.length
-}
-
-async function togglePlay() {
-  const video = heroVideoRef.value
-  if (!video || !isVideoSlide.value) return
-  if (video.paused) {
-    try {
-      await video.play()
-      isPlaying.value = true
-    } catch {
-      isPlaying.value = false
-    }
-  } else {
-    video.pause()
-    isPlaying.value = false
-  }
-}
-
-function scrollThumbRail(delta: number) {
-  const rail = thumbRailRef.value
-  if (!rail) return
-  rail.scrollBy({ left: delta, behavior: 'smooth' })
-}
-
-function selectSlide(index: number) {
-  pauseVideo()
-  slideIndex.value = index
-}
-
-function scrollThumbIntoView(index: number) {
-  const rail = thumbRailRef.value
-  if (!rail) return
-  const thumb = rail.children[index] as HTMLElement | undefined
-  if (!thumb) return
-  const left = thumb.offsetLeft - rail.clientWidth / 2 + thumb.clientWidth / 2
-  rail.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
-}
-
-watch(slideIndex, () => {
-  tryAutoplay()
-})
-
-watch(activeIndex, (index) => {
-  scrollThumbIntoView(index)
-  tryAutoplay()
-})
 </script>
 
 <template>
-  <div v-if="!loading && activeExample" class="examples-showcase">
-    <div class="ex-showcase-media">
-      <video
-        v-if="isVideoSlide"
-        ref="heroVideoRef"
-        class="ex-showcase-media-el"
-        :src="currentSlide.src"
-        :poster="currentSlide.poster || activeExample.img"
-        autoplay
-        playsinline
-        preload="auto"
-        @canplay="tryAutoplay"
-        @ended="isPlaying = false"
-        @pause="isPlaying = false"
-        @play="isPlaying = true"
-      />
-      <img
-        v-else
-        class="ex-showcase-media-el"
-        :src="currentSlide.src"
-        :alt="activeExample.title"
-      />
-
-      <div class="ex-showcase-media-dim" aria-hidden="true" />
-
-      <button
-        v-if="hasMultipleSlides"
-        type="button"
-        class="ex-showcase-slide-nav ex-showcase-slide-nav--prev"
-        :title="t('examples.slidePrev')"
-        @click="prevSlide"
-      >
-        <NavIcon name="chevronLeft" />
-      </button>
-      <button
-        v-if="hasMultipleSlides"
-        type="button"
-        class="ex-showcase-slide-nav ex-showcase-slide-nav--next"
-        :title="t('examples.slideNext')"
-        @click="nextSlide"
-      >
-        <NavIcon name="chevronRight" />
-      </button>
-
-      <div v-if="hasMultipleSlides" class="ex-showcase-dots">
+  <div v-if="!loading" class="home-v2 examples-gallery">
+    <div class="ex-gallery-toolbar">
+      <nav class="ex-gallery-tabs" :aria-label="t('examples.categoriesLabel')">
         <button
-          v-for="(_, i) in activeSlides"
-          :key="i"
+          v-for="cat in CATEGORY_ORDER"
+          :key="cat"
           type="button"
-          class="ex-showcase-dot"
-          :class="{ active: i === slideIndex }"
-          @click="selectSlide(i)"
-        />
-      </div>
-
-      <div class="ex-showcase-controls">
-        <button
-          v-if="isVideoSlide"
-          type="button"
-          class="ex-showcase-ctrl ex-showcase-ctrl--circle ex-showcase-ctrl--media"
-          :title="isPlaying ? t('examples.pause') : t('examples.play')"
-          @click="togglePlay"
+          class="ex-gallery-tab"
+          :class="{ active: activeCategory === cat }"
+          @click="activeCategory = cat"
         >
-          <NavIcon :name="isPlaying ? 'pause' : 'play'" />
+          <span v-if="cat === 'hot'" class="ex-gallery-tab-fire" aria-hidden="true">🔥</span>
+          {{ t(`examples.categories.${cat}`) }}
         </button>
-        <button type="button" class="ex-showcase-ctrl ex-showcase-ctrl--pill">
-          <NavIcon name="camera" />
-          <span>{{ t('examples.viewProcess') }}</span>
-        </button>
-        <button type="button" class="ex-showcase-ctrl ex-showcase-ctrl--circle" :title="t('examples.like')">
-          <NavIcon name="heart" />
-        </button>
-        <button type="button" class="ex-showcase-ctrl ex-showcase-ctrl--circle" :title="t('examples.share')">
-          <NavIcon name="share" />
-        </button>
-      </div>
+      </nav>
+
+      <label class="ex-gallery-search">
+        <NavIcon name="search" class="ex-gallery-search-icon" />
+        <input
+          v-model="query"
+          type="search"
+          class="ex-gallery-search-input"
+          :placeholder="t('examples.searchPlaceholder')"
+          :aria-label="t('examples.searchPlaceholder')"
+        />
+      </label>
     </div>
 
-    <header class="ex-showcase-top">
-      <div class="ex-showcase-top-left">
-        <div class="ex-showcase-author">
-          <img
-            class="ex-showcase-avatar"
-            :src="activeExample.authorAvatar || DEFAULT_AVATAR"
-            :alt="activeExample.author"
-          />
-          <span class="ex-showcase-author-name">{{ activeExample.author }}</span>
-          <NavIcon v-if="activeExample.verified" name="check" class="ex-showcase-verified" />
-        </div>
-
-        <span class="ex-showcase-top-divider" aria-hidden="true" />
-
-        <h1 class="ex-showcase-title">{{ activeExample.title }}</h1>
-      </div>
-
-      <div class="ex-showcase-top-right">
-        <time class="ex-showcase-updated">{{ formatUpdatedAt(activeExample.updatedAt) }}</time>
-        <span v-if="activeExample.hasAiContent" class="ex-showcase-ai-tag">{{ t('examples.aiTag') }}</span>
-      </div>
-    </header>
-
-    <div class="ex-showcase-rail">
-      <button
-        type="button"
-        class="ex-showcase-rail-nav"
-        :title="t('examples.scrollPrev')"
-        @click="scrollThumbRail(-280)"
+    <div v-if="filteredList.length" class="ex-gallery-masonry">
+      <article
+        v-for="(item, index) in filteredList"
+        :key="item.id"
+        class="ex-gallery-card"
       >
-        <NavIcon name="chevronLeft" />
-      </button>
-
-      <div class="ex-showcase-rail-inner">
-        <div ref="thumbRailRef" class="ex-showcase-thumbs">
+        <div class="ex-gallery-thumb" :style="{ aspectRatio: thumbAspect(item, index) }">
+          <img :src="item.img" :alt="item.title" loading="lazy" />
+          <span class="ex-gallery-media-badge">
+            {{
+              exampleMediaType(item) === 'video'
+                ? t('examples.mediaVideo')
+                : t('examples.mediaImage')
+            }}
+          </span>
           <button
-            v-for="(ex, index) in examples"
-            :key="ex.id"
             type="button"
-            class="ex-showcase-thumb"
-            :class="{ active: index === activeIndex }"
-            @click="selectExample(index)"
+            class="ex-gallery-process"
+            :disabled="entering"
+            @click.stop="onViewProcess(item)"
           >
-            <img :src="ex.img" :alt="ex.title" />
-            <span
-              class="ex-showcase-thumb-badge"
-              :title="exampleMediaLabel(ex)"
-            >
-              <NavIcon
-                :name="exampleMediaType(ex) === 'video' ? 'videoPlay' : 'imageFrame'"
-              />
-              <span class="ex-showcase-thumb-badge-text">{{ exampleMediaLabel(ex) }}</span>
-            </span>
+            <NavIcon name="camera" />
+            <span>{{ t('examples.viewCreativeProcess') }}</span>
           </button>
         </div>
-      </div>
-
-      <button
-        type="button"
-        class="ex-showcase-rail-nav"
-        :title="t('examples.scrollNext')"
-        @click="scrollThumbRail(280)"
-      >
-        <NavIcon name="chevronRight" />
-      </button>
+        <div class="ex-gallery-body">
+          <h3 class="ex-gallery-title">{{ item.title }}</h3>
+          <div class="ex-gallery-meta">
+            <img
+              class="ex-gallery-avatar"
+              :src="item.authorAvatar || DEFAULT_AVATAR"
+              :alt="item.author"
+            />
+            <span class="ex-gallery-author">{{ item.author }}</span>
+          </div>
+        </div>
+      </article>
     </div>
+    <div v-else class="ex-gallery-empty">{{ t('examples.empty') }}</div>
   </div>
 </template>
