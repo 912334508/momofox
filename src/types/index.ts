@@ -88,31 +88,39 @@ export interface CommunityItem {
   type: 'video' | 'image'
 }
 
+/** 定价页示例模型（展示「同模型同时长」对照） */
+export interface PricingExampleModel {
+  id: string
+  /** i18n：pricing.exampleModels.{nameKey} */
+  nameKey: string
+  resolution: string
+  /** 模型折扣，如 6 = 6 折；null / ≥10 表示无折扣，界面展示为 - */
+  modelDiscount: number | null
+  /** 折后成本（元/秒），已含模型折扣 */
+  discountedCostPerSecond: number
+}
+
 /** 定价方案（一次购买到账，无月/季/年周期） */
 export interface PricingPlan {
   id: string
-  /** i18n：pricing.plans.{id}.name */
+  /** i18n：pricing.plans.{nameKey} */
   nameKey: string
   featured?: boolean
   accent?: 'blue' | 'orange'
   /** 顶部促销条 i18n key */
   promoKey?: string
-  concurrentTasks: number | 'unlimited'
-  storageGb: number
+  /** 档位视频计费折扣：10=不打折 … 5=五折 */
+  tierDiscount: number
+  /** 该档视频盈利（元/秒） */
+  profitPerSecond: number
   price: number
   originalPrice?: number
-  /** 折扣展示，如 45 / 76 / 88 */
+  /** 折扣展示，如 45 / 76 / 88（限时闪购角标，可选） */
   discountOff?: number
   /** 一次到账积分（不过期） */
   points: number
   estimateImages: number
   estimateVideos: number
-  /** 限时活动 i18n keys */
-  limitedOfferKeys: string[]
-  /** 基础权益 i18n keys */
-  featureKeys: string[]
-  /** 独家功能 i18n keys */
-  exclusiveKeys: string[]
 }
 
 /** 用户资料 */
@@ -616,6 +624,8 @@ export interface PhoneAuthPayload {
   phone: string
   code: string
   mode: AuthMode
+  /** 注册时可选邀请码 */
+  inviteCode?: string
 }
 
 /** 鉴权成功响应 */
@@ -623,4 +633,138 @@ export interface AuthSession {
   token: string
   phone: string
   isNewUser: boolean
+}
+
+/** 推广积分规则（可配置） */
+export interface ReferralRules {
+  /** 被邀请人成功出图 1 张 → 邀请人积分 */
+  imagePointsPerImage: number
+  /** 被邀请人成功出视频 1 秒 → 邀请人积分 */
+  videoPointsPerSecond: number
+  /** 推广积分兑创作积分比例（1 = 1:1） */
+  convertRate: number
+  /** 多少推广积分 = ¥1（默认 10，即 1 元 = 10 积分） */
+  pointsPerYuan: number
+  /** 最低提现金额（元） */
+  minWithdrawYuan: number
+  /** 奖励结算天数（T+N） */
+  settleDays: number
+  /** 提现手续费率（0–1） */
+  withdrawFeeRate: number
+}
+
+/** 推广中心总览 */
+export interface ReferralSummary {
+  inviteCode: string
+  inviteUrl: string
+  availablePoints: number
+  pendingPoints: number
+  lifetimeEarned: number
+  convertedPoints: number
+  withdrawnYuan: number
+  inviteeCount: number
+  /** 已产生生成消耗的被邀请人数 */
+  activeInviteeCount: number
+  rules: ReferralRules
+}
+
+/** 被邀请人状态 */
+export type InviteeStatus = 'registered' | 'active'
+
+/** 被邀请人记录 */
+export interface InviteeRecord {
+  id: string
+  displayName: string
+  phoneMasked: string
+  registeredAt: string
+  /** 累计成功出图张数 */
+  imageCount: number
+  /** 累计成功出视频秒数 */
+  videoSeconds: number
+  /** 已贡献推广积分（含待结算） */
+  contributedPoints: number
+  pendingPoints: number
+  status: InviteeStatus
+}
+
+export type InviteeFilter = 'all' | 'registered' | 'active'
+
+/** 推广积分流水类型 */
+export type ReferralLedgerType =
+  | 'reward_pending'
+  | 'reward_available'
+  | 'reward_clawback'
+  | 'convert'
+  | 'withdraw'
+  | 'withdraw_refund'
+
+export interface ReferralLedgerItem {
+  id: string
+  type: ReferralLedgerType
+  /** 推广积分变动：入账为正，扣减为负 */
+  points: number
+  /** 关联人民币（提现/充值实付），无则为 null */
+  amountYuan: number | null
+  /** 关联被邀请人或订单说明 key */
+  noteKey?: string
+  noteParams?: Record<string, string | number>
+  inviteeId?: string
+  createdAt: string
+}
+
+/** 提现收款方式 */
+export type WithdrawChannel = 'alipay'
+
+/** 提现单状态 */
+export type WithdrawStatus =
+  | 'reviewing'
+  | 'paying'
+  | 'paid'
+  | 'rejected'
+  | 'cancelled'
+
+export interface WithdrawRequest {
+  id: string
+  points: number
+  amountYuan: number
+  feeYuan: number
+  channel: WithdrawChannel
+  /** 脱敏账号 */
+  accountMasked: string
+  realNameMasked: string
+  status: WithdrawStatus
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ReferralConvertPayload {
+  points: number
+}
+
+export interface ReferralConvertResult {
+  convertedPoints: number
+  availablePoints: number
+  creativePointsGranted: number
+}
+
+export interface ReferralWithdrawPayload {
+  points: number
+  channel: WithdrawChannel
+  realName: string
+  /** 支付宝账号 */
+  account: string
+  idNumber: string
+}
+
+export interface ReferralWithdrawResult {
+  request: WithdrawRequest
+  availablePoints: number
+}
+
+/** Mock 数据包 */
+export interface ReferralMockData {
+  summary: ReferralSummary
+  invitees: InviteeRecord[]
+  ledger: ReferralLedgerItem[]
+  withdrawals: WithdrawRequest[]
 }

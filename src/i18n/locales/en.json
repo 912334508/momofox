@@ -181,59 +181,55 @@
   },
   "pricing": {
     "plans": {
+      "starter": "Starter",
+      "basic": "Basic",
       "standard": "Standard",
       "advanced": "Advanced",
       "pro": "Pro",
-      "deluxe": "Deluxe",
-      "ultimate": "Ultimate"
+      "deluxe": "Deluxe"
+    },
+    "tier": {
+      "baseBadge": "Video billing · no tier discount",
+      "discountBadge": "Video billing {n}/10"
     },
     "promo": {
-      "seedance": "Seedance 2.0 720P from ¥0.48/sec"
+      "seedance": "Seedance 2.0 720P — higher tiers save more"
     },
     "subscribe": "Subscribe now",
     "pointsUnit": "points",
     "pointsNeverExpire": "Never expire",
     "estimate": "About {images} images | {videos} videos",
     "compare": {
-      "baseTitle": "Base billing",
-      "baseBody": "Reference rate: ≈¥{unit}/point. Points are credited once and never expire.",
-      "vsBaseTitle": "Save vs Standard",
-      "unitLine": "≈¥{unit}/point (Standard ¥{baseUnit}) · about {pct}% cheaper",
-      "saveLine": "Same points at Standard ≈ ¥{cost} · you save ≈ ¥{save}"
+      "baseTitle": "Base tier",
+      "baseBody": "Reference video billing with no extra tier discount. Compare models below.",
+      "vsBaseTitle": "Save vs Starter",
+      "saveExample": "Same {model} for 10 min · save ≈ ¥{saveYuan} / {savePoints} points"
     },
-    "limitedTitle": "Limited offers",
-    "exclusiveTitle": "Exclusive features",
-    "limitedOffers": {
-      "wan3": "Wan 3 series 20% off",
-      "happyHorse": "Happy Horse 1.1 60% off"
+    "exampleModels": {
+      "seedance25": "Seedance 2.5",
+      "seedance25flash": "Seedance 2.5 Flash",
+      "seedance20": "Seedance 2.0",
+      "seedance20fast": "Seedance 2.0 Fast",
+      "seedance20mini": "Seedance 2.0 Mini"
     },
-    "features": {
-      "neverExpire": "Points credited once — balance never expires",
-      "concurrent": "{n} concurrent tasks",
-      "concurrentUnlimited": "Unlimited concurrent tasks",
-      "storage": "{n}GB cloud storage",
-      "watermark": "Remove brand watermark · commercial use",
-      "boost": "Unlimited member boosts",
-      "dailyPoints": "20 bonus points daily on login",
-      "training": "Exclusive training benefits"
+    "example": {
+      "title": "All models · all tiers (10 min)",
+      "sub": "Models down the side, tiers across. Each cell shows per-second rate, then 10-minute savings vs Starter.",
+      "colModel": "Model",
+      "colDiscount": "Discount",
+      "discountValue": "{n}/10 off",
+      "discountNone": "-",
+      "cellRate": "{points} pts/sec ≈ ¥{yuan}/sec",
+      "cellSave": "10 min saves {points} pts · ≈ ¥{yuan}",
+      "cellBase": "10 min · baseline",
+      "note": "No discount shows as -. Savings are vs Starter; model discounts are already in the rate."
     },
-    "exclusive": {
-      "videoAgent": "All-in-one Video Agent",
-      "director3d": "3D Director Desk",
-      "scriptPlan": "Script planning",
-      "storyboard": "Smart storyboard (Kling3.0/O3)",
-      "gridGen": "9/4/25 grid generation",
-      "gridCut": "Grid split",
-      "lensFocus": "Lens focus",
-      "subjectLib": "Multimodal subject library",
-      "videoEdit": "Video editing",
-      "panorama": "720° panorama"
-    },
-    "disclaimer": "* Mock pricing. Points are purchased once per tier and never expire; higher tiers beat Standard on unit price.",
+    "layersHint": "Model discounts are labeled separately; higher tiers stack tier discounts so the same model costs less for 10 minutes.",
+    "disclaimer": "* Mock pricing. Points are purchased once per tier and never expire; comparison table is an estimate — live billing may differ.",
     "pay": {
       "subscribeTitle": "Subscribe {plan}",
       "pointsLine": "Includes {n} points (never expire)",
-      "compareSave": "About {pct}% cheaper than Standard · save ≈ ¥{save}",
+      "compareSave": "Same Seedance 10 min vs Starter · save ≈ ¥{save} / {points} points",
       "subtotal": "Subtotal",
       "addPromo": "Add promotion code",
       "promoPlaceholder": "Enter promo code",
@@ -255,9 +251,9 @@
     "discountFlash": "Limited {n}%",
     "banners": {
       "value": {
-        "kicker": "Point deals",
-        "title": "Buy points once — higher tiers cost less per point",
-        "sub": "Standard sets the base rate; upgrade to lower unit price for the same points"
+        "kicker": "Higher = more savings",
+        "title": "Same 10-minute clip costs less on higher tiers",
+        "sub": "Compare Seedance and more across six packs — points and yuan saved at a glance"
       },
       "neverExpire": {
         "kicker": "Never expire",
@@ -265,14 +261,14 @@
         "sub": "No monthly wipe. Credited on purchase for ongoing creation"
       },
       "tierSave": {
-        "kicker": "Lower unit price",
-        "title": "Higher tiers save more on every point",
-        "sub": "Save up to nearly half vs Standard unit price as you create more"
+        "kicker": "Tier discount",
+        "title": "From full rate to 50% — six video billing tiers",
+        "sub": "Model discount is platform-wide; tier discount stacks — create more, save more"
       },
       "seedance": {
         "kicker": "Seedance 2.0",
-        "title": "Deluxe from ¥0.48/sec",
-        "sub": "720P generation boost with a large never-expire points pack"
+        "title": "Same model, same length — see the savings",
+        "sub": "720P examples: Deluxe vs Starter saves on every minute"
       }
     }
   },
@@ -297,6 +293,18 @@
     "expandLeft": "Expand left",
     "expandRight": "Expand right",
     "deleteNode": "Delete node",
+    "selection": {
+      "toolbarLabel": "Multi-select actions",
+      "arrange": "Arrange",
+      "arrangeGrid": "Grid layout",
+      "arrangeHorizontal": "Horizontal layout",
+      "arrangeVertical": "Vertical layout",
+      "saveAsset": "Save to assets",
+      "duplicate": "Duplicate",
+      "group": "Group",
+      "align": "Align",
+      "delete": "Delete"
+    },
     "nodeNote": "Note",
     "nodeNotePlaceholder": "Double-click to add a note",
     "resizeNode": "Drag to resize",

@@ -72,6 +72,16 @@ export const ICONS: Record<string, string> = {
   threeView: `<svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="2.2"/><path d="M2.5 16c0-1.8 1.5-3 2.5-3s2.5 1.2 2.5 3"/><circle cx="12" cy="7" r="2.2"/><path d="M9.5 16c0-1.8 1.5-3 2.5-3s2.5 1.2 2.5 3"/><circle cx="19" cy="7" r="2.2"/><path d="M16.5 16c0-1.8 1.5-3 2.5-3s2.5 1.2 2.5 3"/></svg>`,
   closeup: `<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.2 3.8-4.5 7-4.5s5.5 1.3 7 4.5"/><circle cx="12" cy="12" r="9"/></svg>`,
   grid9: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>`,
+  /** 2×2 宫格 */
+  grid4: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`,
+  /** 水平排列 */
+  arrangeH: `<svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/></svg>`,
+  /** 垂直排列 */
+  arrangeV: `<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="4" rx="1"/><rect x="6" y="10" width="12" height="4" rx="1"/><rect x="6" y="17" width="12" height="4" rx="1"/></svg>`,
+  /** 打组：四角括号 */
+  groupFrame: `<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>`,
+  /** 对齐 */
+  alignCenter: `<svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 12h10M6 16h12"/></svg>`,
   panorama: `<svg viewBox="0 0 24 24"><path d="M2 8c3-2 6-3 10-3s7 1 10 3v8c-3 2-6 3-10 3s-7-1-10-3V8z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
   lamp: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2v1M4.2 6.2l.8.8M19.8 6.2l-.8.8M3 13h1M20 13h1"/><path d="M8 13a4 4 0 1 1 8 0c0 2-1.5 3-2.5 4H10.5C9.5 16 8 15 8 13z"/></svg>`,
   cameraLens: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6 9.5 3.5h5L16 6"/></svg>`,

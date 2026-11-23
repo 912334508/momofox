@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "inviteCode": "FF88421",
+    "inviteUrl": "https://filmflow.app/register?invite=FF88421",
+    "availablePoints": 1280,
+    "pendingPoints": 70,
+    "lifetimeEarned": 2879,
+    "convertedPoints": 800,
+    "withdrawnYuan": 40,
+    "inviteeCount": 6,
+    "activeInviteeCount": 4,
+    "rules": {
+      "imagePointsPerImage": 0.1,
+      "videoPointsPerSecond": 0.1,
+      "convertRate": 1,
+      "pointsPerYuan": 10,
+      "minWithdrawYuan": 50,
+      "settleDays": 1,
+      "withdrawFeeRate": 0
+    }
+  },
+  "invitees": [
+    {
+      "id": "inv_01",
+      "displayName": "林小夏",
+      "phoneMasked": "138****6210",
+      "registeredAt": "2026-10-08T09:20:00+08:00",
+      "imageCount": 1200,
+      "videoSeconds": 2400,
+      "contributedPoints": 360,
+      "pendingPoints": 0,
+      "status": "active"
+    },
+    {
+      "id": "inv_02",
+      "displayName": "阿凯",
+      "phoneMasked": "159****3341",
+      "registeredAt": "2026-10-18T14:05:00+08:00",
+      "imageCount": 300,
+      "videoSeconds": 400,
+      "contributedPoints": 70,
+      "pendingPoints": 70,
+      "status": "active"
+    },
+    {
+      "id": "inv_03",
+      "displayName": "周导演",
+      "phoneMasked": "186****9022",
+      "registeredAt": "2026-10-22T11:40:00+08:00",
+      "imageCount": 80,
+      "videoSeconds": 600,
+      "contributedPoints": 68,
+      "pendingPoints": 0,
+      "status": "active"
+    },
+    {
+      "id": "inv_04",
+      "displayName": "糯米",
+      "phoneMasked": "177****1188",
+      "registeredAt": "2026-11-02T20:12:00+08:00",
+      "imageCount": 0,
+      "videoSeconds": 0,
+      "contributedPoints": 0,
+      "pendingPoints": 0,
+      "status": "registered"
+    },
+    {
+      "id": "inv_05",
+      "displayName": "北岛",
+      "phoneMasked": "131****5566",
+      "registeredAt": "2026-11-10T08:33:00+08:00",
+      "imageCount": 50,
+      "videoSeconds": 120,
+      "contributedPoints": 17,
+      "pendingPoints": 0,
+      "status": "active"
+    },
+    {
+      "id": "inv_06",
+      "displayName": "橙子糖",
+      "phoneMasked": "150****7780",
+      "registeredAt": "2026-11-18T16:48:00+08:00",
+      "imageCount": 0,
+      "videoSeconds": 0,
+      "contributedPoints": 0,
+      "pendingPoints": 0,
+      "status": "registered"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "ldg_01",
+      "type": "reward_available",
+      "points": 360,
+      "amountYuan": 36,
+      "noteKey": "inviteeReward",
+      "noteParams": { "name": "林小夏" },
+      "inviteeId": "inv_01",
+      "createdAt": "2026-10-20T10:00:00+08:00"
+    },
+    {
+      "id": "ldg_02",
+      "type": "convert",
+      "points": -500,
+      "amountYuan": null,
+      "noteKey": "convertCreative",
+      "createdAt": "2026-10-21T15:22:00+08:00"
+    },
+    {
+      "id": "ldg_03",
+      "type": "reward_pending",
+      "points": 70,
+      "amountYuan": 7,
+      "noteKey": "inviteeReward",
+      "noteParams": { "name": "阿凯" },
+      "inviteeId": "inv_02",
+      "createdAt": "2026-11-12T09:18:00+08:00"
+    },
+    {
+      "id": "ldg_04",
+      "type": "reward_available",
+      "points": 68,
+      "amountYuan": 6.8,
+      "noteKey": "inviteeReward",
+      "noteParams": { "name": "周导演" },
+      "inviteeId": "inv_03",
+      "createdAt": "2026-11-01T12:00:00+08:00"
+    },
+    {
+      "id": "ldg_05",
+      "type": "withdraw",
+      "points": -400,
+      "amountYuan": 40,
+      "noteKey": "withdrawPaid",
+      "createdAt": "2026-10-28T18:40:00+08:00"
+    },
+    {
+      "id": "ldg_06",
+      "type": "convert",
+      "points": -300,
+      "amountYuan": null,
+      "noteKey": "convertCreative",
+      "createdAt": "2026-11-05T11:05:00+08:00"
+    },
+    {
+      "id": "ldg_07",
+      "type": "reward_available",
+      "points": 17,
+      "amountYuan": 1.7,
+      "noteKey": "inviteeReward",
+      "noteParams": { "name": "北岛" },
+      "inviteeId": "inv_05",
+      "createdAt": "2026-11-17T08:00:00+08:00"
+    },
+    {
+      "id": "ldg_08",
+      "type": "withdraw_refund",
+      "points": 100,
+      "amountYuan": 10,
+      "noteKey": "withdrawFailed",
+      "createdAt": "2026-10-15T14:20:00+08:00"
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": "wd_01",
+      "points": 400,
+      "amountYuan": 40,
+      "feeYuan": 0,
+      "channel": "alipay",
+      "accountMasked": "138****6210",
+      "realNameMasked": "陈*",
+      "status": "paid",
+      "createdAt": "2026-10-28T18:40:00+08:00",
+      "updatedAt": "2026-10-30T11:20:00+08:00"
+    },
+    {
+      "id": "wd_02",
+      "points": 100,
+      "amountYuan": 10,
+      "feeYuan": 0,
+      "channel": "alipay",
+      "accountMasked": "159****3341",
+      "realNameMasked": "陈*",
+      "status": "rejected",
+      "createdAt": "2026-10-14T09:10:00+08:00",
+      "updatedAt": "2026-10-15T14:20:00+08:00"
+    }
+  ]
+}

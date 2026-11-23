@@ -22,6 +22,7 @@ import CanvasEmptyQuickAdd from '@/components/canvas/CanvasEmptyQuickAdd.vue'
 import NodeEditHost from '@/components/canvas/edit/NodeEditHost.vue'
 import NodeTopHost from '@/components/canvas/edit/NodeTopHost.vue'
 import FloatErrorBoundary from '@/components/canvas/edit/FloatErrorBoundary.vue'
+import SelectionActionBar from '@/components/canvas/SelectionActionBar.vue'
 import DisconnectEdge from '@/components/canvas/DisconnectEdge.vue'
 import { FF_CANVAS_KEY, type FfCanvasBridge } from '@/canvas/canvasBridge'
 import {
@@ -81,10 +82,10 @@ const floatUiReady = ref(false)
 /** 拖动节点时暂时隐藏操作栏 / 编辑栏 */
 const nodeDragging = ref(false)
 watch(
-  () => canvas.selectedNodeId.value,
-  async (id) => {
+  () => canvas.selectedNodeIds.value.join('|'),
+  async (key) => {
     floatUiReady.value = false
-    if (!id) return
+    if (!key) return
     await nextTick()
     requestAnimationFrame(() => {
       floatUiReady.value = true
@@ -93,17 +94,25 @@ watch(
   { immediate: true },
 )
 
+const isMultiSelect = computed(() => canvas.selectedNodeIds.value.length >= 2)
+
 const showTopConsole = computed(() => {
   const node = canvas.selectedNode.value
-  if (!node || !floatUiReady.value || nodeDragging.value) return false
+  if (!node || !floatUiReady.value || nodeDragging.value || isMultiSelect.value) return false
   return !!getNodeDefinition(node.type)?.topConsole
 })
 
 const showGenBar = computed(() => {
   const node = canvas.selectedNode.value
-  if (!node || !floatUiReady.value || nodeDragging.value) return false
+  if (!node || !floatUiReady.value || nodeDragging.value || isMultiSelect.value) return false
   return !!getNodeDefinition(node.type)?.editPanel
 })
+
+const showSelectionBar = computed(
+  () => isMultiSelect.value && floatUiReady.value && !nodeDragging.value,
+)
+
+const selectionIds = computed(() => canvas.selectedNodeIds.value)
 
 /** 模板用：避免 plain object 上 Ref 取值不一致 */
 const activeNode = computed(() => canvas.selectedNode.value)
@@ -432,11 +441,11 @@ const flowNodeCache = new Map<
 >()
 
 const flowNodes = computed(() => {
-  const selectedId = canvas.selectedNodeId.value
+  const selectedSet = new Set(canvas.selectedNodeIds.value)
   const nextIds = new Set<string>()
   const list = canvas.nodes.value.map((n) => {
     nextIds.add(n.id)
-    const selected = n.id === selectedId
+    const selected = selectedSet.has(n.id)
     const cached = flowNodeCache.get(n.id)
     if (
       cached &&
@@ -480,7 +489,13 @@ const flowEdges = computed(() =>
 
 function onNodeClick(ev: NodeMouseEvent) {
   if (shouldSuppressCanvasClick()) return
-  canvas.selectNode(String(ev.node.id))
+  const id = String(ev.node.id)
+  const native = ev.event as MouseEvent | undefined
+  if (native?.shiftKey || native?.metaKey || native?.ctrlKey) {
+    canvas.toggleSelectNode(id)
+  } else {
+    canvas.selectNode(id)
+  }
   // 点选模块本身不自动聚焦输入框；只有点到可编辑区才保持焦点
   blurActiveEditableUnless(ev.event?.target ?? null)
 }
@@ -660,6 +675,17 @@ function onDropPortAction(actionId: string) {
 }
 
 function onNodesChange(changes: NodeChange[]) {
+  const selectChanges = changes.filter((c) => c.type === 'select')
+  if (selectChanges.length) {
+    const next = new Set(canvas.selectedNodeIds.value)
+    for (const c of selectChanges) {
+      if (c.type !== 'select') continue
+      if (c.selected) next.add(c.id)
+      else next.delete(c.id)
+    }
+    canvas.setSelectedNodes([...next])
+  }
+
   const removed = changes.filter((c) => c.type === 'remove')
   if (!removed.length) return
   for (const c of removed) {
@@ -680,17 +706,28 @@ function onEdgesChange(changes: EdgeChange[]) {
 onNodeDragStart((payload: NodeDragEvent) => {
   nodeDragging.value = true
   const id = payload.node?.id
-  if (id) canvas.selectNode(String(id))
+  if (!id) return
+  const sid = String(id)
+  // 拖动未在多选内的节点时，改为单选该节点
+  if (!canvas.selectedNodeIds.value.includes(sid)) {
+    canvas.selectNode(sid)
+  }
 })
 
 onNodeDragStop((payload: NodeDragEvent) => {
   nodeDragging.value = false
   const { node } = payload
-  canvas.selectNode(String(node.id))
-  canvas.updateNodePosition(String(node.id), {
+  const sid = String(node.id)
+  // 多选拖动时 Vue Flow 会一并移动，此处至少写回当前节点；其余靠 nodes-change/position 后续完善
+  canvas.updateNodePosition(sid, {
     x: node.position.x,
     y: node.position.y,
   })
+  if (payload.nodes?.length) {
+    for (const n of payload.nodes) {
+      canvas.updateNodePosition(String(n.id), { x: n.position.x, y: n.position.y })
+    }
+  }
   void canvas.persist({ flush: true })
 })
 
@@ -811,7 +848,10 @@ onUnmounted(() => {
       :pan-on-drag="[2]"
       :zoom-on-double-click="false"
       :only-render-visible-elements="true"
+      selection-on-drag
+      :multi-selection-key-code="['Shift', 'Meta', 'Control']"
       nodes-draggable
+      nodes-selectable
       elevate-nodes-on-select
       class="ff-flow"
       @node-click="onNodeClick"
@@ -833,6 +873,8 @@ onUnmounted(() => {
         <NodeEditHost v-if="showGenBar" :node="activeNode" />
       </FloatErrorBoundary>
     </VueFlow>
+
+    <SelectionActionBar :node-ids="selectionIds" :enabled="showSelectionBar" />
 
     <CanvasEmptyQuickAdd v-if="isEmpty" @add="onAdd" />
 
@@ -970,6 +1012,20 @@ onUnmounted(() => {
 :deep(.vue-flow__node:hover .ff-handle-plus-face),
 :deep(.vue-flow__node.selected .ff-handle-plus-face) {
   opacity: 1;
+}
+
+/* 多选包围框 */
+:deep(.vue-flow__nodesselection-rect) {
+  border: 1.5px dashed rgba(255, 255, 255, 0.85) !important;
+  background: transparent !important;
+  border-radius: 4px;
+}
+:root[data-theme='light'] :deep(.vue-flow__nodesselection-rect) {
+  border-color: rgba(15, 23, 42, 0.55) !important;
+}
+:deep(.vue-flow__selection) {
+  background: color-mix(in srgb, var(--nav-active-solid) 12%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--nav-active-solid) 55%, transparent) !important;
 }
 /* 选中/连接中也不变色 */
 :deep(.vue-flow__handle.ff-handle-plus-anchor.connecting .ff-handle-plus-face),

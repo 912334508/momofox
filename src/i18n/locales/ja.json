@@ -181,59 +181,55 @@
   },
   "pricing": {
     "plans": {
+      "starter": "エントリー",
+      "basic": "ベーシック",
       "standard": "スタンダード",
       "advanced": "アドバンス",
       "pro": "プロ",
-      "deluxe": "デラックス",
-      "ultimate": "アルティメット"
+      "deluxe": "デラックス"
+    },
+    "tier": {
+      "baseBadge": "動画課金・割引なし",
+      "discountBadge": "動画課金 {n} 割引"
     },
     "promo": {
-      "seedance": "Seedance 2.0 720P 最安 0.48元/秒"
+      "seedance": "Seedance 2.0 720P — 上位ほどお得"
     },
     "subscribe": "今すぐ登録",
     "pointsUnit": "ポイント",
     "pointsNeverExpire": "期限なし",
     "estimate": "約 {images} 枚の画像 | {videos} 本の動画",
     "compare": {
-      "baseTitle": "基準課金の説明",
-      "baseBody": "基準単価：1ポイント≈¥{unit}。購入時に一括付与され、残高に期限はありません。",
-      "vsBaseTitle": "スタンダードよりお得",
-      "unitLine": "1ポイント≈¥{unit}（スタンダード ¥{baseUnit}）・単価約 {pct}% 安い",
-      "saveLine": "同ポイントをスタンダード換算すると約 ¥{cost}、本プランで約 ¥{save} 節約"
+      "baseTitle": "基準プラン",
+      "baseBody": "動画課金の基準（追加の段階割引なし）。下の表でモデル比較ができます。",
+      "vsBaseTitle": "エントリーよりお得",
+      "saveExample": "同じ {model} を10分 · 約 ¥{saveYuan} / {savePoints} ポイント節約"
     },
-    "limitedTitle": "期間限定",
-    "exclusiveTitle": "限定機能",
-    "limitedOffers": {
-      "wan3": "Wan 3 シリーズ期間限定8割引",
-      "happyHorse": "Happy Horse 1.1 期間限定4割引"
+    "exampleModels": {
+      "seedance25": "Seedance 2.5",
+      "seedance25flash": "Seedance 2.5 Flash",
+      "seedance20": "Seedance 2.0",
+      "seedance20fast": "Seedance 2.0 Fast",
+      "seedance20mini": "Seedance 2.0 Mini"
     },
-    "features": {
-      "neverExpire": "ポイント一括付与・残高に期限なし",
-      "concurrent": "同時タスク {n} 件",
-      "concurrentUnlimited": "同時タスク無制限",
-      "storage": "クラウド保存 {n}GB",
-      "watermark": "ブランド透かし除去・商用利用可",
-      "boost": "会員限定ブースト無制限",
-      "dailyPoints": "ログインで毎日20ポイント",
-      "training": "トレーニング特典"
+    "example": {
+      "title": "全モデル・全プラン比較（10分）",
+      "sub": "縦にモデル、横にプラン。各マスは秒単価と、10分生成時のエントリー比節約を表示します。",
+      "colModel": "モデル",
+      "colDiscount": "割引",
+      "discountValue": "{n} 割引",
+      "discountNone": "-",
+      "cellRate": "{points}pt/秒≈¥{yuan}/秒",
+      "cellSave": "10分生成で {points} pt 節約 · 約 ¥{yuan}",
+      "cellBase": "10分生成 · 基準",
+      "note": "割引なしは -。節約はエントリー比。モデル割引は単価に反映済みです。"
     },
-    "exclusive": {
-      "videoAgent": "全能ビデオ Agent",
-      "director3d": "3D ディレクター台",
-      "scriptPlan": "脚本プランニング",
-      "storyboard": "スマート絵コンテ (Kling3.0/O3)",
-      "gridGen": "9/4/25 グリッド生成",
-      "gridCut": "グリッド分割",
-      "lensFocus": "レンズフォーカス",
-      "subjectLib": "マルチモーダル主体ライブラリ",
-      "videoEdit": "動画編集",
-      "panorama": "720度パノラマ"
-    },
-    "disclaimer": "* 模擬価格。ポイントはプランごとに一括購入で期限なし。上位ほどスタンダードより単価が安いです。",
+    "layersHint": "モデル割引は別に表示。上位プランほど同モデル10分がお得になります。",
+    "disclaimer": "* 模擬価格。ポイントはプランごとに一括購入で期限なし。比較表は目安で、実際の課金は公開後の仕様に従います。",
     "pay": {
       "subscribeTitle": "{plan} を購読",
       "pointsLine": "{n} ポイント（期限なし）",
-      "compareSave": "スタンダード比で単価約 {pct}% 安く、約 ¥{save} 節約",
+      "compareSave": "Seedance 10分をエントリー比で約 ¥{save} / {points} ポイント節約",
       "subtotal": "小計",
       "addPromo": "プロモコードを追加",
       "promoPlaceholder": "プロモコードを入力",
@@ -255,9 +251,9 @@
     "discountFlash": "期間限定{n}割引",
     "banners": {
       "value": {
-        "kicker": "ポイント特典",
-        "title": "一括購入・上位ほど単価が安い",
-        "sub": "スタンダードを基準に、上位プランほどポイント単価が下がります"
+        "kicker": "上位ほどお得",
+        "title": "同じ10分でも上位プランの方が安い",
+        "sub": "Seedance などで6段階を比較：ポイントと円の節約が一目でわかる"
       },
       "neverExpire": {
         "kicker": "期限なし",
@@ -265,14 +261,14 @@
         "sub": "毎月の失効なし。購入時に一括付与され継続制作に最適"
       },
       "tierSave": {
-        "kicker": "単価ダウン",
-        "title": "上位ほど同ポイントがお得",
-        "sub": "スタンダード比で最大約半額近い単価まで下がります"
+        "kicker": "段階割引",
+        "title": "定価から半額まで、6段階の動画課金",
+        "sub": "モデル割引は共通。段階割引が重なり、作るほどお得"
       },
       "seedance": {
         "kicker": "Seedance 2.0",
-        "title": "デラックス最安 0.48元/秒",
-        "sub": "720P 生成加速と大容量ポイントパックで快適に撮影"
+        "title": "同モデル同尺で節約額を確認",
+        "sub": "720P の例：デラックスはエントリーより毎分お得"
       }
     }
   },
@@ -297,6 +293,18 @@
     "expandLeft": "左に拡張",
     "expandRight": "右に拡張",
     "deleteNode": "ノードを削除",
+    "selection": {
+      "toolbarLabel": "複数選択操作",
+      "arrange": "整列",
+      "arrangeGrid": "グリッド整列",
+      "arrangeHorizontal": "水平整列",
+      "arrangeVertical": "垂直整列",
+      "saveAsset": "アセットに保存",
+      "duplicate": "複製を作成",
+      "group": "グループ化",
+      "align": "整列",
+      "delete": "削除"
+    },
     "nodeNote": "メモ",
     "nodeNotePlaceholder": "ダブルクリックでメモを追加",
     "resizeNode": "ドラッグしてサイズ変更",

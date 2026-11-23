@@ -181,59 +181,55 @@
   },
   "pricing": {
     "plans": {
+      "starter": "入门版",
+      "basic": "基础版",
       "standard": "标准版",
       "advanced": "进阶版",
       "pro": "高级版",
-      "deluxe": "豪华版",
-      "ultimate": "至尊版"
+      "deluxe": "豪华版"
+    },
+    "tier": {
+      "baseBadge": "无折扣",
+      "discountBadge": "享档位 {n} 折"
     },
     "promo": {
-      "seedance": "Seedance 2.0 720P 低至 0.48元/秒"
+      "seedance": "Seedance 2.0 720P 越高档越省"
     },
     "subscribe": "立即开通",
     "pointsUnit": "积分",
     "pointsNeverExpire": "不过期",
     "estimate": "约可生成 {images} 张图片 | {videos} 个视频",
     "compare": {
-      "baseTitle": "基础计费说明",
-      "baseBody": "本档为基准价：1积分≈¥{unit}。购买后积分一次到账，用完为止、不过期。",
-      "vsBaseTitle": "对比标准版更省",
-      "unitLine": "1积分≈¥{unit}（标准版 ¥{baseUnit}），单价约低 {pct}%",
-      "saveLine": "同等积分若按标准版购买约 ¥{cost}，本档约省 ¥{save}"
+      "baseTitle": "基准档位",
+      "baseBody": "本档为视频计费基准：不额外折扣。同模型同时长对照见下方表格。",
+      "vsBaseTitle": "比入门档更省",
+      "saveExample": "同 {model} 拍 10 分钟，约省 ¥{saveYuan} / {savePoints} 积分"
     },
-    "limitedTitle": "限时活动",
-    "exclusiveTitle": "独家功能",
-    "limitedOffers": {
-      "wan3": "Wan 3 系列限时8折",
-      "happyHorse": "Happy Horse 1.1 限时4折"
+    "exampleModels": {
+      "seedance25": "Seedance 2.5",
+      "seedance25flash": "Seedance 2.5 Flash",
+      "seedance20": "Seedance 2.0",
+      "seedance20fast": "Seedance 2.0 Fast",
+      "seedance20mini": "Seedance 2.0 Mini"
     },
-    "features": {
-      "neverExpire": "积分一次到账，余额不过期",
-      "concurrent": "{n}个并发任务",
-      "concurrentUnlimited": "无限并发任务",
-      "storage": "{n}GB 云存储空间",
-      "watermark": "去除品牌水印 商用无忧",
-      "boost": "会员专享无限次加速",
-      "dailyPoints": "登录每日赠送20积分",
-      "training": "训练专属权益"
+    "example": {
+      "title": "部分模型价格和套餐档位消费示例",
+      "sub": "实际消费以扣费记录为准",
+      "colModel": "模型",
+      "colDiscount": "模型折扣",
+      "discountValue": "{n}折",
+      "discountNone": "-",
+      "cellRate": "{points}积分/秒≈¥{yuan}/秒",
+      "cellSave": "视频10分钟省 {points} 积分 ≈ ¥{yuan}",
+      "cellBase": "视频10分钟 · 无折扣",
+      "note": "无折扣显示为 -。格子里「省多少」均相对入门档；模型折扣已计入单价。"
     },
-    "exclusive": {
-      "videoAgent": "全能视频Agent",
-      "director3d": "3D导演台",
-      "scriptPlan": "脚本策划",
-      "storyboard": "智能分镜 (Kling3.0/O3)",
-      "gridGen": "9/4/25 宫格生成",
-      "gridCut": "宫格切分",
-      "lensFocus": "镜头聚焦",
-      "subjectLib": "多模态主体库",
-      "videoEdit": "视频剪辑",
-      "panorama": "720度全景"
-    },
-    "disclaimer": "* 模拟定价。积分按档位一次购买发放且不过期；高阶套餐相对标准版单价更低。消耗规则以产品上线后为准。",
+    "layersHint": "有模型折扣的会单独标出；更高档叠加档位折扣后，同模型拍 10 分钟更省。",
+    "disclaimer": "* 模拟定价。积分按档位一次购买发放且不过期；对照表为展示估算，实际扣费以产品上线后为准。",
     "pay": {
       "subscribeTitle": "订阅 {plan}",
       "pointsLine": "含 {n} 积分（不过期）",
-      "compareSave": "相对标准版单价约低 {pct}%，同积分约省 ¥{save}",
+      "compareSave": "同 Seedance 拍 10 分钟，比入门档约省 ¥{save} / {points} 积分",
       "subtotal": "小计",
       "addPromo": "添加促销码",
       "promoPlaceholder": "输入促销码",
@@ -255,9 +251,9 @@
     "discountFlash": "限时{n}折",
     "banners": {
       "value": {
-        "kicker": "积分特惠",
-        "title": "积分一次购买不过期，越高档越划算",
-        "sub": "以标准版为基准计费，高阶套餐单价更低，同积分明显更省"
+        "kicker": "越高档越省",
+        "title": "同样拍 10 分钟，高档明显更便宜",
+        "sub": "用 Seedance 等热门模型对照六档：看清省多少积分、约合多少人民币"
       },
       "neverExpire": {
         "kicker": "余额永久",
@@ -265,14 +261,14 @@
         "sub": "不再按月清零。开通即到账，适合持续创作与囤量使用"
       },
       "tierSave": {
-        "kicker": "单价更低",
-        "title": "更高档位，同积分更省钱",
-        "sub": "相对标准版可节省最高近五成积分单价，创作越多越划算"
+        "kicker": "档位折扣",
+        "title": "从不打折到五折，六档视频计费",
+        "sub": "模型折扣全平台统一；再叠档位折扣，创作量越大越划算"
       },
       "seedance": {
         "kicker": "Seedance 2.0",
-        "title": "豪华版专享低至 0.48 元/秒",
-        "sub": "720P 生成加速通道开启，搭配大积分包更畅快开拍"
+        "title": "同模型同时长，一眼看省多少",
+        "sub": "720P 示例对照：豪华档相对入门档每分钟都能省一截"
       }
     }
   },
@@ -297,6 +293,18 @@
     "expandLeft": "向左扩展",
     "expandRight": "向右扩展",
     "deleteNode": "删除节点",
+    "selection": {
+      "toolbarLabel": "多选操作",
+      "arrange": "排列",
+      "arrangeGrid": "宫格排列",
+      "arrangeHorizontal": "水平排列",
+      "arrangeVertical": "垂直排列",
+      "saveAsset": "保存到资产",
+      "duplicate": "创建副本",
+      "group": "打组",
+      "align": "对齐",
+      "delete": "删除"
+    },
     "nodeNote": "备注",
     "nodeNotePlaceholder": "双击添加备注",
     "resizeNode": "拖动调整大小",
@@ -1310,10 +1318,138 @@
     "menu": {
       "center": "个人中心",
       "orders": "订单记录",
+      "referral": "推广中心",
       "community": "交流社区",
       "feedback": "意见反馈",
       "notices": "通知",
       "logout": "退出账号"
+    },
+    "referral": {
+      "tabs": {
+        "overview": "总览",
+        "invitees": "邀请明细",
+        "ledger": "积分流水",
+        "withdrawals": "兑换与提现"
+      },
+      "available": "可兑换/提现的积分",
+      "pending": "待结算",
+      "lifetime": "累计获得",
+      "converted": "已兑换平台积分",
+      "withdrawn": "已提现",
+      "inviteStats": "邀请人数",
+      "inviteStatsValue": "{total}",
+      "pointsUnit": "推广积分",
+      "creativeUnit": "创作积分",
+      "yuan": "¥{value}",
+      "shareTitle": "我的邀请",
+      "copyCode": "复制邀请码",
+      "copyLink": "复制邀请链接",
+      "copiedCode": "邀请码已复制",
+      "copiedLink": "邀请链接已复制",
+      "copyFailed": "复制失败，请手动选择",
+      "convertBtn": "兑换创作积分",
+      "withdrawBtn": "提现人民币",
+      "cashoutMenuTitle": "兑换/提现",
+      "earnTitle": "怎么赚钱",
+      "earnLead": "奖励只按被邀请人在平台上的实际生成消耗计算。",
+      "rules": {
+        "image": "被邀请人成功生成图片 1 张 → 你获得 {points} 推广积分",
+        "video": "被邀请人成功生成视频 1 秒 → 你获得 {points} 推广积分",
+        "rate": "提现换算：{points} 推广积分 = ¥1",
+        "settle": "生成成功并扣费后计入；建议 T+{days} 结算，异常可冲正。",
+        "convert": "推广积分可 1:1 兑换创作积分，即时到账、不可逆。",
+        "withdraw": "{points} 推广积分 = ¥1；最低提现 ¥{min}；仅支付宝，预计 1–3 个工作日到账。",
+        "inviterOnly": "仅邀请人获得奖励；只统计生成成功的张数/秒数。"
+      },
+      "examplesTitle": "收益示例",
+      "examplesLead": "假设你邀请 100 人，每人每天成功出图 30 张、出视频 10 分钟（600 秒）。按 1 元 = 10 积分换算：",
+      "examples": {
+        "oneTitle": "单人 · 每天",
+        "oneImage": "图片 30 张 → 3 积分 ≈ ¥0.3",
+        "oneVideo": "视频 10 分钟 → 60 积分 ≈ ¥6",
+        "oneTotal": "合计 63 积分 ≈ ¥6.3 / 人 / 天",
+        "hundredDayTitle": "100 人 · 每天",
+        "hundredDayImage": "图片 3,000 张 → 300 积分 ≈ ¥30",
+        "hundredDayVideo": "视频 60,000 秒 → 6,000 积分 ≈ ¥600",
+        "hundredDayTotal": "合计 6,300 积分 ≈ ¥630 / 天",
+        "hundredMonthTitle": "100 人 · 每月（30 天）",
+        "hundredMonthImage": "图片 90,000 张 → 9,000 积分 ≈ ¥900",
+        "hundredMonthVideo": "视频 1,800,000 秒 → 180,000 积分 ≈ ¥18,000",
+        "hundredMonthTotal": "合计 189,000 积分 ≈ ¥18,900 / 月"
+      },
+      "examplesContact": "更多合作方式请联系客服",
+      "inviteeFilter": {
+        "all": "全部",
+        "registered": "仅注册",
+        "active": "已创作"
+      },
+      "inviteeStatus": {
+        "registered": "已注册",
+        "active": "已创作"
+      },
+      "inviteeUsage": "出图 {images} 张 · 视频 {seconds} 秒",
+      "pendingTag": "待结算 {n}",
+      "totalEarnings": "总创收",
+      "inviteesEmpty": "暂无创作记录，被邀请人产生出图/视频后将显示在这里",
+      "ledgerEmpty": "暂无推广积分流水",
+      "withdrawalsEmpty": "暂无提现记录",
+      "cashoutEmpty": "暂无兑换或提现记录",
+      "cashout": {
+        "convertTitle": "兑换成平台积分",
+        "alipayTitle": "提现到支付宝",
+        "convertDone": "已到账",
+        "convertMeta": "兑入 {n} 创作积分"
+      },
+      "ledgerType": {
+        "reward_pending": "充值奖励（待结算）",
+        "reward_available": "奖励已可用",
+        "reward_clawback": "退款冲正",
+        "convert": "兑换创作积分",
+        "withdraw": "提现扣减",
+        "withdraw_refund": "提现失败退回"
+      },
+      "ledgerNote": {
+        "inviteeReward": "来自 {name} 的生成消耗",
+        "convertCreative": "兑入创作积分",
+        "withdrawPaid": "提现已到账",
+        "withdrawSubmit": "提现申请已提交",
+        "withdrawFailed": "提现失败退回"
+      },
+      "withdrawStatus": {
+        "reviewing": "审核中",
+        "paying": "打款中",
+        "paid": "已到账",
+        "rejected": "已拒绝",
+        "cancelled": "已取消"
+      },
+      "channel": {
+        "alipay": "支付宝"
+      },
+      "convertTitle": "兑换创作积分",
+      "convertHint": "当前可兑换 {available} 推广积分，兑换后即时到账，不可撤销。",
+      "convertAmount": "兑换数量",
+      "convertPreview": "将获得 {n} 创作积分",
+      "convertConfirm": "确认兑换",
+      "convertSuccess": "已兑入 {n} 创作积分",
+      "withdrawTitle": "提现人民币",
+      "withdrawHint": "可兑换 {available} 推广积分；最低提现 ¥{min}（{minPoints} 推广积分）。仅支持支付宝到账。",
+      "withdrawAmount": "提现积分数",
+      "withdrawPreview": "预计到账 ¥{yuan}",
+      "withdrawConfirm": "提交提现",
+      "withdrawSuccess": "提现申请已提交，金额 ¥{yuan}",
+      "withdrawEta": "审核通过后预计 1–3 个工作日到账支付宝（原型演示，不会真实打款）。",
+      "realName": "真实姓名",
+      "realNamePlaceholder": "与支付宝账户一致的姓名",
+      "idNumber": "证件号",
+      "idNumberPlaceholder": "身份证号（原型仅本地校验非空）",
+      "alipayAccount": "支付宝账号",
+      "alipayPlaceholder": "手机号或邮箱",
+      "max": "全部",
+      "submitting": "提交中…",
+      "errInsufficient": "可兑换的推广积分不足",
+      "errBelowMin": "未达到最低提现额度",
+      "errKyc": "请完整填写实名与收款信息",
+      "errGeneric": "操作失败，请稍后重试"
     },
     "monthlyUsage": "本月用量",
     "dailyUsageChart": "每日用量图表",
@@ -1578,6 +1714,9 @@
     "phonePlaceholder": "请输入手机号",
     "code": "验证码",
     "codePlaceholder": "6 位验证码",
+    "inviteCode": "邀请码",
+    "inviteCodeOptional": "选填",
+    "inviteCodePlaceholder": "若有邀请码请填写",
     "sendCode": "获取验证码",
     "sending": "发送中…",
     "resendIn": "{n}s 后重发",

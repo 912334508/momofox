@@ -6,6 +6,7 @@ import type {
   AssetItem,
   CommunityItem,
   PricingPlan,
+  PricingExampleModel,
   UserProfile,
   BillingOrder,
   MonthUsageDetail,
@@ -25,6 +26,7 @@ import createData from '@/data/mock/create.json'
 import chatData from '@/data/mock/chat.json'
 
 export { projectsService } from './projectsService'
+export { referralService } from './referralService'
 
 /** 导航配置服务 */
 export const navigationService = {
@@ -71,8 +73,14 @@ export const communityService = {
 
 /** 定价方案服务 */
 export interface PricingResponse {
-  /** 对比基准套餐 id（用于单价/节省说明） */
+  /** 对比基准套餐 id（入门档，用于「省多少」） */
   basePlanId: string
+  /** 展示换算：1 积分 ≈ 多少元 */
+  yuanPerPoint: number
+  /** 对照表示例时长（秒），如 60 / 600 / 3600 */
+  exampleDurationsSec: number[]
+  /** 同模型同时长对照用的示例模型 */
+  exampleModels: PricingExampleModel[]
   plans: PricingPlan[]
 }
 

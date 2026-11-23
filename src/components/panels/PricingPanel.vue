@@ -4,16 +4,22 @@ import { useI18n } from 'vue-i18n'
 import { pricingService } from '@/api'
 import PricingBanner from '@/components/panels/PricingBanner.vue'
 import type { PricingBannerSlide } from '@/components/panels/PricingBanner.vue'
-import type { PricingPlan } from '@/types'
+import type { PricingExampleModel, PricingPlan } from '@/types'
+import { buildTierExampleCosts, hasModelDiscount } from '@/utils/pricingCalc'
 
 type PayMethod = 'alipay' | 'card'
 
-/** 定价面板 — 积分包一次购买 + 结账（无月/季/年） */
+/** 定价对照固定按 10 分钟（600 秒） */
+const EXAMPLE_DURATION_SEC = 600
+
+/** 定价面板 — 六档积分包 + 全模型档位对照 */
 const { t, locale } = useI18n()
 
 const loading = ref(true)
 const plans = ref<PricingPlan[]>([])
-const basePlanId = ref('standard')
+const basePlanId = ref('starter')
+const yuanPerPoint = ref(0.1)
+const exampleModels = ref<PricingExampleModel[]>([])
 
 const BANNER_META = [
   {
@@ -58,14 +64,57 @@ const promoOpen = ref(false)
 const promoCode = ref('')
 const submitting = ref(false)
 
-const basePlan = computed(
-  () => plans.value.find((p) => p.id === basePlanId.value) ?? plans.value[0] ?? null,
-)
+/** 卡片「比入门更省」默认用列表第一个模型 */
+const cardCompareModel = computed(() => exampleModels.value[0] ?? null)
+
+const modelCompareBlocks = computed(() => {
+  if (!plans.value.length) return []
+  return exampleModels.value.map((model) => {
+    const rows = buildTierExampleCosts(
+      model,
+      plans.value,
+      EXAMPLE_DURATION_SEC,
+      yuanPerPoint.value,
+      basePlanId.value,
+    )
+    const maxSave = Math.max(0, ...rows.map((r) => r.saveYuan))
+    return {
+      model,
+      rows: rows.map((row) => ({
+        ...row,
+        isBest: !row.isBase && maxSave > 0 && row.saveYuan === maxSave,
+      })),
+    }
+  })
+})
+
+const cardSaveByPlanId = computed(() => {
+  const model = cardCompareModel.value
+  const map = new Map<string, { saveYuan: number; savePoints: number; isBase: boolean }>()
+  if (!model || !plans.value.length) return map
+  const rows = buildTierExampleCosts(
+    model,
+    plans.value,
+    EXAMPLE_DURATION_SEC,
+    yuanPerPoint.value,
+    basePlanId.value,
+  )
+  for (const row of rows) {
+    map.set(row.planId, {
+      saveYuan: row.saveYuan,
+      savePoints: row.savePoints,
+      isBase: row.isBase,
+    })
+  }
+  return map
+})
 
 onMounted(async () => {
   const data = await pricingService.getPricing()
   plans.value = data.plans
-  basePlanId.value = data.basePlanId || 'standard'
+  basePlanId.value = data.basePlanId || data.plans[0]?.id || 'starter'
+  yuanPerPoint.value = data.yuanPerPoint || 0.1
+  exampleModels.value = data.exampleModels || []
   loading.value = false
 })
 
@@ -78,7 +127,7 @@ function formatMoney(n: number) {
 
 function formatUnit(n: number) {
   return n.toLocaleString(locale.value, {
-    minimumFractionDigits: 3,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 3,
   })
 }
@@ -87,52 +136,18 @@ function formatPrice(n: number) {
   return `¥${formatMoney(n)}.00`
 }
 
-function unitPriceOf(plan: PricingPlan) {
-  if (!plan.points) return 0
-  return plan.price / plan.points
+function tierBadgeText(plan: PricingPlan) {
+  if (plan.tierDiscount >= 10) return t('pricing.tier.baseBadge')
+  return t('pricing.tier.discountBadge', { n: plan.tierDiscount })
 }
 
-/** 相对标准版（基础计费）的单价与节省说明 */
-function compareToBase(plan: PricingPlan) {
-  const base = basePlan.value
-  if (!base) return null
-  const unit = unitPriceOf(plan)
-  const baseUnit = unitPriceOf(base)
-  if (!baseUnit) return null
-
-  const costAtBase = plan.points * baseUnit
-  const savingsYuan = Math.max(0, Math.round(costAtBase - plan.price))
-  const savingsPct = Math.max(0, Math.round((1 - unit / baseUnit) * 100))
-
-  return {
-    isBase: plan.id === base.id,
-    unit,
-    baseUnit,
-    savingsYuan,
-    savingsPct,
-    costAtBase: Math.round(costAtBase),
-  }
+function modelDiscountLabel(model: PricingExampleModel) {
+  if (!hasModelDiscount(model)) return t('pricing.example.discountNone')
+  return t('pricing.example.discountValue', { n: model.modelDiscount })
 }
 
-function featureText(plan: PricingPlan, key: string) {
-  if (key === 'concurrent') {
-    if (plan.concurrentTasks === 'unlimited') {
-      return t('pricing.features.concurrentUnlimited')
-    }
-    return t('pricing.features.concurrent', { n: plan.concurrentTasks })
-  }
-  if (key === 'storage') {
-    return t('pricing.features.storage', { n: plan.storageGb })
-  }
-  return t(`pricing.features.${key}`)
-}
-
-function exclusiveText(key: string) {
-  return t(`pricing.exclusive.${key}`)
-}
-
-function limitedText(key: string) {
-  return t(`pricing.limitedOffers.${key}`)
+function planById(id: string) {
+  return plans.value.find((p) => p.id === id)
 }
 
 function openPay(plan: PricingPlan) {
@@ -173,14 +188,10 @@ const payHeadline = computed(() =>
   t('pricing.pay.subscribeTitle', { plan: payPlanName.value }),
 )
 
-const planRows = computed(() =>
-  plans.value.map((plan) => ({
-    plan,
-    compare: compareToBase(plan),
-  })),
-)
-
-const payCompare = computed(() => (payPlan.value ? compareToBase(payPlan.value) : null))
+const payExampleSave = computed(() => {
+  if (!payPlan.value) return null
+  return cardSaveByPlanId.value.get(payPlan.value.id) ?? null
+})
 
 function onMouseMove(e: MouseEvent) {
   const card = e.currentTarget as HTMLElement
@@ -196,111 +207,147 @@ function onMouseMove(e: MouseEvent) {
 
     <div class="pricing-grid pricing-grid-v2">
       <article
-        v-for="row in planRows"
-        :key="row.plan.id"
+        v-for="plan in plans"
+        :key="plan.id"
         class="price-card price-card-v2"
         :class="{
-          featured: row.plan.featured,
-          'accent-blue': row.plan.accent === 'blue',
-          'accent-orange': row.plan.accent === 'orange',
+          featured: plan.featured,
+          'accent-blue': plan.accent === 'blue',
+          'accent-orange': plan.accent === 'orange',
         }"
         @mousemove="onMouseMove"
       >
-        <div v-if="row.plan.promoKey" class="price-promo">
-          {{ t(`pricing.promo.${row.plan.promoKey}`) }}
+        <div class="tier-head">
+          <h4>
+            {{ t(`pricing.plans.${plan.nameKey}`) }}<span class="tier-slash">/</span><span
+              class="tier-discount"
+              :class="{ base: plan.tierDiscount >= 10 }"
+            >{{ tierBadgeText(plan) }}</span>
+          </h4>
+          <p
+            v-if="cardSaveByPlanId.get(plan.id)"
+            class="tier-save-line"
+            :class="{ base: cardSaveByPlanId.get(plan.id)?.isBase }"
+          >
+            <template v-if="cardSaveByPlanId.get(plan.id)?.isBase">
+              {{ t('pricing.example.cellBase') }}
+            </template>
+            <template v-else>
+              {{ t('pricing.example.cellSave', {
+                points: formatMoney(cardSaveByPlanId.get(plan.id)?.savePoints ?? 0),
+                yuan: formatMoney(cardSaveByPlanId.get(plan.id)?.saveYuan ?? 0),
+              }) }}
+            </template>
+          </p>
         </div>
 
-        <h4>{{ t(`pricing.plans.${row.plan.nameKey}`) }}</h4>
-
         <div class="amount-row">
-          <div class="amount">¥{{ formatMoney(row.plan.price) }}</div>
+          <div class="amount">¥{{ formatMoney(plan.price) }}</div>
           <span
-            v-if="row.plan.originalPrice"
+            v-if="plan.originalPrice"
             class="amount-origin"
-          >¥{{ formatMoney(row.plan.originalPrice) }}</span>
-          <span
-            v-if="row.plan.discountOff"
-            class="amount-off"
-          >{{ t('pricing.discountFlash', { n: row.plan.discountOff }) }}</span>
+          >¥{{ formatMoney(plan.originalPrice) }}</span>
         </div>
 
         <div class="points-block">
-          <strong>{{ formatMoney(row.plan.points) }}</strong>
+          <strong>{{ formatMoney(plan.points) }}</strong>
           <span>{{ t('pricing.pointsUnit') }}</span>
           <em class="points-forever">{{ t('pricing.pointsNeverExpire') }}</em>
         </div>
-        <p class="estimate">
-          {{ t('pricing.estimate', {
-            images: formatMoney(row.plan.estimateImages),
-            videos: formatMoney(row.plan.estimateVideos),
-          }) }}
-        </p>
 
-        <div v-if="row.compare" class="compare-box" :class="{ base: row.compare.isBase }">
-          <template v-if="row.compare.isBase">
-            <div class="compare-title">{{ t('pricing.compare.baseTitle') }}</div>
-            <p>
-              {{ t('pricing.compare.baseBody', {
-                unit: formatUnit(row.compare.unit),
-              }) }}
-            </p>
-          </template>
-          <template v-else>
-            <div class="compare-title">{{ t('pricing.compare.vsBaseTitle') }}</div>
-            <p>
-              {{ t('pricing.compare.unitLine', {
-                unit: formatUnit(row.compare.unit),
-                baseUnit: formatUnit(row.compare.baseUnit),
-                pct: row.compare.savingsPct,
-              }) }}
-            </p>
-            <p class="compare-save">
-              {{ t('pricing.compare.saveLine', {
-                cost: formatMoney(row.compare.costAtBase),
-                save: formatMoney(row.compare.savingsYuan),
-              }) }}
-            </p>
-          </template>
-        </div>
-
-        <button type="button" class="pbtn" @click="openPay(row.plan)">
+        <button type="button" class="pbtn" @click="openPay(plan)">
           {{ t('pricing.subscribe') }}
         </button>
-
-        <div class="price-section">
-          <div class="price-section-title">
-            <svg class="gift-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M20 7h-2.18A3 3 0 0 0 13 4a3 3 0 0 0-4.82 3H6a2 2 0 0 0-2 2v2h16V9a2 2 0 0 0-2-2ZM9 6a1 1 0 1 1 0 2H8a1 1 0 0 1 1-2Zm6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1h-1a1 1 0 0 1 0-2h1ZM4 13v7a2 2 0 0 0 2 2h5v-9H4Zm9 9h5a2 2 0 0 0 2-2v-7h-7v9Z"
-              />
-            </svg>
-            {{ t('pricing.limitedTitle') }}
-          </div>
-          <ul class="offer-list">
-            <li v-for="key in row.plan.limitedOfferKeys" :key="key">{{ limitedText(key) }}</li>
-          </ul>
-        </div>
-
-        <ul class="feat-list">
-          <li v-for="key in row.plan.featureKeys" :key="key">{{ featureText(row.plan, key) }}</li>
-        </ul>
-
-        <div class="price-section">
-          <div class="price-section-title exclusive">{{ t('pricing.exclusiveTitle') }}</div>
-          <ul class="feat-list">
-            <li v-for="key in row.plan.exclusiveKeys" :key="key">
-              {{ exclusiveText(key) }}
-              <span
-                v-if="key === 'videoAgent' || key === 'director3d'"
-                class="new-tag"
-              >NEW</span>
-            </li>
-          </ul>
-        </div>
       </article>
     </div>
 
+    <section
+      v-if="modelCompareBlocks.length"
+      class="example-section"
+      aria-labelledby="pricing-example-title"
+    >
+      <div class="example-head">
+        <div>
+          <h3 id="pricing-example-title">{{ t('pricing.example.title') }}</h3>
+          <p class="example-sub">{{ t('pricing.example.sub') }}</p>
+        </div>
+      </div>
+
+      <div class="example-table-wrap">
+        <table class="example-table example-table--tiers">
+          <thead>
+            <tr>
+              <th class="sticky-col">{{ t('pricing.example.colModel') }}</th>
+              <th>{{ t('pricing.example.colDiscount') }}</th>
+              <th
+                v-for="plan in plans"
+                :key="plan.id"
+                class="tier-col"
+              >
+                <span class="tier-col-name">
+                  {{ t(`pricing.plans.${plan.nameKey}`) }}<span class="tier-slash">/</span><span
+                    class="tier-discount"
+                    :class="{ base: plan.tierDiscount >= 10 }"
+                  >{{ tierBadgeText(plan) }}</span>
+                </span>
+                <span
+                  v-if="cardSaveByPlanId.get(plan.id)"
+                  class="tier-col-save"
+                  :class="{ base: cardSaveByPlanId.get(plan.id)?.isBase }"
+                >
+                  <template v-if="cardSaveByPlanId.get(plan.id)?.isBase">
+                    {{ t('pricing.example.cellBase') }}
+                  </template>
+                  <template v-else>
+                    {{ t('pricing.example.cellSave', {
+                      points: formatMoney(cardSaveByPlanId.get(plan.id)?.savePoints ?? 0),
+                      yuan: formatMoney(cardSaveByPlanId.get(plan.id)?.saveYuan ?? 0),
+                    }) }}
+                  </template>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="block in modelCompareBlocks"
+              :key="block.model.id"
+            >
+              <td class="sticky-col model-cell">
+                <div class="example-model-name">
+                  <strong>{{ t(`pricing.exampleModels.${block.model.nameKey}`) }}</strong>
+                  <span class="example-model-res">{{ block.model.resolution }}</span>
+                </div>
+              </td>
+              <td class="discount-cell">
+                <span
+                  v-if="hasModelDiscount(block.model)"
+                  class="discount-pill"
+                >{{ modelDiscountLabel(block.model) }}</span>
+                <span v-else class="discount-none">{{ t('pricing.example.discountNone') }}</span>
+              </td>
+              <td
+                v-for="cell in block.rows"
+                :key="`${block.model.id}-${cell.planId}`"
+                class="tier-cell"
+                :class="{ base: cell.isBase, best: cell.isBest }"
+              >
+                <div class="tier-cell-rate">
+                  {{ t('pricing.example.cellRate', {
+                    points: formatUnit(cell.pointsPerSec),
+                    yuan: formatUnit(cell.yuanPerSec),
+                  }) }}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="example-note">{{ t('pricing.example.note') }}</p>
+    </section>
+
+    <p class="pricing-layers">{{ t('pricing.layersHint') }}</p>
     <p class="pricing-disclaimer">{{ t('pricing.disclaimer') }}</p>
 
     <Teleport to="body">
@@ -338,13 +385,14 @@ function onMouseMove(e: MouseEvent) {
                 {{ t('pricing.pay.pointsLine', { n: formatMoney(payPoints) }) }}
               </p>
               <p class="pay-line-sub">{{ t('pricing.pointsNeverExpire') }}</p>
+              <p class="pay-line-sub">{{ tierBadgeText(payPlan) }}</p>
               <p
-                v-if="payCompare && !payCompare.isBase"
+                v-if="payExampleSave && !payExampleSave.isBase"
                 class="pay-line-sub pay-save"
               >
                 {{ t('pricing.pay.compareSave', {
-                  pct: payCompare.savingsPct,
-                  save: formatMoney(payCompare.savingsYuan),
+                  save: formatMoney(payExampleSave.saveYuan),
+                  points: formatMoney(payExampleSave.savePoints),
                 }) }}
               </p>
               <p class="pay-line-sub">{{ t('pricing.pay.billedOnce') }}</p>
@@ -460,7 +508,7 @@ function onMouseMove(e: MouseEvent) {
 
 .pricing-grid-v2 {
   display: grid;
-  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  grid-template-columns: repeat(6, minmax(200px, 1fr));
   gap: 14px;
   overflow-x: auto;
   margin-top: 8px;
@@ -494,21 +542,45 @@ function onMouseMove(e: MouseEvent) {
   box-shadow: 0 0 0 1px color-mix(in srgb, #f59e0b 30%, transparent);
 }
 
-.price-promo {
-  margin: -8px 0 12px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, #3b82f6 18%, transparent);
-  color: #8ec5ff;
-  font-size: 12px;
-  line-height: 1.35;
+.tier-head {
+  margin-bottom: 10px;
 }
 
 .price-card-v2 h4 {
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text);
-  margin: 0 0 10px;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.tier-slash {
+  margin: 0 1px;
+  font-weight: 600;
+  color: var(--text3);
+}
+
+.tier-discount {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: #8ec5ff;
+}
+
+.tier-discount.base {
+  color: var(--text3);
+}
+
+.tier-save-line {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #7dffa3;
+  font-weight: 600;
+}
+
+.tier-save-line.base {
+  color: var(--text3);
+  font-weight: 500;
 }
 
 .amount-row {
@@ -527,24 +599,6 @@ function onMouseMove(e: MouseEvent) {
   font-size: 13px;
   color: var(--text3);
   text-decoration: line-through;
-}
-
-.amount-off {
-  font-size: 12px;
-  color: #5b9dff;
-  background: color-mix(in srgb, #3b82f6 16%, transparent);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.price-meta {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--text2);
-}
-
-.price-meta.muted {
-  color: var(--text3);
 }
 
 .points-block {
@@ -573,50 +627,6 @@ function onMouseMove(e: MouseEvent) {
   background: color-mix(in srgb, #22c55e 18%, transparent);
 }
 
-.estimate {
-  margin: 0 0 10px;
-  font-size: 12px;
-  color: var(--text3);
-  line-height: 1.4;
-}
-
-.compare-box {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, #3b82f6 35%, transparent);
-  background: color-mix(in srgb, #3b82f6 10%, transparent);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text2);
-}
-
-.compare-box.base {
-  border-color: color-mix(in srgb, var(--text) 14%, transparent);
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-}
-
-.compare-title {
-  margin-bottom: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #8ec5ff;
-}
-
-.compare-box.base .compare-title {
-  color: var(--text2);
-}
-
-.compare-box p {
-  margin: 0;
-}
-
-.compare-save {
-  margin-top: 4px !important;
-  color: #7dffa3;
-  font-weight: 600;
-}
-
 .pay-save {
   color: #7dffa3 !important;
 }
@@ -634,81 +644,199 @@ function onMouseMove(e: MouseEvent) {
   filter: brightness(0.94);
 }
 
-.price-section {
-  margin-top: 4px;
+
+.example-section {
+  margin-top: 28px;
+  padding: 22px 20px 18px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
 }
 
-.price-section-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #5b9dff;
-  margin-bottom: 6px;
+.example-head {
+  margin-bottom: 18px;
 }
 
-.price-section-title.exclusive {
-  margin-top: 12px;
-  color: var(--text2);
+.example-head h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: var(--text);
 }
 
-.gift-ico {
-  flex-shrink: 0;
-  opacity: 0.95;
-}
-
-.price-card-v2 ul {
-  list-style: none;
+.example-sub {
   margin: 0;
-  padding: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text3);
-  line-height: 1.9;
+  line-height: 1.45;
+  max-width: 64ch;
 }
 
-.price-card-v2 li::before {
-  content: none !important;
+.example-model-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.price-section ul.offer-list li {
-  position: relative;
-  padding-left: 14px;
-}
-
-.price-section ul.offer-list li::before {
-  content: '·' !important;
-  position: absolute;
-  left: 0;
-  color: #5b9dff;
-}
-
-.feat-list li {
-  position: relative;
-  padding-left: 18px;
-}
-
-.feat-list li::before {
-  content: '✓' !important;
-  position: absolute;
-  left: 0;
-  color: var(--text2);
-}
-
-.new-tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: color-mix(in srgb, #3b82f6 22%, transparent);
-  color: #8ec5ff;
-  font-size: 10px;
+.example-model-name strong {
   font-weight: 700;
+  color: var(--text);
+}
+
+.example-model-res {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  background: color-mix(in srgb, #94a3b8 28%, transparent);
+  border: 1px solid color-mix(in srgb, #e2e8f0 35%, transparent);
+}
+
+[data-theme='light'] .example-model-res {
+  color: #0f172a;
+  background: color-mix(in srgb, #0f172a 8%, transparent);
+  border-color: color-mix(in srgb, #0f172a 16%, transparent);
+}
+
+.discount-cell {
+  white-space: nowrap;
   vertical-align: middle;
 }
 
+.discount-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #0f172a;
+  background: linear-gradient(90deg, #7dd3fc 0%, #86efac 100%);
+}
+
+.discount-none {
+  color: var(--text3);
+  font-weight: 400;
+}
+
+.model-cell {
+  min-width: 148px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
+.example-table-wrap {
+  overflow-x: auto;
+}
+
+.example-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 1100px;
+}
+
+.example-table th,
+.example-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border: none;
+  vertical-align: top;
+}
+
+.example-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+}
+
+.example-table td {
+  color: var(--text2);
+}
+
+.example-table td strong {
+  color: var(--text);
+}
+
+.example-table .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+
+.example-table thead .sticky-col {
+  z-index: 2;
+}
+
+.tier-col {
+  min-width: 168px;
+}
+
+.tier-col-name {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tier-col-save {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #7dffa3;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.tier-col-save.base {
+  color: var(--text3);
+}
+
+.tier-cell {
+  min-width: 168px;
+}
+
+.tier-cell.base {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.tier-cell.best {
+  background: color-mix(in srgb, #22c55e 8%, transparent);
+}
+
+.tier-cell-rate {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.example-note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.45;
+}
+
+.pricing-layers {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
 .pricing-disclaimer {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 /* —— 订阅结账弹窗 —— */
@@ -1123,7 +1251,7 @@ function onMouseMove(e: MouseEvent) {
   color: #9a9aa3;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .pricing-grid-v2 {
     grid-template-columns: repeat(3, minmax(220px, 1fr));
   }

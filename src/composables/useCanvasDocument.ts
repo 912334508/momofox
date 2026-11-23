@@ -40,8 +40,22 @@ const storyboardBusy = new Set<string>()
 const doc = ref<CanvasDocument | null>(null)
 const loading = ref(false)
 const selectedNodeId = ref<string | null>(null)
+/** 多选列表；末项与 selectedNodeId 对齐 */
+const selectedNodeIds = ref<string[]>([])
 const addPanelOpen = ref(false)
 const docScope = ref<CanvasDocScope>({ mode: 'free' })
+
+function applySelection(ids: string[]) {
+  const unique: string[] = []
+  const seen = new Set<string>()
+  for (const id of ids) {
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    unique.push(id)
+  }
+  selectedNodeIds.value = unique
+  selectedNodeId.value = unique[unique.length - 1] ?? null
+}
 
 /** 自由创作 / 剧集画布文档状态 — 剧集按 projectId+episodeId 隔离落盘 */
 export function useCanvasDocument() {
@@ -83,7 +97,7 @@ export function useCanvasDocument() {
             : idOrScope
       docScope.value = scope
       doc.value = await canvasService.getOrCreate(scope)
-      selectedNodeId.value = doc.value.nodes[0]?.id ?? null
+      applySelection(doc.value.nodes[0]?.id ? [doc.value.nodes[0].id] : [])
     } finally {
       loading.value = false
     }
@@ -110,7 +124,18 @@ export function useCanvasDocument() {
   }
 
   function selectNode(id: string | null) {
-    selectedNodeId.value = id
+    applySelection(id ? [id] : [])
+  }
+
+  function setSelectedNodes(ids: string[]) {
+    applySelection(ids)
+  }
+
+  function toggleSelectNode(id: string) {
+    const set = new Set(selectedNodeIds.value)
+    if (set.has(id)) set.delete(id)
+    else set.add(id)
+    applySelection([...set])
   }
 
   function addNode(
@@ -138,7 +163,7 @@ export function useCanvasDocument() {
       data,
     }
     nodes.value = [...nodes.value, node]
-    selectedNodeId.value = node.id
+    applySelection([node.id])
     addPanelOpen.value = false
     return node
   }
@@ -177,7 +202,7 @@ export function useCanvasDocument() {
     } else {
       connect(source.id, node.id, 'out', targetHandle)
     }
-    selectedNodeId.value = node.id
+    applySelection([node.id])
     return node
   }
 
@@ -383,7 +408,7 @@ export function useCanvasDocument() {
       cursorY += blockHeight + 70
     }
 
-    if (firstCategoryId) selectedNodeId.value = firstCategoryId
+    if (firstCategoryId) applySelection([firstCategoryId])
   }
 
   function spawnScriptAssetGroup(sourceId: string, at?: { x: number; y: number }) {
@@ -396,7 +421,7 @@ export function useCanvasDocument() {
       return target?.type === 'assetGroup'
     })
     if (existing) {
-      selectedNodeId.value = existing.target
+      applySelection([existing.target])
       return
     }
 
@@ -410,7 +435,7 @@ export function useCanvasDocument() {
     const group = addNode('assetGroup', position)
     if (!group) return
     connect(source.id, group.id)
-    selectedNodeId.value = group.id
+    applySelection([group.id])
   }
 
   async function runScriptAssetAction(
@@ -462,7 +487,7 @@ export function useCanvasDocument() {
       ? nodes.value.find((node) => node.id === existingEdge.target && node.type === 'storyboard')
       : undefined
     if (existingNode && existingNode.data.status !== 'error') {
-      selectedNodeId.value = existingNode.id
+      applySelection([existingNode.id])
       return
     }
     if (storyboardBusy.has(sourceId)) return
@@ -491,7 +516,7 @@ export function useCanvasDocument() {
     } else {
       connect(source.id, node.id)
     }
-    selectedNodeId.value = node.id
+    applySelection([node.id])
     await persist({ flush: true })
 
     try {
@@ -533,7 +558,7 @@ export function useCanvasDocument() {
       return target?.data.storyboardShotId === shotId
     })
     if (existing) {
-      selectedNodeId.value = existing.target
+      applySelection([existing.target])
       return
     }
 
@@ -569,8 +594,9 @@ export function useCanvasDocument() {
       edges: nextEdges,
       updatedAt: new Date().toISOString(),
     }
-    if (selectedNodeId.value === id) {
-      selectedNodeId.value = nextNodes[0]?.id ?? null
+    if (selectedNodeIds.value.includes(id) || selectedNodeId.value === id) {
+      applySelection(selectedNodeIds.value.filter((x) => x !== id))
+      if (!selectedNodeId.value && nextNodes[0]) applySelection([nextNodes[0].id])
     }
   }
 
@@ -654,7 +680,7 @@ export function useCanvasDocument() {
   function importWorkflowJson(json: string, persistAfter = true) {
     const next = canvasService.importJson(json)
     doc.value = next
-    selectedNodeId.value = next.nodes[0]?.id ?? null
+    applySelection(next.nodes[0]?.id ? [next.nodes[0].id] : [])
     if (persistAfter) void persist({ flush: true })
     return next
   }
@@ -666,6 +692,7 @@ export function useCanvasDocument() {
     nodes,
     edges,
     selectedNodeId,
+    selectedNodeIds,
     selectedNode,
     addPanelOpen,
     load,
@@ -674,6 +701,8 @@ export function useCanvasDocument() {
     setStyleLabel,
     setViewport,
     selectNode,
+    setSelectedNodes,
+    toggleSelectNode,
     addNode,
     addNodeBeside,
     addParamUpstream,

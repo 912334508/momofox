@@ -55,14 +55,6 @@ const panelIds: PanelId[] = ['create', 'examples', 'community', 'chat', 'pricing
 
 <template>
   <div class="app app--topnav">
-    <div class="home-bg-layer" aria-hidden="true">
-      <div class="home-bg-fluid-flow" />
-      <div class="home-bg-fluid-flow alt" />
-      <div class="home-bg-fluid-blob a" />
-      <div class="home-bg-fluid-blob b" />
-      <div class="home-bg-fluid-blob c" />
-    </div>
-
     <AppTopNav
       v-model:nav-list-ref="navListRef"
       :main-nav="mainNav"

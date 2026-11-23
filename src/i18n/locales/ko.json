@@ -181,47 +181,24 @@
   },
   "pricing": {
     "plans": {
+      "starter": "스타터",
+      "basic": "베이직",
       "standard": "스탠다드",
       "advanced": "어드밴스드",
       "pro": "프로",
-      "deluxe": "디럭스",
-      "ultimate": "얼티밋"
+      "deluxe": "디럭스"
+    },
+    "tier": {
+      "baseBadge": "영상 과금 · 할인 없음",
+      "discountBadge": "영상 과금 {n}할인"
     },
     "promo": {
-      "seedance": "Seedance 2.0 720P 최저 0.48원/초"
+      "seedance": "Seedance 2.0 720P — 상위일수록 더 절약"
     },
     "subscribe": "지금 구독",
     "pointsUnit": "포인트",
     "estimate": "약 {images}장 이미지 | {videos}개 영상",
-    "limitedTitle": "한정 혜택",
-    "exclusiveTitle": "독점 기능",
-    "limitedOffers": {
-      "wan3": "Wan 3 시리즈 한정 8할인",
-      "happyHorse": "Happy Horse 1.1 한정 4할인"
-    },
-    "features": {
-      "concurrent": "동시 작업 {n}개",
-      "concurrentUnlimited": "동시 작업 무제한",
-      "storage": "클라우드 저장공간 {n}GB",
-      "watermark": "브랜드 워터마크 제거 · 상업 이용",
-      "boost": "멤버 전용 부스트 무제한",
-      "dailyPoints": "로그인 시 매일 20포인트",
-      "training": "트레이닝 전용 혜택",
-      "neverExpire": "포인트 일괄 지급 · 잔액 만료 없음"
-    },
-    "exclusive": {
-      "videoAgent": "올인원 비디오 Agent",
-      "director3d": "3D 디렉터 데스크",
-      "scriptPlan": "스크립트 기획",
-      "storyboard": "스마트 스토리보드 (Kling3.0/O3)",
-      "gridGen": "9/4/25 그리드 생성",
-      "gridCut": "그리드 분할",
-      "lensFocus": "렌즈 포커스",
-      "subjectLib": "멀티모달 주체 라이브러리",
-      "videoEdit": "영상 편집",
-      "panorama": "720도 파노라마"
-    },
-    "disclaimer": "* 모의 요금. 포인트는 플랜별 일괄 구매이며 만료되지 않습니다. 상위 플랜은 스탠다드보다 단가가 낮습니다.",
+    "disclaimer": "* 모의 요금. 포인트는 플랜별 일괄 구매이며 만료되지 않습니다. 비교표는 추정치이며 실제 과금은 출시 후 기준을 따릅니다.",
     "pay": {
       "subscribeTitle": "{plan} 구독",
       "pointsLine": "{n} 포인트 포함(만료 없음)",
@@ -240,24 +217,43 @@
       "saveInfoHint": "결제 정보는 안전하게 저장됩니다",
       "subscribeBtn": "구독",
       "legal": "구독을 클릭하면 이번 일회성 구매에 동의하게 됩니다. 포인트는 만료되지 않습니다.",
-      "compareSave": "스탠다드 대비 단가 약 {pct}% 저렴 · 약 ¥{save} 절약",
+      "compareSave": "Seedance 10분, 스타터 대비 약 ¥{save} / {points} 포인트 절약",
       "once": "포인트 일괄 구매",
       "billedOnce": "한 번 결제 · 포인트 즉시 지급(만료 없음)"
     },
     "pointsNeverExpire": "만료 없음",
     "compare": {
-      "baseTitle": "기본 과금 안내",
-      "baseBody": "기준 단가: 1포인트≈¥{unit}. 구매 시 일괄 지급되며 잔액은 만료되지 않습니다.",
-      "vsBaseTitle": "스탠다드보다 절약",
-      "unitLine": "1포인트≈¥{unit}(스탠다드 ¥{baseUnit}) · 단가 약 {pct}% 저렴",
-      "saveLine": "동일 포인트를 스탠다드로 사면 약 ¥{cost} · 이 플랜은 약 ¥{save} 절약"
+      "baseTitle": "기준 플랜",
+      "baseBody": "추가 단계 할인 없는 영상 과금 기준입니다. 아래 표에서 모델을 비교하세요.",
+      "vsBaseTitle": "스타터보다 절약",
+      "saveExample": "같은 {model} 10분 · 약 ¥{saveYuan} / {savePoints} 포인트 절약"
     },
+    "exampleModels": {
+      "seedance25": "Seedance 2.5",
+      "seedance25flash": "Seedance 2.5 Flash",
+      "seedance20": "Seedance 2.0",
+      "seedance20fast": "Seedance 2.0 Fast",
+      "seedance20mini": "Seedance 2.0 Mini"
+    },
+    "example": {
+      "title": "전체 모델 · 전 플랜 비교(10분)",
+      "sub": "세로에 모델, 가로에 플랜. 각 칸은 초당 단가와 10분 생성 시 스타터 대비 절약을 보여줍니다.",
+      "colModel": "모델",
+      "colDiscount": "할인",
+      "discountValue": "{n}할인",
+      "discountNone": "-",
+      "cellRate": "{points}포인트/초≈¥{yuan}/초",
+      "cellSave": "10분 생성 절약 {points}포인트 · 약 ¥{yuan}",
+      "cellBase": "10분 생성 · 기준",
+      "note": "할인 없음은 -. 절약은 스타터 대비이며, 모델 할인은 단가에 반영되어 있습니다."
+    },
+    "layersHint": "모델 할인은 따로 표시됩니다. 상위 플랜일수록 같은 모델 10분이 더 저렴합니다.",
     "discountFlash": "한정 {n}%가",
     "banners": {
       "value": {
-        "kicker": "포인트 혜택",
-        "title": "일괄 구매 · 상위일수록 단가↓",
-        "sub": "스탠다드가 기준이며, 상위 플랜일수록 포인트 단가가 더 저렴합니다"
+        "kicker": "상위일수록 절약",
+        "title": "같은 10분도 상위 플랜이 더 저렴",
+        "sub": "Seedance 등으로 6단계를 비교 — 포인트와 위안 절약이 한눈에"
       },
       "neverExpire": {
         "kicker": "만료 없음",
@@ -265,14 +261,14 @@
         "sub": "월간 소멸 없음. 구매 시 일괄 지급되어 지속 창작에 적합"
       },
       "tierSave": {
-        "kicker": "단가 절감",
-        "title": "상위 플랜일수록 같은 포인트가 더 저렴",
-        "sub": "스탠다드 대비 단가를 최대 약 절반까지 낮출 수 있습니다"
+        "kicker": "단계 할인",
+        "title": "정가부터 반값까지, 6단계 영상 과금",
+        "sub": "모델 할인은 공통, 단계 할인이 겹치며 만들수록 더 이득"
       },
       "seedance": {
         "kicker": "Seedance 2.0",
-        "title": "디럭스 최저 0.48원/초",
-        "sub": "720P 생성 가속과 대용량 만료 없는 포인트 팩"
+        "title": "같은 모델·길이로 절약액 확인",
+        "sub": "720P 예시: 디럭스는 스타터보다 매분 더 절약"
       }
     }
   },
@@ -297,6 +293,18 @@
     "expandLeft": "왼쪽으로 확장",
     "expandRight": "오른쪽으로 확장",
     "deleteNode": "노드 삭제",
+    "selection": {
+      "toolbarLabel": "다중 선택 작업",
+      "arrange": "정렬",
+      "arrangeGrid": "격자 정렬",
+      "arrangeHorizontal": "가로 정렬",
+      "arrangeVertical": "세로 정렬",
+      "saveAsset": "에셋에 저장",
+      "duplicate": "복제 만들기",
+      "group": "그룹화",
+      "align": "정렬",
+      "delete": "삭제"
+    },
     "nodeNote": "메모",
     "nodeNotePlaceholder": "더블클릭하여 메모 추가",
     "resizeNode": "드래그하여 크기 조절",

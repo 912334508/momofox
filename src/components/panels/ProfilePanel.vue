@@ -9,8 +9,9 @@ import { LOCALE_BCP47 } from '@/i18n'
 import type { BillingOrder, BillingOrderType, ChatInfo, MonthUsageDetail, UserProfile } from '@/types'
 import LocaleSwitcher from '@/components/shared/LocaleSwitcher.vue'
 import NavIcon from '@/components/shared/NavIcon.vue'
+import ReferralSection from '@/components/panels/ReferralSection.vue'
 
-type ProfileSection = 'center' | 'orders' | 'community' | 'feedback' | 'notices' | 'logout'
+type ProfileSection = 'center' | 'orders' | 'referral' | 'community' | 'feedback' | 'notices' | 'logout'
 type OrderFilter = 'all' | BillingOrderType
 type FeedbackCategory = 'bug' | 'feature' | 'experience' | 'billing' | 'other'
 type FeedbackTicketStatus = 'received' | 'processing' | 'done'
@@ -276,6 +277,7 @@ const feedbackCategories: FeedbackCategory[] = ['bug', 'feature', 'experience', 
 const menuItems: { id: ProfileSection; labelKey: string; danger?: boolean }[] = [
   { id: 'center', labelKey: 'profile.menu.center' },
   { id: 'orders', labelKey: 'profile.menu.orders' },
+  { id: 'referral', labelKey: 'profile.menu.referral' },
   { id: 'community', labelKey: 'profile.menu.community' },
   { id: 'feedback', labelKey: 'profile.menu.feedback' },
   { id: 'notices', labelKey: 'profile.menu.notices' },
@@ -993,6 +995,9 @@ function formatAmount(amount: number | null) {
           {{ orders.length ? t('profile.ordersFilterEmpty') : t('profile.ordersEmpty') }}
         </p>
       </div>
+
+      <!-- 推广中心：邀请 / 推广积分 / 兑换提现 -->
+      <ReferralSection v-else-if="activeSection === 'referral'" />
 
       <!-- 交流社区：交流群 + 创作者社区入口 -->
       <div v-else-if="activeSection === 'community'" class="profile-section community-section">

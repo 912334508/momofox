@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { API_CONFIG, authService } from '@/api'
+import { API_CONFIG, authService, referralService } from '@/api'
 import type { AuthMode } from '@/types'
 import LocaleSwitcher from '@/components/shared/LocaleSwitcher.vue'
 
@@ -21,6 +21,7 @@ const mode = ref<AuthMode>(route.name === 'register' ? 'register' : 'login')
 const panelOpen = ref(false)
 const phone = ref('')
 const code = ref('')
+const inviteCode = ref('')
 const agreed = ref(false)
 const sending = ref(false)
 const submitting = ref(false)
@@ -80,6 +81,12 @@ onMounted(() => {
   document.addEventListener('keydown', onKeydown)
   // /register 或带 open=1 时默认弹出操作区
   if (route.name === 'register' || route.query.open === '1') {
+    panelOpen.value = true
+  }
+  const inviteFromQuery = route.query.invite
+  if (typeof inviteFromQuery === 'string' && inviteFromQuery.trim()) {
+    inviteCode.value = inviteFromQuery.trim().toUpperCase()
+    mode.value = 'register'
     panelOpen.value = true
   }
   const start = () => {
@@ -150,6 +157,9 @@ async function submit() {
   errorMsg.value = ''
   submitting.value = true
   try {
+    if (mode.value === 'register' && inviteCode.value.trim()) {
+      referralService.bindInviteCode(inviteCode.value)
+    }
     authService.persistSession({
       token: `dev_${Date.now()}`,
       phone: phone.value.trim() || 'guest',
@@ -160,6 +170,13 @@ async function submit() {
   } finally {
     submitting.value = false
   }
+}
+
+function onInviteCodeInput(e: Event) {
+  inviteCode.value = (e.target as HTMLInputElement).value
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(0, 16)
+    .toUpperCase()
 }
 
 function onPhoneInput(e: Event) {
@@ -325,6 +342,22 @@ onBeforeUnmount(() => {
                   <template v-else>{{ t('auth.sendCode') }}</template>
                 </button>
               </div>
+            </label>
+
+            <label v-if="mode === 'register'" class="auth-field">
+              <span class="auth-label">
+                {{ t('auth.inviteCode') }}
+                <em class="auth-optional">{{ t('auth.inviteCodeOptional') }}</em>
+              </span>
+              <input
+                class="project-form-input auth-input"
+                type="text"
+                maxlength="16"
+                autocomplete="off"
+                :placeholder="t('auth.inviteCodePlaceholder')"
+                :value="inviteCode"
+                @input="onInviteCodeInput"
+              />
             </label>
 
             <label class="auth-agree">

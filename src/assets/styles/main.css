@@ -10798,16 +10798,22 @@ body.sp-resizing-row {
   grid-template-columns: 220px 1fr;
   gap: 20px;
   min-height: min(640px, calc(100vh - 140px));
-  align-items: stretch;
+  align-items: start;
 }
 
 .profile-menu {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 12px;
   border-radius: 16px;
   background: var(--card);
   border: none;
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .profile-menu-nav {
@@ -10827,7 +10833,7 @@ body.sp-resizing-row {
   border: none;
   border-radius: 12px;
   background: transparent;
-  color: var(--text2);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   font: inherit;
   font-size: 0.92rem;
   cursor: pointer;
@@ -11388,6 +11394,334 @@ body.sp-resizing-row {
 
 .logout-confirm-modal {
   width: min(400px, calc(100vw - 32px));
+}
+
+/* —— 推广中心 —— */
+.referral-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.referral-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.referral-invitee-earn-label {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.referral-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.referral-tabs {
+  margin-bottom: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.referral-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.referral-toolbar-btn {
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.referral-action-tip,
+.referral-copy-tip {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.referral-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.referral-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 40px 14px 12px;
+  min-width: 0;
+}
+
+.referral-stat-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  pointer-events: none;
+}
+
+.referral-stat-icon .icon {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: inherit;
+}
+
+.referral-stat-icon .icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.referral-stat-label {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--text) 68%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 4px;
+}
+
+.referral-stat strong {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.referral-stat em {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.referral-share .referral-code-row,
+.referral-share .referral-link-row,
+.referral-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.referral-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--control-bg);
+  color: var(--text);
+}
+
+.referral-link {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  word-break: break-all;
+}
+
+.referral-share .profile-link-btn,
+.referral-input-row .profile-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.referral-share .profile-link-btn :deep(svg),
+.referral-input-row .profile-link-btn :deep(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.referral-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.referral-earn-lead {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+}
+
+.referral-rules-list {
+  margin: 0;
+  padding-left: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+}
+
+.referral-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.referral-example-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.referral-example-card h5 {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.referral-example-total {
+  margin-top: 2px;
+  font-weight: 650;
+  color: #fbbf24;
+}
+
+.referral-example-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text3);
+}
+
+.referral-examples-contact {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 68%, transparent);
+}
+
+.referral-pending-tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.order-type.registered {
+  color: var(--text2);
+  background: var(--control-bg);
+}
+
+.order-type.active,
+.order-type.convert {
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.16);
+}
+
+.order-type.reviewing,
+.order-type.paying {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.14);
+}
+
+.order-type.paid {
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.16);
+}
+
+.order-type.rejected,
+.order-type.cancelled {
+  color: var(--text3);
+  background: var(--control-bg);
+}
+
+.referral-modal {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.referral-withdraw-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.referral-preview {
+  margin: 0;
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+}
+
+.referral-section .widget-desc,
+.referral-section .order-meta,
+.referral-section .order-amount,
+.referral-section .order-model {
+  color: color-mix(in srgb, var(--text) 75%, transparent);
+}
+
+.referral-input-row .feedback-text-input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.auth-optional {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text3);
+}
+
+@media (max-width: 1100px) {
+  .referral-stat-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .referral-stat-grid .referral-stat {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
 }
 
 .logout-confirm-text {

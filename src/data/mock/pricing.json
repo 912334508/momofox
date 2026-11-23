@@ -1,78 +1,107 @@
 {
-  "basePlanId": "standard",
+  "basePlanId": "starter",
+  "yuanPerPoint": 0.1,
+  "exampleDurationsSec": [600],
+  "exampleModels": [
+    {
+      "id": "seedance25",
+      "nameKey": "seedance25",
+      "resolution": "720P",
+      "modelDiscount": null,
+      "discountedCostPerSecond": 1.512
+    },
+    {
+      "id": "seedance25flash",
+      "nameKey": "seedance25flash",
+      "resolution": "720P",
+      "modelDiscount": null,
+      "discountedCostPerSecond": 0.994
+    },
+    {
+      "id": "seedance20",
+      "nameKey": "seedance20",
+      "resolution": "720P",
+      "modelDiscount": null,
+      "discountedCostPerSecond": 0.994
+    },
+    {
+      "id": "seedance20fast",
+      "nameKey": "seedance20fast",
+      "resolution": "720P",
+      "modelDiscount": 6,
+      "discountedCostPerSecond": 0.48
+    },
+    {
+      "id": "seedance20mini",
+      "nameKey": "seedance20mini",
+      "resolution": "720P",
+      "modelDiscount": 4,
+      "discountedCostPerSecond": 0.1984
+    }
+  ],
   "plans": [
+    {
+      "id": "starter",
+      "nameKey": "starter",
+      "tierDiscount": 10,
+      "profitPerSecond": 0.1,
+      "price": 66,
+      "points": 660,
+      "estimateImages": 0,
+      "estimateVideos": 0
+    },
+    {
+      "id": "basic",
+      "nameKey": "basic",
+      "tierDiscount": 9,
+      "profitPerSecond": 0.09,
+      "price": 199,
+      "points": 1990,
+      "estimateImages": 0,
+      "estimateVideos": 0
+    },
     {
       "id": "standard",
       "nameKey": "standard",
-      "concurrentTasks": 8,
-      "storageGb": 60,
-      "price": 66,
-      "points": 1500,
-      "estimateImages": 6000,
-      "estimateVideos": 187,
-      "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
+      "tierDiscount": 8,
+      "profitPerSecond": 0.08,
+      "price": 399,
+      "points": 3990,
+      "estimateImages": 0,
+      "estimateVideos": 0
     },
     {
       "id": "advanced",
       "nameKey": "advanced",
-      "concurrentTasks": 16,
-      "storageGb": 120,
-      "price": 199,
-      "points": 5200,
-      "estimateImages": 20800,
-      "estimateVideos": 650,
-      "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
+      "tierDiscount": 7,
+      "profitPerSecond": 0.07,
+      "price": 699,
+      "points": 6990,
+      "estimateImages": 0,
+      "estimateVideos": 0
     },
     {
       "id": "pro",
       "nameKey": "pro",
-      "concurrentTasks": 32,
-      "storageGb": 240,
-      "price": 649,
-      "points": 20000,
-      "estimateImages": 80000,
-      "estimateVideos": 2500,
-      "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
+      "tierDiscount": 6,
+      "profitPerSecond": 0.06,
+      "featured": true,
+      "accent": "blue",
+      "price": 1299,
+      "points": 12990,
+      "estimateImages": 0,
+      "estimateVideos": 0
     },
     {
       "id": "deluxe",
       "nameKey": "deluxe",
-      "featured": true,
-      "accent": "blue",
-      "promoKey": "seedance",
-      "concurrentTasks": 64,
-      "storageGb": 400,
-      "price": 1199,
-      "originalPrice": 1999,
-      "discountOff": 60,
-      "points": 45000,
-      "estimateImages": 180000,
-      "estimateVideos": 5625,
-      "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
-    },
-    {
-      "id": "ultimate",
-      "nameKey": "ultimate",
+      "tierDiscount": 5,
+      "profitPerSecond": 0.05,
       "accent": "orange",
-      "concurrentTasks": "unlimited",
-      "storageGb": 600,
-      "price": 2299,
-      "originalPrice": 3999,
-      "discountOff": 57,
-      "points": 100000,
-      "estimateImages": 400000,
-      "estimateVideos": 12500,
-      "limitedOfferKeys": ["wan3", "happyHorse"],
-      "featureKeys": ["neverExpire", "concurrent", "storage", "watermark", "boost", "dailyPoints", "training"],
-      "exclusiveKeys": ["videoAgent", "director3d", "scriptPlan", "storyboard", "gridGen", "gridCut", "lensFocus", "subjectLib", "videoEdit", "panorama"]
+      "price": 3099,
+      "points": 30990,
+      "estimateImages": 0,
+      "estimateVideos": 0
     }
   ]
 }
