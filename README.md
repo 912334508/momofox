@@ -1,14 +1,10 @@
 # momofox
 
+[English](README.md) · [中文](README.zh-CN.md)
+
 Official site: [www.momofoxai.com](https://www.momofoxai.com)
 
-[English](#english) · [中文](#中文)
-
----
-
-## English
-
-### Quick start
+## Quick start
 
 Requirements: **Node.js >= 18**, **npm >= 9**.
 
@@ -32,60 +28,45 @@ npm run build    # production build → dist/
 npm run preview  # preview the production build
 ```
 
-### Platform overview
+## Platform overview
 
-**momofox** is an AI creation studio for short dramas, films, and visual storytelling. Official domain: [www.momofoxai.com](https://www.momofoxai.com).
+**momofox** is an AI creation studio for short dramas, films, ads, anime, and visual storytelling.  
+Official domain: [www.momofoxai.com](https://www.momofoxai.com).
 
-| Area | What you can do |
-|------|-----------------|
-| Create | Start from a script or novel, or jump into video / image / audio / script generation |
-| Infinite canvas | Node-based workflow for scripts, characters, scenes, storyboards, and media |
-| Featured examples | Browse categorized showcase works and open the creative process |
-| Creator community | Discover and share creator content |
-| Projects | Manage projects, workspaces, and recent film reels |
-| Credits & pricing | One-time credit packs that do not expire |
-| Invite & referral | Invite friends and track referral rewards |
-| Profile | Usage, orders, notifications, feedback, and account settings |
+### Create home
 
----
+- Hero banner for product updates and featured campaigns
+- Script / novel composer: upload files, switch between screenplay and novel source, choose episode count for novels
+- One-click creation entries: **Video**, **Image**, **Audio**, **Script**
+- Recent film reels: jump back into the latest projects
+- Featured examples with category tabs (hot, short drama, ecommerce, film, ads, anime, education, and more)
 
-## 中文
+### Infinite canvas
 
-### 快速启动
+- Node-based creative workspace for end-to-end production
+- Script nodes for screenplay / novel input and polishing
+- Asset nodes for characters, scenes, props, images, audio, and video
+- Storyboard nodes for shot planning and segment video generation
+- Media editing tools: crop, outpaint, upscale, cutout, clip, extract frame, HD, reshoot, and more
+- Solo media start: enter canvas focused on video / image / audio without forcing a script first
 
-环境要求：**Node.js >= 18**，**npm >= 9**。
+### Project workspace
 
-```bash
-# 1. 进入项目目录
-cd filmflow-client
+- Project library with canvas and pipeline project modes
+- Episode switching and multi-episode novel adaptation
+- Stages for script analysis, assets, and storyboard editing
+- Free-create sandbox for lighter idea exploration
 
-# 2. 安装依赖
-npm install
+### Featured examples & community
 
-# 3. 启动开发服务
-npm run dev
-```
+- Categorized showcase gallery with creative-process entry
+- Creator community feed for browsing, searching, and publishing works
+- Tags, likes, and content discovery for short films and visual experiments
 
-浏览器打开 **http://localhost:5173/**。
+### Account, billing & growth
 
-首次启动无需配置 `.env`，默认使用本地 Mock 数据。
-
-```bash
-npm run build    # 生产构建 → dist/
-npm run preview  # 预览生产包
-```
-
-### 平台功能介绍
-
-**momofox** 是面向短剧、影视与视觉叙事的 AI 创作平台。正式官方域名：[www.momofoxai.com](https://www.momofoxai.com)。
-
-| 模块 | 功能说明 |
-|------|----------|
-| 创作首页 | 支持剧本 / 小说导入，一键进入视频、图片、音频、剧本生成 |
-| 无限画布 | 节点式工作流，覆盖剧本、角色、场景、分镜与媒体生成 |
-| 精选示例 | 按分类浏览优秀作品，并可进入创作过程 |
-| 创作者社区 | 浏览与分享创作者内容 |
-| 项目库 | 管理项目、工作台与最近影视工程胶片 |
-| 积分定价 | 一次购买积分，余额不过期 |
-| 推广邀请 | 邀请好友注册，查看推广奖励 |
-| 个人中心 | 用量、订单、通知、反馈与账号设置 |
+- Credit packs purchased once and never expire
+- Tier discounts that make higher plans more cost-efficient for longer videos
+- Personal center: usage charts, orders, notifications, feedback
+- Referral center: invite links, binding codes, and reward tracking
+- Multi-language UI and light / dark themes
