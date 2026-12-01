@@ -305,7 +305,7 @@ export interface CanvasModelOption {
 
 export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> = {
   character: [
-    { id: 'char_default', label: 'PicCut AI Character', descKey: 'pro', vip: true },
+    { id: 'char_default', label: 'momofox Character', descKey: 'pro', vip: true },
     { id: 'seedream', label: 'Seedream 5.0 Pro', descKey: 'pro', vip: true },
     { id: 'anycook', label: 'AnyCook', descKey: 'fast' },
   ],
@@ -314,7 +314,7 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
   text: [
     {
       id: 'filmflow_agent',
-      label: 'PicCut AI Agent',
+      label: 'momofox Agent',
       descKey: 'agent',
       vip: true,
       supportsThinking: true,
@@ -342,7 +342,7 @@ export const CANVAS_DEFAULT_MODELS: Record<CanvasNodeKind, CanvasModelOption[]> 
   script: [
     {
       id: 'filmflow_agent',
-      label: 'PicCut AI Agent',
+      label: 'momofox Agent',
       descKey: 'agent',
       vip: true,
       supportsThinking: true,

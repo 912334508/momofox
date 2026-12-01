@@ -4,7 +4,7 @@ import type { ScriptPolishMessage, ScriptPolishModel } from '@/types'
 const MODELS: ScriptPolishModel[] = [
   {
     id: 'filmflow_polish',
-    label: 'PicCut AI 润色',
+    label: 'momofox 润色',
     badge: '推荐',
     badgeTone: 'rec',
     desc: '对白张力、节奏与格式更贴合影视剧本',

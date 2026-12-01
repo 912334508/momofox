@@ -20,7 +20,7 @@
     "multiSelect": "多选",
     "backHome": "返回首页",
     "loading": "加载中…",
-    "brand": "PicCut AI",
+    "brand": "momofox",
     "theme": "切换主题"
   },
   "nav": {
@@ -52,6 +52,13 @@
     "episodeCount": "{n} 集",
     "home": {
       "promptPlaceholder": "描述你的镜头、光影或故事……",
+      "entriesLabel": "创作入口",
+      "entries": {
+        "video": "视频生成",
+        "image": "图片生成",
+        "audio": "音频生成",
+        "script": "剧本生成"
+      },
       "tabCanvas": "无限画布",
       "tabSandbox": "灵感沙盒",
       "directCanvas": "直接接入画布 →",
@@ -1708,7 +1715,7 @@
     "brandTitle": "从一句话",
     "brandHighlight": "到一部片",
     "brandDesc": "AI 驱动 · 影视级生成。剧本、资产、分镜到成片，一站完成。",
-    "loginLead": "使用手机号验证码登录 PicCut AI",
+    "loginLead": "使用手机号验证码登录 momofox",
     "registerLead": "注册后即可开启你的 AI 影视创作之旅",
     "phone": "手机号",
     "phonePlaceholder": "请输入手机号",
@@ -1736,7 +1743,7 @@
     "submitFailed": "登录失败，请稍后重试",
     "mockHint": "开发模式：任意 6 位数字验证码即可登录",
     "devSkipHint": "开发模式：点击登录即可进入，暂不校验",
-    "termsBody": "欢迎使用 PicCut AI。使用本服务即表示你同意遵守平台关于内容创作、账号安全与合理使用的相关规定。正式上线前，完整条款将在此更新。\n请勿利用本服务生成违法违规内容。我们保留在必要时暂停或终止服务的权利。\n如有疑问，请通过产品内反馈渠道联系我们。",
+    "termsBody": "欢迎使用 momofox。使用本服务即表示你同意遵守平台关于内容创作、账号安全与合理使用的相关规定。正式上线前，完整条款将在此更新。\n请勿利用本服务生成违法违规内容。我们保留在必要时暂停或终止服务的权利。\n如有疑问，请通过产品内反馈渠道联系我们。",
     "privacyBody": "我们重视你的隐私。手机号仅用于账号注册、登录与安全验证，不会未经授权出售给第三方。\n我们可能收集必要的设备与使用信息，以改进产品体验与保障账号安全。\n正式上线前，完整隐私政策将在此更新。你可随时在个人中心申请注销账号。"
   }
 }

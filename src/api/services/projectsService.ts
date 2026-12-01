@@ -444,7 +444,7 @@ export const projectsService = {
 
     const untitled = input.untitled || !input.name?.trim()
     const now = new Date().toISOString()
-    const episodeCount = Math.max(1, Math.min(input.episodeCount ?? 1, 50))
+    const episodeCount = Math.max(1, Math.min(input.episodeCount ?? 1, 200))
     const persist = shouldPersistCreate(input)
     const item: ProjectItem = {
       id: `p_${Date.now()}`,

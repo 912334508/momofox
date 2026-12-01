@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 export type HomeBannerSlide = {
@@ -7,16 +7,11 @@ export type HomeBannerSlide = {
   kicker: string
   title: string
   sub: string
-  cta: string
   image: string
 }
 
 const props = defineProps<{
   slides: HomeBannerSlide[]
-}>()
-
-const emit = defineEmits<{
-  cta: [slideId: string]
 }>()
 
 const { t } = useI18n()
@@ -43,6 +38,14 @@ function pause() {
 
 onMounted(() => restart())
 onUnmounted(() => pause())
+
+watch(
+  () => props.slides.length,
+  () => {
+    index.value = 0
+    restart()
+  },
+)
 </script>
 
 <template>
@@ -52,7 +55,7 @@ onUnmounted(() => pause())
         class="banner-track"
         :style="{ transform: `translate3d(-${index * 100}%, 0, 0)` }"
       >
-        <div v-for="slide in slides" :key="slide.id" class="banner-slide">
+        <div v-for="(slide, i) in slides" :key="slide.id" class="banner-slide">
           <div class="banner-copy">
             <div class="banner-kicker">
               <span class="pulse-indicator" />
@@ -60,12 +63,14 @@ onUnmounted(() => pause())
             </div>
             <h2 class="banner-title">{{ slide.title }}</h2>
             <p class="banner-sub">{{ slide.sub }}</p>
-            <button class="banner-cta" type="button" @click="emit('cta', slide.id)">
-              {{ slide.cta }}
-            </button>
           </div>
           <div class="banner-visual">
-            <img :src="slide.image" :alt="slide.title" />
+            <img
+              :src="slide.image"
+              :alt="slide.title"
+              :loading="i === 0 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
             <div class="banner-specks" />
           </div>
         </div>

@@ -20,7 +20,7 @@
     "multiSelect": "Select",
     "backHome": "Back to home",
     "loading": "Loading…",
-    "brand": "PicCut AI",
+    "brand": "momofox",
     "theme": "Toggle theme"
   },
   "nav": {
@@ -1580,7 +1580,7 @@
     "brandTitle": "From a line",
     "brandHighlight": "to a film",
     "brandDesc": "AI-powered cinematic creation — script, assets, storyboard to final cut.",
-    "loginLead": "Sign in to PicCut AI with your phone number",
+    "loginLead": "Sign in to momofox with your phone number",
     "registerLead": "Create an account and start your AI filmmaking journey",
     "phone": "Phone",
     "phonePlaceholder": "Enter phone number",
@@ -1605,7 +1605,7 @@
     "submitFailed": "Sign-in failed. Please try again.",
     "mockHint": "Dev mode: any 6-digit code works",
     "devSkipHint": "Dev mode: click Log in to enter — no verification yet",
-    "termsBody": "Welcome to PicCut AI. By using this service you agree to our rules on content creation, account security, and fair use. Full terms will be published here before launch.\nDo not use the service to create illegal content. We may suspend or terminate access when necessary.\nQuestions? Reach us via in-app feedback.",
+    "termsBody": "Welcome to momofox. By using this service you agree to our rules on content creation, account security, and fair use. Full terms will be published here before launch.\nDo not use the service to create illegal content. We may suspend or terminate access when necessary.\nQuestions? Reach us via in-app feedback.",
     "privacyBody": "We value your privacy. Your phone number is used only for registration, sign-in, and security, and will not be sold without consent.\nWe may collect essential device and usage data to improve the product and protect accounts.\nThe full privacy policy will be published here before launch. You can request account deletion in Profile."
   }
 }

@@ -102,6 +102,10 @@ export const ICONS: Record<string, string> = {
   framePlus: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>`,
   textLines: `<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h10"/></svg>`,
   videoPlay: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9z"/></svg>`,
+  genVideo: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/><path d="m10.2 9.2 5.2 2.8-5.2 2.8V9.2z"/></svg>`,
+  genImage: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M5.8 15.2 9 12.2l2.2 2 3.2-3.6 3.8 4.6"/></svg>`,
+  genAudio: `<svg viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 11v2"/></svg>`,
+  genScript: `<svg viewBox="0 0 24 24"><path d="M7 4.5h8.5A2.5 2.5 0 0 1 18 7v12.2c0 .7-.7 1.2-1.4.9L14 18.5l-2.6 1.6c-.4.2-.9.2-1.3 0L7.5 18.5 5.4 20.1c-.7.4-1.4-.2-1.4-.9V7A2.5 2.5 0 0 1 6.5 4.5H7z"/><path d="M8.5 9h7M8.5 12.5h5.5"/></svg>`,
   /** 纯播放三角（节点/按钮） */
   play: `<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>`,
   /** 暂停 */

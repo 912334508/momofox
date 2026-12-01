@@ -604,6 +604,39 @@ export async function ensureEpisodeAssetsDecomposed(
   return listAssetsFromDoc(doc, key.episodeId)
 }
 
+/**
+ * 首页媒体入口：画布只放 image / video / audio，不自动附带剧本节点。
+ */
+export async function createEpisodeSoloMediaNode(
+  key: EpisodeCanvasKey,
+  kind: Extract<EpisodeAssetCategory, 'image' | 'video' | 'audio'>,
+  options?: { name?: string; prompt?: string },
+): Promise<string> {
+  const scope = scopeOf(key)
+  let doc = await canvasService.getOrCreate(scope)
+  const title =
+    options?.name?.trim() ||
+    (kind === 'image' ? '新图片' : kind === 'audio' ? '新音频' : '新视频')
+  const prompt = options?.prompt?.trim()
+  const node: CanvasFlowNode = {
+    id: uid(kind),
+    type: kind,
+    position: { x: 280, y: 180 },
+    data: {
+      ...createEmptyNodeData(kind, title),
+      title,
+      ...(prompt ? { prompt } : {}),
+    },
+  }
+  doc = {
+    ...doc,
+    nodes: [...doc.nodes, node],
+    updatedAt: new Date().toISOString(),
+  }
+  await canvasService.save(doc, scope)
+  return node.id
+}
+
 /** 在对应分类下新建空资产节点，返回 nodeId */
 export async function createEpisodeAssetNode(
   key: EpisodeCanvasKey,
